@@ -8,6 +8,8 @@ import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
 import { ItemForm } from "@/components/admin/ItemForm";
 import { Notice } from "@/components/admin/Notice";
 import { ProjectImagesSection } from "@/components/admin/ProjectImagesSection";
+import { SkillLogoSection } from "@/components/admin/SkillLogoSection";
+import { brandMarks } from "@/components/icons/brand-marks";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { requireAdmin } from "@/lib/admin-guard";
 import { button, textLink } from "@/components/ui/styles";
@@ -26,6 +28,12 @@ export default async function EditItemPage({ params, searchParams }: PageProps<"
   const def = definition(type);
   const options = type === "skills" ? await skillLinkOptions() : undefined;
   const previewPath = def.publicPath(item.draft);
+  // Skills loaded from the CV have no logo choice yet: show the logo that matches their name.
+  const name = String(item.draft.name ?? "");
+  const formValues =
+    type === "skills" && item.draft.builtinLogo === undefined
+      ? { ...item.draft, builtinLogo: brandMarks[name] || name === "Jam" ? name : "" }
+      : item.draft;
 
   return (
     <>
@@ -65,7 +73,10 @@ export default async function EditItemPage({ params, searchParams }: PageProps<"
           library={await libraryImages()}
         />
       ) : null}
-      <ItemForm action={saveItem.bind(null, type, id)} fields={def.fields} values={item.draft} options={options} />
+      {type === "skills" ? (
+        <SkillLogoSection skillId={id} name={String(item.draft.name)} logoMediaId={(item.draft.logoMediaId as string | null | undefined) ?? null} />
+      ) : null}
+      <ItemForm action={saveItem.bind(null, type, id)} fields={def.fields} values={formValues} options={options} />
     </>
   );
 }

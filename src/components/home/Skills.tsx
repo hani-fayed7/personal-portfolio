@@ -1,6 +1,17 @@
+import { brandMarks } from "@/components/icons/brand-marks";
 import { BrandIcon } from "@/components/icons/Icons";
 import type { CertificationData, SkillData } from "@/content/schemas";
 import { Section } from "./Section";
+
+/** An uploaded logo, a chosen built-in one, or the built-in one matching the name. */
+function SkillLogo({ skill }: { skill: SkillData }) {
+  if (skill.logoMediaId) {
+    // eslint-disable-next-line @next/next/no-img-element -- a small published logo; decorative next to the name
+    return <img src={`/media/${skill.logoMediaId}`} alt="" width={20} height={20} className="size-5 shrink-0 object-contain" />;
+  }
+  const key = skill.builtinLogo ?? skill.name;
+  return key && (brandMarks[key] || key === "Jam") ? <BrandIcon name={key} className="size-5 shrink-0" /> : null;
+}
 
 const groups: { group: SkillData["group"]; name: string; logos: boolean }[] = [
   { group: "languages", name: "Programming languages", logos: true },
@@ -44,12 +55,12 @@ export function Skills({ skills, certifications }: Props) {
                       href={skill.url}
                       className="flex min-h-12 w-full items-center gap-3 underline-offset-4 hover:text-accent hover:underline"
                     >
-                      {logos ? <BrandIcon name={skill.name} className="size-5 shrink-0" /> : null}
+                      {logos ? <SkillLogo skill={skill} /> : null}
                       {skill.name}
                     </a>
                   ) : (
                     <>
-                      {logos ? <BrandIcon name={skill.name} className="mr-3 size-5 shrink-0" /> : null}
+                      {logos ? <span className="mr-3 inline-flex"><SkillLogo skill={skill} /></span> : null}
                       {skill.name}
                     </>
                   )}

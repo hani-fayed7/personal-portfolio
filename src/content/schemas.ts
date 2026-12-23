@@ -46,6 +46,10 @@ export const SkillData = z.object({
   group: z.enum(skillGroups),
   /** The tool's or language's official website. */
   url: url.optional(),
+  /** A built-in logo by name; empty means no logo. Missing means "use the logo matching the name". */
+  builtinLogo: z.string().optional(),
+  /** An uploaded logo, which wins over the built-in one. */
+  logoMediaId: z.string().nullable().optional(),
   experienceIds: z.array(z.string()).default([]),
   projectIds: z.array(z.string()).default([]),
 });

@@ -3,7 +3,7 @@
 import { eq } from "drizzle-orm";
 import { refresh, updateTag } from "next/cache";
 import { db } from "@/db/client";
-import { media, projects, siteSettings } from "@/db/schema";
+import { media, projects, siteSettings, skills } from "@/db/schema";
 import { CONTENT_TAG } from "@/content/public";
 import { SiteSettingsData, type ProjectData } from "@/content/schemas";
 import { requireAdmin } from "@/lib/admin-guard";
@@ -201,6 +201,32 @@ export async function reorderProjectImages(projectId: string, mediaIds: string[]
   if (mediaIds.length !== byId.size || !mediaIds.every((id) => byId.has(id))) throw new Error("The images changed; reload and try again.");
   const draft: ProjectData = { ...row.draft, images: mediaIds.map((id) => byId.get(id)!) };
   await db.update(projects).set({ draft }).where(eq(projects.id, projectId));
+}
+
+/** A skill's own logo goes into its draft and wins over the built-in one. */
+export async function uploadSkillLogo(skillId: string, _previous: UploadState, form: FormData): Promise<UploadState> {
+  await requireAdmin();
+  const { bytes, fileName } = await readFile(form, "logo");
+  const check = checkUpload(bytes, "image");
+  if (!check.ok) return { status: "error", message: check.error };
+  const [row] = await db.select().from(skills).where(eq(skills.id, skillId));
+  if (!row) return { status: "error", message: "This skill no longer exists." };
+  const saved = await saveUpload({ bytes, fileName: fileName || `logo${extensionFor[check.mimeType]}`, mimeType: check.mimeType, kind: "image", altText: `${row.draft.name} logo` });
+  const previous = row.draft.logoMediaId;
+  await db.update(skills).set({ draft: { ...row.draft, logoMediaId: saved.id } }).where(eq(skills.id, skillId));
+  await removeIfUnused(previous);
+  refresh();
+  return { status: "done", message: "Logo saved to the draft. Publish the skill to show it." };
+}
+
+export async function removeSkillLogo(skillId: string) {
+  await requireAdmin();
+  const [row] = await db.select().from(skills).where(eq(skills.id, skillId));
+  if (!row) return;
+  const previous = row.draft.logoMediaId;
+  await db.update(skills).set({ draft: { ...row.draft, logoMediaId: null } }).where(eq(skills.id, skillId));
+  await removeIfUnused(previous);
+  refresh();
 }
 
 /** Deletes an uploaded image that nothing uses any more. */

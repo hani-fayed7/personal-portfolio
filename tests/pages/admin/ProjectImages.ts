@@ -36,7 +36,11 @@ export class ProjectImages {
     await this.page.waitForTimeout(150);
     await this.page.keyboard.press(direction === "up" ? "ArrowLeft" : "ArrowRight");
     await this.page.waitForTimeout(150);
+    const saved = this.page.waitForResponse(
+      (response) => response.request().method() === "POST" && "next-action" in response.request().headers(),
+    );
     await this.page.keyboard.press("Space");
+    await saved;
   }
 
   async addImage(file: { name: string; mimeType: string; buffer: Buffer }, alt: string) {

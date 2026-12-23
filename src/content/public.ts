@@ -93,7 +93,7 @@ export async function getLanguages() {
 export async function getPublishedMedia(id: string) {
   "use cache";
   cached();
-  const allowed = publishedMediaIds(await getSite(), await getProjects());
+  const allowed = publishedMediaIds(await getSite(), await getProjects(), await getSkills());
   if (!allowed.has(id)) return null;
   const [row] = await db.select().from(media).where(eq(media.id, id));
   return row ?? null;

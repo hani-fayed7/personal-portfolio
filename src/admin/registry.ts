@@ -8,6 +8,7 @@ import {
   skillGroups,
   SkillData,
 } from "@/content/schemas";
+import { builtInLogoNames } from "@/components/icons/brand-marks";
 import { certifications, education, experiences, languages, projects, skills } from "@/db/schema";
 
 // Every list-type content in the dashboard is described here once: its table,
@@ -116,6 +117,12 @@ export const contentTypes = {
         })),
       },
       { name: "url", label: "Website", kind: "url", optional: true, hint: "Leave empty for no link." },
+      {
+        name: "builtinLogo",
+        label: "Logo",
+        kind: "select",
+        options: [{ value: "", label: "No logo" }, ...builtInLogoNames().map((name) => ({ value: name, label: name }))],
+      },
       { name: "links", label: "Used in", kind: "skill-links" },
     ],
     title: (data) => String(data.name),

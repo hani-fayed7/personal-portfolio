@@ -26,6 +26,13 @@ export class ContentListPage extends AdminShell {
     return this.rows().getByRole("link").allTextContents();
   }
 
+  /** Resolves when the server has answered the next action (the order is saved). */
+  private saved() {
+    return this.page.waitForResponse(
+      (response) => response.request().method() === "POST" && "next-action" in response.request().headers(),
+    );
+  }
+
   /** The drag handle of an item. */
   handle(title: string) {
     return this.page.getByRole("button", { name: `Reorder ${title}` });
@@ -43,7 +50,9 @@ export class ContentListPage extends AdminShell {
       await this.page.keyboard.press(direction === "up" ? "ArrowUp" : "ArrowDown");
       await pause();
     }
+    const saved = this.saved();
     await this.page.keyboard.press("Space");
+    await saved;
   }
 
   /** Mouse reordering: drag one item's handle onto another item's handle. */
@@ -55,7 +64,9 @@ export class ContentListPage extends AdminShell {
     await this.page.mouse.down();
     await this.page.mouse.move(from.x + from.width / 2, from.y + from.height / 2 + 12, { steps: 4 });
     await this.page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 12 });
+    const saved = this.saved();
     await this.page.mouse.up();
+    await saved;
   }
 
   async open(title: string) {
