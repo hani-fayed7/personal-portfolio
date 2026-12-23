@@ -8,6 +8,7 @@ import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
 import { ItemForm } from "@/components/admin/ItemForm";
 import { Notice } from "@/components/admin/Notice";
 import { ProjectImagesSection } from "@/components/admin/ProjectImagesSection";
+import { CertificationImageSection } from "@/components/admin/CertificationImageSection";
 import { SkillLogoSection } from "@/components/admin/SkillLogoSection";
 import { brandMarks } from "@/components/icons/brand-marks";
 import { StatusBadge } from "@/components/admin/StatusBadge";
@@ -75,6 +76,13 @@ export default async function EditItemPage({ params, searchParams }: PageProps<"
       ) : null}
       {type === "skills" ? (
         <SkillLogoSection skillId={id} name={String(item.draft.name)} logoMediaId={(item.draft.logoMediaId as string | null | undefined) ?? null} />
+      ) : null}
+      {type === "certifications" ? (
+        <CertificationImageSection
+          certificationId={id}
+          name={String(item.draft.name)}
+          imageMediaId={(item.draft.imageMediaId as string | null | undefined) ?? null}
+        />
       ) : null}
       <ItemForm action={saveItem.bind(null, type, id)} fields={def.fields} values={formValues} options={options} />
     </>

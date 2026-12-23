@@ -136,6 +136,7 @@ export const contentTypes = {
     fields: [
       { name: "name", label: "Name", kind: "text" },
       { name: "issuer", label: "Issued by", kind: "text", optional: true },
+      { name: "url", label: "Link to the certificate", kind: "url", optional: true, hint: "Shown as a View certificate link." },
     ],
     title: (data) => String(data.name),
     publicPath: () => "/#skills",

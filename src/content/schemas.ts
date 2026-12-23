@@ -55,7 +55,14 @@ export const SkillData = z.object({
 });
 export type SkillData = z.infer<typeof SkillData>;
 
-export const CertificationData = z.object({ name: required, issuer: text.optional() });
+export const CertificationData = z.object({
+  name: required,
+  issuer: text.optional(),
+  /** Where the certificate can be checked or viewed. */
+  url: url.optional(),
+  /** An uploaded picture of the certificate. */
+  imageMediaId: z.string().nullable().optional(),
+});
 export type CertificationData = z.infer<typeof CertificationData>;
 
 export const EducationData = z.object({ school: required, degree: required, endDate: month });

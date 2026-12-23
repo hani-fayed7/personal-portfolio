@@ -1,5 +1,6 @@
 import site from "../data/site.json";
 import { expect, test } from "../fixtures";
+import { CertificationsCarousel } from "../pages/CertificationsCarousel";
 import { HomePage } from "../pages/HomePage";
 
 test.describe("Home page", () => {
@@ -96,5 +97,29 @@ test.describe("Home page", () => {
       await expect(footer.getByRole("link", { name }).locator("svg"), `${name} has an icon`).toHaveCount(1);
     }
     expect(await page.content()).not.toMatch(/\+\d{3}[\s-]?\d{6,}/);
+  });
+});
+
+test.describe("Certifications carousel", () => {
+  test("shows each certification as a slide and moves with the buttons", async ({ page }) => {
+    const home = new HomePage(page);
+    const carousel = new CertificationsCarousel(page);
+    await home.goto();
+    await carousel.root.scrollIntoViewIfNeeded();
+
+    await expect(carousel.root).toHaveAttribute("aria-roledescription", "carousel");
+    await expect(carousel.slides).toHaveCount(site.certifications.length);
+    await expect(carousel.slides.first()).toHaveAttribute("aria-label", `1 of ${site.certifications.length}`);
+    for (const name of site.certifications) await expect(carousel.slide(name)).toHaveCount(1);
+    await expect(carousel.previous).toBeDisabled();
+
+    for (let clicks = 0; clicks < 10 && (await carousel.next.isEnabled()); clicks += 1) {
+      await carousel.next.click();
+      await page.waitForTimeout(400); // let the smooth scroll finish
+    }
+    await expect(carousel.next).toBeDisabled();
+
+    await expect(carousel.slides.last()).toBeInViewport();
+    await expect(carousel.previous).toBeEnabled();
   });
 });

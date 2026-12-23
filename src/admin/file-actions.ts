@@ -3,7 +3,7 @@
 import { eq } from "drizzle-orm";
 import { refresh, updateTag } from "next/cache";
 import { db } from "@/db/client";
-import { media, projects, siteSettings, skills } from "@/db/schema";
+import { certifications, media, projects, siteSettings, skills } from "@/db/schema";
 import { CONTENT_TAG } from "@/content/public";
 import { SiteSettingsData, type ProjectData } from "@/content/schemas";
 import { requireAdmin } from "@/lib/admin-guard";
@@ -225,6 +225,32 @@ export async function removeSkillLogo(skillId: string) {
   if (!row) return;
   const previous = row.draft.logoMediaId;
   await db.update(skills).set({ draft: { ...row.draft, logoMediaId: null } }).where(eq(skills.id, skillId));
+  await removeIfUnused(previous);
+  refresh();
+}
+
+/** A picture of a certificate goes into the certification's draft. */
+export async function uploadCertificationImage(certificationId: string, _previous: UploadState, form: FormData): Promise<UploadState> {
+  await requireAdmin();
+  const { bytes, fileName } = await readFile(form, "image");
+  const check = checkUpload(bytes, "image");
+  if (!check.ok) return { status: "error", message: check.error };
+  const [row] = await db.select().from(certifications).where(eq(certifications.id, certificationId));
+  if (!row) return { status: "error", message: "This certification no longer exists." };
+  const saved = await saveUpload({ bytes, fileName: fileName || `certificate${extensionFor[check.mimeType]}`, mimeType: check.mimeType, kind: "image", altText: `${row.draft.name} certificate` });
+  const previous = row.draft.imageMediaId;
+  await db.update(certifications).set({ draft: { ...row.draft, imageMediaId: saved.id } }).where(eq(certifications.id, certificationId));
+  await removeIfUnused(previous);
+  refresh();
+  return { status: "done", message: "Image saved to the draft. Publish the certification to show it." };
+}
+
+export async function removeCertificationImage(certificationId: string) {
+  await requireAdmin();
+  const [row] = await db.select().from(certifications).where(eq(certifications.id, certificationId));
+  if (!row) return;
+  const previous = row.draft.imageMediaId;
+  await db.update(certifications).set({ draft: { ...row.draft, imageMediaId: null } }).where(eq(certifications.id, certificationId));
   await removeIfUnused(previous);
   refresh();
 }
