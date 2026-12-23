@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+/* Direction D · Blueprint. Green, amber and red are reserved for real test statuses. */
+:root {
+  --paper: #ffffff;
+  --ink: #0a1220;
+  --ink-2: #2a3344;
+  --muted: #566174;
+  --grid: #eaeef4;
+  --accent: #0068c9;
+  --pass: #13854a;
+  --warn: #b76e00;
+  --fail: #c8322b;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --paper: #0a0f18;
+  --ink: #e6ecf5;
+  --ink-2: #c3cbd8;
+  --muted: #97a3b6;
+  --grid: #1a2230;
+  --accent: #5ab0ff;
+  --pass: #3ccf7e;
+  --warn: #f0a83a;
+  --fail: #ff6b63;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-grid: var(--grid);
+  --color-accent: var(--accent);
+  --color-pass: var(--pass);
+  --color-warn: var(--warn);
+  --color-fail: var(--fail);
+  --font-sans: var(--font-space-grotesk);
+  --font-mono: var(--font-space-mono);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}

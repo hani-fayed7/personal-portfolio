@@ -1,0 +1,74 @@
+import { z } from "zod";
+
+// The data stored in each content item's draft and published copies.
+
+const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "use YYYY-MM");
+const text = z.string().trim();
+const required = text.min(1, "required");
+const url = z.url();
+
+export const ExperienceData = z
+  .object({
+    company: required,
+    role: required,
+    employmentType: z.enum(["Full time", "Freelance", "Consultant", "Intern"]),
+    startDate: month,
+    endDate: month.nullable(),
+    bullets: z.array(required),
+  })
+  .refine((job) => job.endDate === null || job.endDate >= job.startDate, {
+    message: "end date is before the start date",
+    path: ["endDate"],
+  });
+export type ExperienceData = z.infer<typeof ExperienceData>;
+
+export const ProjectImage = z.object({ mediaId: required, alt: required });
+
+export const ProjectData = z.object({
+  slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "lower-case words joined by hyphens"),
+  title: required,
+  summary: required,
+  featured: z.boolean(),
+  tools: z.array(required),
+  problem: text,
+  approach: text,
+  findings: text,
+  highlights: z.array(required),
+  links: z.array(z.object({ label: required, url })),
+  images: z.array(ProjectImage),
+});
+export type ProjectData = z.infer<typeof ProjectData>;
+
+export const skillGroups = ["languages", "tools", "practices"] as const;
+
+export const SkillData = z.object({
+  name: required,
+  group: z.enum(skillGroups),
+  experienceIds: z.array(z.string()).default([]),
+  projectIds: z.array(z.string()).default([]),
+});
+export type SkillData = z.infer<typeof SkillData>;
+
+export const CertificationData = z.object({ name: required, issuer: text.optional() });
+export type CertificationData = z.infer<typeof CertificationData>;
+
+export const EducationData = z.object({ school: required, degree: required, endDate: month });
+export type EducationData = z.infer<typeof EducationData>;
+
+export const LanguageData = z.object({ name: required, level: required });
+export type LanguageData = z.infer<typeof LanguageData>;
+
+export const SiteSettingsData = z.object({
+  name: required,
+  role: required,
+  location: required,
+  intro: required,
+  about: required,
+  email: z.email(),
+  linkedinUrl: url,
+  githubUrl: url,
+  cvMediaId: z.string().nullable(),
+  portraitMediaId: z.string().nullable(),
+  portraitAlt: text,
+});
+export type SiteSettingsData = z.infer<typeof SiteSettingsData>;
