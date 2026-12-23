@@ -77,24 +77,31 @@ test.describe("Editing content", () => {
     await expect(list.row(name)).toHaveCount(0);
   });
 
-  test("items can be moved up and down", async ({ adminPage }) => {
-    const first = `Testcert A ${marker()}`;
-    const second = `Testcert B ${marker()}`;
+  test("items are reordered by dragging, with the mouse or the keyboard, and the order is kept", async ({ adminPage }) => {
+    const names = [`Testcert A ${marker()}`, `Testcert B ${marker()}`, `Testcert C ${marker()}`];
+    const [first, second, third] = names;
     const list = new ContentListPage(adminPage, "certifications");
     const edit = new ItemEditPage(adminPage);
-    for (const name of [first, second]) {
+    for (const name of names) {
       await list.goto();
       await list.addButton().click();
       await edit.fill({ Name: name });
       await edit.saveDraft.click();
       await expect(edit.status()).toHaveText("Draft only");
     }
-
+    const testOrder = async () => (await list.titles()).filter((title) => title.startsWith("Testcert"));
     await list.goto();
-    await list.moveUp(second).click();
 
-    await expect.poll(async () => (await list.titles()).filter((title) => title.startsWith("Testcert"))).toEqual([second, first]);
-    for (const name of [first, second]) {
+    await list.dragOnto(third, first);
+    await expect.poll(testOrder).toEqual([third, first, second]);
+
+    await list.moveWithKeyboard(third, "down", 2);
+    await expect.poll(testOrder).toEqual([first, second, third]);
+
+    await adminPage.reload();
+    await expect.poll(testOrder).toEqual([first, second, third]);
+
+    for (const name of names) {
       await list.goto();
       await list.open(name);
       await edit.deleteItem();

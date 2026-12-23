@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { moveItem } from "@/admin/actions";
+import { reorderItems } from "@/admin/actions";
 import { listItems } from "@/admin/queries";
 import { definition, isContentType } from "@/admin/registry";
 import { Notice } from "@/components/admin/Notice";
+import { SortableList } from "@/components/admin/SortableList";
 import { StatusBadge } from "@/components/admin/StatusBadge";
-import { requireAdmin } from "@/lib/admin-guard";
 import { button } from "@/components/ui/styles";
+import { requireAdmin } from "@/lib/admin-guard";
 
 export async function generateMetadata({ params }: PageProps<"/admin/[type]">): Promise<Metadata> {
   const { type } = await params;
@@ -33,42 +34,25 @@ export default async function ListPage({ params, searchParams }: PageProps<"/adm
       {items.length === 0 ? (
         <p className="mt-8 text-ink-2">Nothing here yet. Add the first {def.singular}.</p>
       ) : (
-        <ol className="mt-8 divide-y divide-grid border-y border-grid">
-          {items.map((item, index) => (
-            <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
-              <div className="min-w-0 flex-1 basis-60">
-                <Link href={`/admin/${type}/${item.id}`} className="font-medium underline-offset-4 hover:underline">
-                  {item.title}
-                </Link>
-                <div className="mt-1">
+        <>
+          <p className="mt-6 text-sm text-muted">Drag the handle to change the order. The site follows it straight away.</p>
+          <SortableList
+            onReorder={reorderItems.bind(null, type)}
+            className="mt-3 divide-y divide-grid border-y border-grid"
+            items={items.map((item) => ({
+              id: item.id,
+              label: item.title,
+              content: (
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 pr-2">
+                  <Link href={`/admin/${type}/${item.id}`} className="font-medium underline-offset-4 transition-colors hover:text-accent hover:underline">
+                    {item.title}
+                  </Link>
                   <StatusBadge status={item.status} />
                 </div>
-              </div>
-              <div className="flex gap-1">
-                <form action={moveItem.bind(null, type, item.id, "up")}>
-                  <button
-                    type="submit"
-                    disabled={index === 0}
-                    aria-label={`Move ${item.title} up`}
-                    className="grid size-11 place-items-center rounded border border-ink/20 disabled:opacity-30"
-                  >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg>
-                  </button>
-                </form>
-                <form action={moveItem.bind(null, type, item.id, "down")}>
-                  <button
-                    type="submit"
-                    disabled={index === items.length - 1}
-                    aria-label={`Move ${item.title} down`}
-                    className="grid size-11 place-items-center rounded border border-ink/20 disabled:opacity-30"
-                  >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-                  </button>
-                </form>
-              </div>
-            </li>
-          ))}
-        </ol>
+              ),
+            }))}
+          />
+        </>
       )}
     </>
   );

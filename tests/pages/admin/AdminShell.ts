@@ -11,7 +11,8 @@ export class AdminShell {
   constructor(protected readonly page: Page) {
     this.nav = page.getByRole("navigation", { name: "Dashboard" });
     this.heading = page.getByRole("heading", { level: 1 });
-    this.notice = page.getByRole("main").getByRole("status");
+    // (dnd-kit adds its own status region for screen-reader announcements: skip it.)
+    this.notice = page.getByRole("main").getByRole("status").and(page.locator(":not([id^=DndLiveRegion])"));
     this.error = page.getByRole("main").getByRole("alert");
     this.signOut = page.getByRole("button", { name: "Sign out" });
   }

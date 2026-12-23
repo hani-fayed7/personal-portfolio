@@ -26,8 +26,36 @@ export class ContentListPage extends AdminShell {
     return this.rows().getByRole("link").allTextContents();
   }
 
-  moveUp(title: string) {
-    return this.page.getByRole("button", { name: `Move ${title} up` });
+  /** The drag handle of an item. */
+  handle(title: string) {
+    return this.page.getByRole("button", { name: `Reorder ${title}` });
+  }
+
+  /** Keyboard reordering: pick up with Space, move with arrows, drop with Space. */
+  async moveWithKeyboard(title: string, direction: "up" | "down", steps = 1) {
+    // dnd-kit measures the list after the item is picked up, before it accepts arrow keys;
+    // instant key presses (faster than any person) are otherwise lost.
+    const pause = () => this.page.waitForTimeout(150);
+    await this.handle(title).focus();
+    await this.page.keyboard.press("Space");
+    await pause();
+    for (let step = 0; step < steps; step += 1) {
+      await this.page.keyboard.press(direction === "up" ? "ArrowUp" : "ArrowDown");
+      await pause();
+    }
+    await this.page.keyboard.press("Space");
+  }
+
+  /** Mouse reordering: drag one item's handle onto another item's handle. */
+  async dragOnto(title: string, target: string) {
+    const from = await this.handle(title).boundingBox();
+    const to = await this.handle(target).boundingBox();
+    if (!from || !to) throw new Error("Drag handles are not visible");
+    await this.page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await this.page.mouse.down();
+    await this.page.mouse.move(from.x + from.width / 2, from.y + from.height / 2 + 12, { steps: 4 });
+    await this.page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 12 });
+    await this.page.mouse.up();
   }
 
   async open(title: string) {

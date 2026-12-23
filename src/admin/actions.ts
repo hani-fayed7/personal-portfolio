@@ -1,7 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { and, asc, eq, ne, or, sql } from "drizzle-orm";
+import { and, eq, ne, or, sql } from "drizzle-orm";
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db/client";
@@ -129,21 +129,17 @@ export async function unpublishItem(typeName: string, id: string) {
   refresh();
 }
 
-export async function moveItem(typeName: string, id: string, direction: "up" | "down") {
+/** Saves a new order for a whole list (ids from first to last). */
+export async function reorderItems(typeName: string, ids: string[]) {
   await requireAdmin();
   const def = definition(checkType(typeName));
-  const rows = await db.select({ id: def.table.id }).from(def.table).orderBy(asc(def.table.position));
-  const index = rows.findIndex((row) => row.id === id);
-  const target = direction === "up" ? index - 1 : index + 1;
-  if (index === -1 || target < 0 || target >= rows.length) return;
-  [rows[index], rows[target]] = [rows[target], rows[index]];
+  const rows = await db.select({ id: def.table.id }).from(def.table);
+  const known = new Set(rows.map((row) => row.id));
+  if (ids.length !== known.size || !ids.every((id) => known.has(id))) throw new Error("The list changed; reload and try again.");
   await db.transaction(async (tx) => {
-    for (const [position, row] of rows.entries()) {
-      await tx.update(def.table).set({ position }).where(eq(def.table.id, row.id));
-    }
+    for (const [position, id] of ids.entries()) await tx.update(def.table).set({ position }).where(eq(def.table.id, id));
   });
   publicContentChanged();
-  refresh();
 }
 
 /** Deletes an item. Skills linked to a deleted job or project lose that link. */
