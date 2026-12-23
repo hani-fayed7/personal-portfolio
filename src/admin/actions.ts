@@ -142,6 +142,22 @@ export async function reorderItems(typeName: string, ids: string[]) {
   publicContentChanged();
 }
 
+/**
+ * Reorders some items among themselves (skills within one group): they swap
+ * their existing positions, so items outside the group keep theirs.
+ */
+export async function reorderSome(typeName: string, ids: string[]) {
+  await requireAdmin();
+  const def = definition(checkType(typeName));
+  const rows = await db.select({ id: def.table.id, position: def.table.position }).from(def.table);
+  const positions = rows.filter((row) => ids.includes(row.id)).map((row) => row.position).sort((a, b) => a - b);
+  if (positions.length !== ids.length) throw new Error("The list changed; reload and try again.");
+  await db.transaction(async (tx) => {
+    for (const [index, id] of ids.entries()) await tx.update(def.table).set({ position: positions[index] }).where(eq(def.table.id, id));
+  });
+  publicContentChanged();
+}
+
 /** Deletes an item. Skills linked to a deleted job or project lose that link. */
 export async function deleteItem(typeName: string, id: string) {
   await requireAdmin();

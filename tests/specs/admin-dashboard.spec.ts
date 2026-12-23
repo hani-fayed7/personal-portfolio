@@ -62,3 +62,21 @@ test.describe("Dashboard buttons", () => {
     await expectHoverFeedback(adminPage.getByRole("main").getByRole("link", { name: "SauceDemo Test Automation" }));
   });
 });
+
+test.describe("Skills in the dashboard", () => {
+  test("are grouped the same way as on the site", async ({ adminPage }) => {
+    await adminPage.goto("/admin/skills");
+    const main = adminPage.getByRole("main");
+
+    for (const [group, skill] of [
+      ["Programming languages", "Python"],
+      ["Tools", "Playwright"],
+      ["Ways of testing", "API testing"],
+    ]) {
+      const section = main.getByRole("region", { name: group });
+      await expect(section.getByRole("heading", { level: 2 })).toHaveText(new RegExp(`^${group} \\(\\d+\\)$`));
+      await expect(section.getByRole("link", { name: skill, exact: true })).toBeVisible();
+    }
+    await expect(main.getByRole("region", { name: "Tools" }).getByRole("link", { name: "Python", exact: true })).toHaveCount(0);
+  });
+});
