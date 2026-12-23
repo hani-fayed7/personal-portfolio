@@ -1,7 +1,7 @@
 import { asc, desc, eq, isNull, sql } from "drizzle-orm";
 import "server-only";
 import { db } from "@/db/client";
-import { contactMessages, experiences, projects, siteSettings, testRuns } from "@/db/schema";
+import { contactMessages, experiences, media, projects, siteSettings, testRuns } from "@/db/schema";
 import { definition, type ContentType } from "./registry";
 import { itemStatus } from "./status";
 
@@ -73,4 +73,13 @@ export async function getMessage(id: string) {
 
 export async function listTestRuns(limit = 20) {
   return db.select().from(testRuns).orderBy(desc(testRuns.startedAt)).limit(limit);
+}
+
+/** Uploaded images, newest first. */
+export async function libraryImages() {
+  return db
+    .select({ id: media.id, altText: media.altText, fileName: media.fileName })
+    .from(media)
+    .where(eq(media.kind, "image"))
+    .orderBy(desc(media.createdAt));
 }

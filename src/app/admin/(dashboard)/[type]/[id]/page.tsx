@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { deleteItem, publishItem, saveItem, unpublishItem } from "@/admin/actions";
-import { getItem, skillLinkOptions } from "@/admin/queries";
+import { getItem, libraryImages, skillLinkOptions } from "@/admin/queries";
 import { definition, isContentType } from "@/admin/registry";
 import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
 import { ItemForm } from "@/components/admin/ItemForm";
@@ -58,10 +58,14 @@ export default async function EditItemPage({ params, searchParams }: PageProps<"
         <ConfirmDelete action={deleteItem.bind(null, type, id)} what={`“${item.title}”`} />
       </div>
       <Notice searchParams={searchParams} />
-      <ItemForm action={saveItem.bind(null, type, id)} fields={def.fields} values={item.draft} options={options} />
       {type === "projects" ? (
-        <ProjectImagesSection projectId={id} images={(item.draft.images as { mediaId: string; alt: string }[]) ?? []} />
+        <ProjectImagesSection
+          projectId={id}
+          images={(item.draft.images as { mediaId: string; alt: string }[]) ?? []}
+          library={await libraryImages()}
+        />
       ) : null}
+      <ItemForm action={saveItem.bind(null, type, id)} fields={def.fields} values={item.draft} options={options} />
     </>
   );
 }

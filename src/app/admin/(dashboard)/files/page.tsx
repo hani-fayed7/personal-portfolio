@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { desc } from "drizzle-orm";
-import { deleteUnusedImage, removeCv, uploadCv } from "@/admin/file-actions";
+import { deleteUnusedImage, removeCv, uploadCv, uploadLibraryImage } from "@/admin/file-actions";
 import { mediaInUse } from "@/admin/media-usage";
 import { getSiteSettingsRow } from "@/admin/queries";
 import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
@@ -51,13 +51,23 @@ export default async function FilesPage() {
 
       <section aria-labelledby="images-title" className="mt-12 border-t border-grid pt-8">
         <h2 id="images-title" className="text-xl font-bold">
-          Images
+          Image library
         </h2>
-        <p className="mt-2 text-sm text-ink-2">Add images from a project&apos;s page, or the portrait from Home and About. Images nothing uses can be deleted here.</p>
+        <p className="mt-2 text-sm text-ink-2">Upload images here, then add them to projects from each project&apos;s page. Images nothing uses can be deleted.</p>
+        <div className="max-w-2xl">
+          <UploadForm
+            action={uploadLibraryImage}
+            fileName="image"
+            fileLabel="New image (JPEG, PNG or WebP, up to 5 MB)"
+            accept="image/jpeg,image/png,image/webp"
+            altLabel="Description for screen readers"
+            button="Upload image"
+          />
+        </div>
         {images.length === 0 ? (
-          <p className="mt-4 text-ink-2">No images uploaded.</p>
+          <p className="mt-6 text-ink-2">No images uploaded yet.</p>
         ) : (
-          <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {images.map((image) => (
               <li key={image.id} className="rounded border border-grid p-3">
                 {/* eslint-disable-next-line @next/next/no-img-element -- dashboard thumbnail */}

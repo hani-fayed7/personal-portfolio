@@ -22,6 +22,8 @@ type Props = {
   onReorder: (ids: string[]) => Promise<void>;
   layout?: "list" | "grid";
   className?: string;
+  /** Names the list for screen readers. */
+  ariaLabel?: string;
 };
 
 function DragHandle({
@@ -44,13 +46,13 @@ function DragHandle({
   );
 }
 
-function Row({ item }: { item: SortableItem }) {
+function Row({ item, layout }: { item: SortableItem; layout: "list" | "grid" }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
   return (
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`relative flex items-center gap-2 bg-paper ${isDragging ? "z-10 rounded-lg shadow-lg ring-1 ring-ink/10" : ""}`}
+      className={`relative flex gap-2 bg-paper ${layout === "grid" ? "flex-col rounded-lg border border-grid p-2" : "items-center"} ${isDragging ? "z-10 rounded-lg shadow-lg ring-1 ring-ink/10" : ""}`}
     >
       <DragHandle label={item.label} ref={setActivatorNodeRef} {...attributes} {...listeners} />
       <div className="min-w-0 flex-1">{item.content}</div>
@@ -62,7 +64,7 @@ function Row({ item }: { item: SortableItem }) {
  * A list reordered by dragging. With a keyboard: focus a handle, press Space,
  * move with the arrow keys, press Space again (Escape cancels).
  */
-export function SortableList({ items: fromServer, onReorder, layout = "list", className = "" }: Props) {
+export function SortableList({ items: fromServer, onReorder, layout = "list", className = "", ariaLabel }: Props) {
   // Only the order is kept here; each item's content always comes fresh from the server.
   const [order, setOrder] = useState(() => fromServer.map((item) => item.id));
   const [knownSet, setKnownSet] = useState(() => [...fromServer.map((item) => item.id)].sort().join(","));
@@ -113,9 +115,9 @@ export function SortableList({ items: fromServer, onReorder, layout = "list", cl
       }}
     >
       <SortableContext items={items} strategy={layout === "grid" ? rectSortingStrategy : verticalListSortingStrategy}>
-        <ol className={className}>
+        <ol className={className} aria-label={ariaLabel}>
           {items.map((item) => (
-            <Row key={item.id} item={item} />
+            <Row key={item.id} item={item} layout={layout} />
           ))}
         </ol>
       </SortableContext>

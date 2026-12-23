@@ -165,6 +165,44 @@ export async function removeProjectImage(projectId: string, mediaId: string) {
   refresh();
 }
 
+/** Uploads an image to the library, to be added to projects later. */
+export async function uploadLibraryImage(_previous: UploadState, form: FormData): Promise<UploadState> {
+  await requireAdmin();
+  const alt = String(form.get("alt") ?? "").trim();
+  const { bytes, fileName } = await readFile(form, "image");
+  const check = checkUpload(bytes, "image");
+  if (!check.ok) return { status: "error", message: check.error };
+  if (!alt) return { status: "error", message: "Describe the image for people who can't see it." };
+  await saveUpload({ bytes, fileName: fileName || `image${extensionFor[check.mimeType]}`, mimeType: check.mimeType, kind: "image", altText: alt });
+  refresh();
+  return { status: "done", message: "Image added to the library." };
+}
+
+/** Adds an image from the library to a project's draft, with the library description. */
+export async function attachLibraryImage(projectId: string, mediaId: string) {
+  await requireAdmin();
+  const [[row], [file]] = await Promise.all([
+    db.select().from(projects).where(eq(projects.id, projectId)),
+    db.select().from(media).where(eq(media.id, mediaId)),
+  ]);
+  if (!row || !file || file.kind !== "image") return;
+  if (row.draft.images.some((image) => image.mediaId === mediaId)) return;
+  const draft: ProjectData = { ...row.draft, images: [...row.draft.images, { mediaId, alt: file.altText }] };
+  await db.update(projects).set({ draft }).where(eq(projects.id, projectId));
+  refresh();
+}
+
+/** Saves a new order for a project's images (media ids, first to last). */
+export async function reorderProjectImages(projectId: string, mediaIds: string[]) {
+  await requireAdmin();
+  const [row] = await db.select().from(projects).where(eq(projects.id, projectId));
+  if (!row) return;
+  const byId = new Map(row.draft.images.map((image) => [image.mediaId, image]));
+  if (mediaIds.length !== byId.size || !mediaIds.every((id) => byId.has(id))) throw new Error("The images changed; reload and try again.");
+  const draft: ProjectData = { ...row.draft, images: mediaIds.map((id) => byId.get(id)!) };
+  await db.update(projects).set({ draft }).where(eq(projects.id, projectId));
+}
+
 /** Deletes an uploaded image that nothing uses any more. */
 export async function deleteUnusedImage(mediaId: string) {
   await requireAdmin();

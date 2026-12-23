@@ -10,6 +10,45 @@ import { ProjectImages } from "../pages/admin/ProjectImages";
 import { notAnImage, oversizedJpeg, testJpeg, testPdf } from "../support/files";
 
 test.describe("Images, the CV, and Home and About", () => {
+  test("images uploaded to the library can be added to a project and reordered by dragging", async ({ adminPage, browser }) => {
+    const id = randomUUID().slice(0, 8);
+    const firstAlt = `Library picture ${id}`;
+    const secondAlt = `Uploaded picture ${id}`;
+    const files = new FilesPage(adminPage);
+    const list = new ContentListPage(adminPage, "projects");
+    const edit = new ItemEditPage(adminPage);
+    const images = new ProjectImages(adminPage);
+
+    await files.goto();
+    await files.uploadLibraryImage({ name: "library.jpg", mimeType: "image/jpeg", buffer: await testJpeg() }, firstAlt);
+    await expect(files.libraryImage(firstAlt)).toContainText("not used");
+
+    await list.goto();
+    await list.addButton().click();
+    await edit.fill({ Title: `Gallery project ${id}`, Address: `gallery-project-${id}`, Summary: "Has two pictures." });
+    await edit.saveDraft.click();
+    await expect(edit.status()).toHaveText("Draft only");
+
+    await images.fromLibrary(firstAlt).click();
+    await expect(images.images()).toHaveCount(1);
+    await images.addImage({ name: "second.jpg", mimeType: "image/jpeg", buffer: await testJpeg() }, secondAlt);
+    await expect(images.images()).toHaveCount(2);
+
+    await images.moveWithKeyboard(secondAlt, "up");
+    await adminPage.reload();
+    await expect.poll(() => images.images().getByRole("img").evaluateAll((all) => all.map((img) => img.getAttribute("alt")))).toEqual([secondAlt, firstAlt]);
+
+    await edit.publishItem();
+    const visitor = await browser.newPage();
+    const page = new ProjectPage(visitor);
+    await page.goto(`gallery-project-${id}`);
+    await expect.poll(() => page.images.evaluateAll((all) => all.map((img) => img.getAttribute("alt")))).toEqual([secondAlt, firstAlt]);
+
+    await edit.deleteItem();
+    await visitor.close();
+  });
+
+
   test("a project image is added with a description and shown once published", async ({ adminPage, browser }) => {
     const id = randomUUID().slice(0, 8);
     const alt = `A blue test picture ${id}`;
