@@ -7,6 +7,7 @@ import { definition, isContentType } from "@/admin/registry";
 import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
 import { ItemForm } from "@/components/admin/ItemForm";
 import { Notice } from "@/components/admin/Notice";
+import { ProjectImagesSection } from "@/components/admin/ProjectImagesSection";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { requireAdmin } from "@/lib/admin-guard";
 
@@ -57,6 +58,9 @@ export default async function EditItemPage({ params, searchParams }: PageProps<"
       </div>
       <Notice searchParams={searchParams} />
       <ItemForm action={saveItem.bind(null, type, id)} fields={def.fields} values={item.draft} options={options} />
+      {type === "projects" ? (
+        <ProjectImagesSection projectId={id} images={(item.draft.images as { mediaId: string; alt: string }[]) ?? []} />
+      ) : null}
     </>
   );
 }

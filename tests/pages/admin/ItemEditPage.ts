@@ -47,7 +47,12 @@ export class ItemEditPage extends AdminShell {
 
   /** Saves and publishes the form. */
   async publishItem() {
+    // Waits for the server's answer: an earlier "Published." may still be on screen.
+    const answered = this.page.waitForResponse(
+      (response) => response.request().method() === "POST" && "next-action" in response.request().headers(),
+    );
     await this.publish.click();
+    await answered;
     await this.page.getByRole("main").getByRole("status").filter({ hasText: "Published." }).waitFor();
   }
 

@@ -1,4 +1,5 @@
-import { definition, type ContentType } from "./registry";
+import type { z } from "zod";
+import { definition, type ContentType, type Field } from "./registry";
 import { parseLines, parseLinks } from "./form-values";
 
 export type FieldErrors = Record<string, string>;
@@ -13,6 +14,18 @@ export function readItemForm(
   current: Record<string, unknown> | null,
 ): { data: Record<string, unknown> | null; errors: FieldErrors } {
   const def = definition(type);
+  const fallback = type === "projects" && !Array.isArray(current?.images) ? { images: [] } : {};
+  return readForm(def.fields, def.schema, form, { ...fallback, ...(current ?? {}) });
+}
+
+/** The same, for any set of fields and schema (also used for Home and About). */
+export function readForm(
+  fields: Field[],
+  schema: z.ZodType,
+  form: FormData,
+  current: Record<string, unknown> | null,
+): { data: Record<string, unknown> | null; errors: FieldErrors } {
+  const def = { fields, schema };
   const values: Record<string, unknown> = { ...(current ?? {}) };
   const errors: FieldErrors = {};
   const text = (name: string) => String(form.get(name) ?? "").trim();
@@ -48,7 +61,6 @@ export function readItemForm(
         break;
     }
   }
-  if (type === "projects" && !Array.isArray(values.images)) values.images = [];
 
   const result = def.schema.safeParse(values);
   if (!result.success) {
