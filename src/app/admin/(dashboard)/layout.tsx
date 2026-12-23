@@ -1,20 +1,30 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { unreadMessageCount } from "@/admin/queries";
+import { AdminNav } from "@/components/admin/AdminNav";
 import { requireAdmin } from "@/lib/admin-guard";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-async function AdminGate({ children }: { children: React.ReactNode }) {
+async function AdminFrame({ children }: { children: React.ReactNode }) {
   await requireAdmin();
-  return <>{children}</>;
+  const unread = await unreadMessageCount();
+  return (
+    <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-6 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-12 md:px-8 md:py-10">
+      <aside>
+        <AdminNav unread={unread} />
+      </aside>
+      <main id="main" className="min-w-0">
+        {children}
+      </main>
+    </div>
+  );
 }
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
-      <Suspense fallback={<p className="text-muted">Checking your session…</p>}>
-        <AdminGate>{children}</AdminGate>
-      </Suspense>
-    </main>
+    <Suspense fallback={<p className="p-8 text-muted">Checking your session…</p>}>
+      <AdminFrame>{children}</AdminFrame>
+    </Suspense>
   );
 }

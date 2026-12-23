@@ -29,11 +29,21 @@ export default defineConfig({
     { name: "firefox", use: { ...devices["Desktop Firefox"] } },
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
     {
+      // After the browser projects: changes content, one test at a time, so the
+      // public-page tests above never see half-made test content.
+      name: "admin-edits",
+      testDir: "./tests/specs-admin",
+      fullyParallel: false,
+      workers: 1,
+      use: { ...devices["Desktop Chrome"] },
+      dependencies: ["chromium", "firefox", "webkit"],
+    },
+    {
       // Last: a password reset signs out every session the other projects use.
       name: "password-reset",
       testDir: "./tests/specs-last",
       use: { ...devices["Desktop Chrome"] },
-      dependencies: ["chromium", "firefox", "webkit"],
+      dependencies: ["admin-edits"],
     },
   ],
   webServer: process.env.BASE_URL

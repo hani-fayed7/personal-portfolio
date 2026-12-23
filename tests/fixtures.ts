@@ -1,9 +1,11 @@
-import { test as base } from "@playwright/test";
+import { test as base, type Page } from "@playwright/test";
 import admin from "./data/admin.json";
 import { AdminDashboardPage } from "./pages/AdminDashboardPage";
 import { LoginPage } from "./pages/LoginPage";
 
 type Fixtures = {
+  /** A page already signed in as the admin. */
+  adminPage: Page;
   loginPage: LoginPage;
   dashboardPage: AdminDashboardPage;
   adminPassword: string;
@@ -18,6 +20,15 @@ export const test = base.extend<Fixtures>({
     await use({ "x-forwarded-for": `10.${testInfo.workerIndex % 250}.${Math.floor(ipCounter / 250)}.${ipCounter % 250}` });
   },
   loginPage: async ({ page }, use) => use(new LoginPage(page)),
+  adminPage: async ({ page, adminPassword, baseURL }, use) => {
+    // Signs in through the login API (the login form has its own tests).
+    const response = await page.request.post("/api/auth/sign-in/email", {
+      data: { email: admin.email, password: adminPassword },
+      headers: { origin: baseURL! },
+    });
+    if (!response.ok()) throw new Error(`Admin sign-in failed: ${response.status()} ${await response.text()}`);
+    await use(page);
+  },
   dashboardPage: async ({ page }, use) => use(new AdminDashboardPage(page)),
   adminPassword: async ({}, use) => {
     const password = process.env.ADMIN_PASSWORD;

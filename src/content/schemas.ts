@@ -2,10 +2,10 @@ import { z } from "zod";
 
 // The data stored in each content item's draft and published copies.
 
-const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "use YYYY-MM");
+const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Choose a month and year.");
 const text = z.string().trim();
-const required = text.min(1, "required");
-const url = z.url();
+const required = text.min(1, "Fill in this field.");
+const url = z.url("Enter a full web address, starting with https://");
 
 export const ExperienceData = z
   .object({
@@ -17,7 +17,7 @@ export const ExperienceData = z
     bullets: z.array(required),
   })
   .refine((job) => job.endDate === null || job.endDate >= job.startDate, {
-    message: "end date is before the start date",
+    message: "The end date is before the start date.",
     path: ["endDate"],
   });
 export type ExperienceData = z.infer<typeof ExperienceData>;
@@ -25,7 +25,7 @@ export type ExperienceData = z.infer<typeof ExperienceData>;
 export const ProjectImage = z.object({ mediaId: required, alt: required });
 
 export const ProjectData = z.object({
-  slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "lower-case words joined by hyphens"),
+  slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Use lower-case words joined by hyphens, like my-project."),
   title: required,
   summary: required,
   featured: z.boolean(),
@@ -45,7 +45,7 @@ export const SkillData = z.object({
   name: required,
   group: z.enum(skillGroups),
   /** The tool's or language's official website. */
-  url: z.url().optional(),
+  url: url.optional(),
   experienceIds: z.array(z.string()).default([]),
   projectIds: z.array(z.string()).default([]),
 });
@@ -65,7 +65,7 @@ export const SiteSettingsData = z.object({
   role: required,
   intro: required,
   about: required,
-  email: z.email(),
+  email: z.email("Enter a valid email address."),
   linkedinUrl: url,
   githubUrl: url,
   cvMediaId: z.string().nullable(),
