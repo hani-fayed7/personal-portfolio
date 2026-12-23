@@ -1,0 +1,22 @@
+{
+  "saucedemo": {
+    "slug": "saucedemo-test-automation",
+    "title": "SauceDemo Test Automation",
+    "sections": ["The problem", "My approach", "What I found", "Highlights"],
+    "repo": "https://github.com/hani-fayed7/saucedemo",
+    "finding": "found 16 defects"
+  },
+  "careers": {
+    "slug": "healthcare-careers-portal",
+    "title": "Healthcare Company Careers Portal",
+    "sections": ["The problem", "My approach", "Highlights"],
+    "repo": "https://github.com/hani-fayed7/Careers-Portal-Automation"
+  },
+  "robot": {
+    "slug": "we-rescue-robot",
+    "title": "W.E R.E.S.C.U.E Robot",
+    "images": 2,
+    "finding": "1st place"
+  },
+  "unknownSlug": "a-project-that-does-not-exist"
+}
