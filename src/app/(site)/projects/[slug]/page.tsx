@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { SuiteGrid } from "@/components/project/SuiteGrid";
 import { getProjectBySlug, getProjects } from "@/content/public";
 
@@ -28,7 +29,17 @@ function Block({ id, title, children }: { id: string; title: string; children: R
   );
 }
 
-export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
+// Projects published after the build aren't prerendered, so their address is
+// request-time data: the content streams in inside Suspense.
+export default function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
+  return (
+    <Suspense fallback={<div className="mx-auto w-full max-w-6xl flex-1 px-5 pt-16 md:px-10" aria-busy="true" />}>
+      <ProjectContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ProjectContent({ params }: { params: PageProps<"/projects/[slug]">["params"] }) {
   const project = await getProjectBySlug((await params).slug);
   if (!project) notFound();
 

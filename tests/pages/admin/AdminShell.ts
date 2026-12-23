@@ -16,7 +16,8 @@ export class AdminShell {
     this.signOut = page.getByRole("button", { name: "Sign out" });
   }
 
+  /** A menu link by its label. (Messages may add ", 3 unread" to its name.) */
   navLink(name: string) {
-    return this.nav.getByRole("link", { name, exact: true });
+    return this.nav.getByRole("link", { name: new RegExp(`^${name}(, \\d+ unread)?$`) });
   }
 }
