@@ -95,7 +95,7 @@ export const contentTypes = {
         kind: "links",
         hint: "One per line: label | web address. A GitHub link becomes the \"Code on GitHub\" button.",
       },
-      { name: "featured", label: "Featured", kind: "checkbox", hint: "Kept for later use; it doesn't change the layout." },
+      { name: "featured", label: "Featured", kind: "checkbox", hint: "Shown first on the home page, in a highlighted panel." },
     ],
     title: (data) => String(data.title),
     publicPath: (data) => `/projects/${data.slug}`,

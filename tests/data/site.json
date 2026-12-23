@@ -46,9 +46,9 @@
   ],
   "nav": [
     {
-      "label": "Work",
-      "section": "work",
-      "heading": "Work"
+      "label": "Projects",
+      "section": "projects",
+      "heading": "Projects"
     },
     {
       "label": "Experience",

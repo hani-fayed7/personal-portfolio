@@ -49,8 +49,8 @@ async function ProjectContent({ params }: { params: PageProps<"/projects/[slug]"
 
   return (
     <article className="mx-auto w-full max-w-6xl px-5 pb-24 pt-12 md:px-10 md:pt-16">
-      <Link href="/#work" className="text-ink-2 underline-offset-4 hover:underline">
-        All work
+      <Link href="/#projects" className="text-ink-2 underline-offset-4 hover:underline">
+        All projects
       </Link>
       <h1 className="mt-8 max-w-4xl text-5xl font-bold leading-[0.95] tracking-tight md:text-7xl">{project.title}</h1>
       <p className="mt-8 max-w-3xl text-xl leading-snug text-ink-2 md:text-2xl">{project.summary}</p>

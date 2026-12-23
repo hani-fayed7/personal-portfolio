@@ -3,7 +3,7 @@ import { Experience } from "@/components/home/Experience";
 import { Opening } from "@/components/home/Opening";
 import { Skills } from "@/components/home/Skills";
 import { TestsSection } from "@/components/home/TestsSection";
-import { Work } from "@/components/home/Work";
+import { ProjectsSection } from "@/components/home/ProjectsSection";
 import {
   getCertifications,
   getEducation,
@@ -42,7 +42,7 @@ export default async function HomePage() {
       <About site={site} education={education} languages={languages} />
       <Experience jobs={jobs} />
       <Skills skills={skills} certifications={certifications} />
-      <Work projects={projects} />
+      <ProjectsSection projects={projects} />
       <TestsSection run={run} />
     </>
   );

@@ -6,7 +6,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import { button } from "@/components/ui/styles";
 
 const links = [
-  { label: "Work", href: "/#work" },
+  { label: "Projects", href: "/#projects" },
   { label: "Experience", href: "/#experience" },
   { label: "Skills", href: "/#skills" },
   { label: "Tests", href: "/#tests" },

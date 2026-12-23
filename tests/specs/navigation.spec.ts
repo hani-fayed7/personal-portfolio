@@ -27,7 +27,7 @@ test.describe("Navigation", () => {
 
     await page.mouse.wheel(0, -200);
     await expect(home.header.root).toBeInViewport();
-    await expect(home.header.navLink("Work")).toBeInViewport();
+    await expect(home.header.navLink("Projects")).toBeInViewport();
   });
 
   test("the header comes back when a keyboard user tabs into it", async ({ page, browserName }) => {
@@ -70,15 +70,15 @@ test.describe("Navigation", () => {
     test("the menu opens and closes", async ({ page }) => {
       const home = new HomePage(page);
       await home.goto();
-      await expect(home.header.navLink("Work")).toBeHidden();
+      await expect(home.header.navLink("Projects")).toBeHidden();
 
       await home.header.menuButton.click();
       await expect(home.header.menuButton).toHaveAttribute("aria-expanded", "true");
-      await expect(home.header.navLink("Work")).toBeVisible();
+      await expect(home.header.navLink("Projects")).toBeVisible();
 
       await page.keyboard.press("Escape");
       await expect(home.header.menuButton).toHaveAttribute("aria-expanded", "false");
-      await expect(home.header.navLink("Work")).toBeHidden();
+      await expect(home.header.navLink("Projects")).toBeHidden();
       await expect(home.header.menuButton).toBeFocused();
     });
 

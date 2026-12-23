@@ -6,7 +6,7 @@ export class HomePage {
   readonly opening: Locator;
   readonly name: Locator;
   readonly intro: Locator;
-  readonly viewWork: Locator;
+  readonly viewProjects: Locator;
   readonly downloadCv: Locator;
 
   constructor(private readonly page: Page) {
@@ -14,7 +14,7 @@ export class HomePage {
     this.opening = page.getByRole("region", { name: "Hani Fayed" });
     this.name = page.getByRole("heading", { level: 1 });
     this.intro = page.getByTestId("intro");
-    this.viewWork = page.getByRole("link", { name: "View my work" });
+    this.viewProjects = page.getByRole("link", { name: "View my projects" });
     this.downloadCv = page.getByRole("link", { name: "Download CV" });
   }
 
@@ -40,6 +40,6 @@ export class HomePage {
   }
 
   projectLink(title: string) {
-    return this.section("work").getByRole("link", { name: title });
+    return this.section("projects").getByRole("link", { name: title });
   }
 }
