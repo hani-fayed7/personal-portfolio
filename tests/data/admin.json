@@ -1,0 +1,11 @@
+{
+  "email": "info@hanifayed.me",
+  "name": "Hani Fayed",
+  "wrongPassword": "this-is-not-the-password",
+  "unknownEmail": "nobody@example.com",
+  "signUpAttempt": {
+    "name": "Someone Else",
+    "email": "intruder@example.com",
+    "password": "a-long-enough-password-123"
+  }
+}

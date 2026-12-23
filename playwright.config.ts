@@ -22,9 +22,17 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
-    { name: "webkit", use: { ...devices["Desktop Safari"] } },
+    { name: "setup", testDir: "./tests/setup", testMatch: /.*\.setup\.ts/ },
+    { name: "chromium", use: { ...devices["Desktop Chrome"] }, dependencies: ["setup"] },
+    { name: "firefox", use: { ...devices["Desktop Firefox"] }, dependencies: ["setup"] },
+    { name: "webkit", use: { ...devices["Desktop Safari"] }, dependencies: ["setup"] },
+    {
+      // Last: a password reset signs out every session the other projects use.
+      name: "password-reset",
+      testDir: "./tests/specs-last",
+      use: { ...devices["Desktop Chrome"] },
+      dependencies: ["chromium", "firefox", "webkit"],
+    },
   ],
   webServer: process.env.BASE_URL
     ? undefined

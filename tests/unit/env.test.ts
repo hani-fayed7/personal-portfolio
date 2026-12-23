@@ -21,7 +21,8 @@ describe("parseEnv", () => {
   });
 
   it("names a missing DATABASE_URL", () => {
-    const { DATABASE_URL: _omit, ...rest } = valid;
+    const rest: Record<string, string> = { ...valid };
+    delete rest.DATABASE_URL;
     expect(() => parseEnv(rest)).toThrow(/Invalid environment: DATABASE_URL/);
   });
 
