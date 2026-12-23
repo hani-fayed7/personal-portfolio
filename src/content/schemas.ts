@@ -44,6 +44,8 @@ export const skillGroups = ["languages", "tools", "practices"] as const;
 export const SkillData = z.object({
   name: required,
   group: z.enum(skillGroups),
+  /** The tool's or language's official website. */
+  url: z.url().optional(),
   experienceIds: z.array(z.string()).default([]),
   projectIds: z.array(z.string()).default([]),
 });
@@ -61,7 +63,6 @@ export type LanguageData = z.infer<typeof LanguageData>;
 export const SiteSettingsData = z.object({
   name: required,
   role: required,
-  location: required,
   intro: required,
   about: required,
   email: z.email(),

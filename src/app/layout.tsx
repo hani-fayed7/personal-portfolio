@@ -16,17 +16,27 @@ const spaceMono = Space_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Hani Fayed · QA Engineer",
+  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
+  title: { default: "Hani Fayed | QA Engineer", template: "%s | Hani Fayed" },
   description:
-    "Hani Fayed, QA engineer in Beirut. I test web, mobile and API products, and build automated test suites that catch problems before release.",
+    "Hani Fayed, QA engineer. I test web, mobile and API products, and build automated test suites that catch problems before release.",
+  openGraph: { type: "website", siteName: "Hani Fayed", locale: "en" },
 };
+
+// Runs before the page paints, so a visitor who chose dark never sees a flash of light.
+const themeScript = `try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-theme="light"
+      suppressHydrationWarning
       className={`${spaceGrotesk.variable} ${spaceMono.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

@@ -1,12 +1,24 @@
 import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse, type NextRequest } from "next/server";
+import { publishedProjectSlugs } from "@/lib/project-slugs";
 
-// A fast first check only: no session cookie means straight to the login page.
-// The real check is requireAdmin() on the server, in every admin page and action.
 const publicAdminPaths = ["/admin/login", "/admin/forgot-password", "/admin/reset-password"];
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Unknown project: answer with a real 404 status before the page starts streaming.
+  if (pathname.startsWith("/projects/")) {
+    const slug = decodeURIComponent(pathname.slice("/projects/".length));
+    const slugs = await publishedProjectSlugs();
+    if (slugs && !slugs.has(slug)) {
+      return NextResponse.rewrite(new URL("/__not-found", request.url));
+    }
+    return NextResponse.next();
+  }
+
+  // Admin: a fast first check only. No session cookie means straight to the login page.
+  // The real check is requireAdmin() on the server, in every admin page and action.
   if (publicAdminPaths.includes(pathname)) return NextResponse.next();
   if (!getSessionCookie(request)) {
     return NextResponse.redirect(new URL("/admin/login", request.url));
@@ -14,4 +26,4 @@ export function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/admin", "/admin/:path*"] };
+export const config = { matcher: ["/admin", "/admin/:path*", "/projects/:slug"] };

@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
+  images: { localPatterns: [{ pathname: "/media/**" }] },
   turbopack: {
     rules: {
       "*.css": {

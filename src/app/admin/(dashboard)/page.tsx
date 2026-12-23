@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SignOutButton } from "@/components/admin/SignOutButton";
 import { requireAdmin } from "@/lib/admin-guard";
 
-export const metadata: Metadata = { title: "Dashboard · Admin" };
+export const metadata: Metadata = { title: "Admin dashboard" };
 
 export default async function DashboardPage() {
   const { user } = await requireAdmin();

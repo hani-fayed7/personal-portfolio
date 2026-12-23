@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ForgotPasswordForm } from "@/components/admin/ForgotPasswordForm";
 
-export const metadata: Metadata = { title: "Reset your password · Admin" };
+export const metadata: Metadata = { title: "Reset the admin password" };
 
 export default function ForgotPasswordPage() {
   return (

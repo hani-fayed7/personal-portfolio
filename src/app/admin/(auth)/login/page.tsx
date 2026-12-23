@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LoginForm } from "@/components/admin/LoginForm";
 
-export const metadata: Metadata = { title: "Sign in · Admin" };
+export const metadata: Metadata = { title: "Admin sign in" };
 
 const notices: Record<string, string> = {
   "password-reset": "Your password was changed. Sign in with the new one.",

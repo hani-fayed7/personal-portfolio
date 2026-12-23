@@ -78,3 +78,12 @@ describe("CV starting content", () => {
     );
   });
 });
+
+describe("skill links", () => {
+  it("gives every tool and language an https link, and no way of testing a link", () => {
+    for (const skill of cvContent.skills) {
+      if (skill.data.group === "practices") expect(skill.data.url, skill.data.name).toBeUndefined();
+      else expect(skill.data.url, skill.data.name).toMatch(/^https:\/\//);
+    }
+  });
+});

@@ -207,6 +207,26 @@ const projects: Item<ProjectData>[] = [
 ];
 
 let skillCounter = 0;
+/** Official websites, linked from each tool and language on the site. */
+const skillUrls: Record<string, string> = {
+  Python: "https://www.python.org/",
+  Java: "https://dev.java/",
+  JavaScript: "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+  TypeScript: "https://www.typescriptlang.org/",
+  Playwright: "https://playwright.dev/",
+  Postman: "https://www.postman.com/",
+  Appium: "https://appium.io/",
+  Selenium: "https://www.selenium.dev/",
+  Docker: "https://www.docker.com/",
+  Git: "https://git-scm.com/",
+  GitHub: "https://github.com/",
+  Jira: "https://www.atlassian.com/software/jira",
+  "Azure DevOps": "https://azure.microsoft.com/en-us/products/devops",
+  ClickUp: "https://clickup.com/",
+  Jam: "https://jam.dev/",
+  "Claude Code": "https://claude.com/product/claude-code"
+};
+
 const skill = (
   name: string,
   group: SkillData["group"],
@@ -214,9 +234,10 @@ const skill = (
   projectIds: string[] = [],
 ): Item<SkillData> => {
   skillCounter += 1;
+  const url = skillUrls[name];
   return {
     id: `9a1f4c62-3d8b-4e0a-b7c5-1e6f2d8a${String(skillCounter).padStart(4, "0")}`,
-    data: { name, group, experienceIds, projectIds },
+    data: { name, group, experienceIds, projectIds, ...(url ? { url } : {}) },
   };
 };
 
@@ -280,11 +301,10 @@ const languages: Item<LanguageData>[] = [
 const site: Omit<SiteSettingsData, "cvMediaId" | "portraitMediaId"> = {
   name: "Hani Fayed",
   role: "QA Engineer",
-  location: "Beirut, Lebanon",
   intro:
     "I test web, mobile and API products, and build automated test suites that catch problems before release.",
   about:
-    "I'm a QA engineer in Beirut with 2 years of experience. I test web and mobile apps and APIs through functional, regression, integration and exploratory testing, and I build automated test suites with Playwright, Postman and Appium. I review specifications before testing starts, investigate failures down to the root cause, and report bugs with clear steps and evidence. I studied computer engineering at Beirut Arab University.",
+    "I'm a QA engineer with 2 years of experience. I test web and mobile apps and APIs through functional, regression, integration and exploratory testing, and I build automated test suites with Playwright, Postman and Appium. I review specifications before testing starts, investigate failures down to the root cause, and report bugs with clear steps and evidence. I studied computer engineering at Beirut Arab University.",
   email: "info@hanifayed.me",
   linkedinUrl: "https://www.linkedin.com/in/hani-fayed/",
   githubUrl: "https://github.com/hani-fayed7",

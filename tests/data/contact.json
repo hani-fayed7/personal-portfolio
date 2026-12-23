@@ -1,0 +1,13 @@
+{
+  "visitor": { "name": "Rana Haddad", "email": "rana@example.com" },
+  "errors": {
+    "name": "Enter your name.",
+    "email": "Enter a valid email address, like name@example.com.",
+    "message": "Write a message.",
+    "tooShort": "Write at least 10 characters.",
+    "rateLimited": "You've sent several messages already. Try again later, or email info@hanifayed.me."
+  },
+  "success": "Message sent. Thanks, I'll reply by email.",
+  "invalidEmail": "rana-at-example",
+  "messagesPerHour": 5
+}
