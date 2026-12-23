@@ -7,5 +7,6 @@ setup("prepare the test database", () => {
   const run = (script: string) => execSync(`npm run ${script}`, { stdio: "inherit", env: process.env });
   run("db:reset-test");
   run("db:migrate");
+  run("db:seed");
   run("admin:create");
 });
