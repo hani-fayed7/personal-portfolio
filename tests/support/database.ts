@@ -45,3 +45,14 @@ export async function insertUnusedMedia(id: string): Promise<void> {
     ),
   );
 }
+
+/** Contact messages whose text contains the given marker. */
+export async function contactMessagesContaining(marker: string): Promise<{ name: string; email: string }[]> {
+  return withTestDb(async (connection) => {
+    const [rows] = await connection.query<mysql.RowDataPacket[]>(
+      "SELECT name, email FROM contact_messages WHERE message LIKE ?",
+      [`%${marker}%`],
+    );
+    return rows.map((row) => ({ name: row.name, email: row.email }));
+  });
+}

@@ -1,0 +1,99 @@
+import { randomUUID } from "node:crypto";
+import contact from "../data/contact.json";
+import site from "../data/site.json";
+import { expect, test } from "../fixtures";
+import { ContactPage } from "../pages/ContactPage";
+import { contactMessagesContaining } from "../support/database";
+
+const messageWith = (marker: string) => `Hello Hani, I'd like to talk about a QA role. Ref ${marker}`;
+
+test.describe("Contact page", () => {
+  let form: ContactPage;
+
+  test.beforeEach(async ({ page }) => {
+    form = new ContactPage(page);
+    await form.goto();
+  });
+
+  test("shows the email address and profile links", async ({ page }) => {
+    await expect(form.heading).toBeVisible();
+    const main = page.getByRole("main");
+    await expect(main.getByRole("link", { name: site.email })).toHaveAttribute("href", `mailto:${site.email}`);
+    await expect(main.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", site.linkedin);
+    await expect(main.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", site.github);
+  });
+
+  test("an empty form explains every missing field", async () => {
+    await form.send.click();
+
+    expect(await form.errorFor(form.name)).toBe(contact.errors.name);
+    expect(await form.errorFor(form.email)).toBe(contact.errors.email);
+    expect(await form.errorFor(form.message)).toBe(contact.errors.message);
+    await expect(form.name).toHaveAttribute("aria-invalid", "true");
+    await expect(form.name).toBeFocused();
+  });
+
+  test("an invalid email and a short message are explained", async () => {
+    await form.fill({ name: contact.visitor.name, email: contact.invalidEmail, message: "Hi" });
+    await form.send.click();
+
+    expect(await form.errorFor(form.email)).toBe(contact.errors.email);
+    expect(await form.errorFor(form.message)).toBe(contact.errors.tooShort);
+    expect(await form.errorFor(form.name)).toBe("");
+  });
+
+  test("a valid message is saved, then confirmed", async () => {
+    const marker = randomUUID();
+    await form.fill({ ...contact.visitor, message: messageWith(marker) });
+
+    await form.send.click();
+
+    await expect(form.success).toHaveText(contact.success);
+    expect(await contactMessagesContaining(marker)).toEqual([contact.visitor]);
+  });
+
+  test("a bot that fills the hidden field is told it worked, but nothing is saved", async () => {
+    const marker = randomUUID();
+    await form.fill({ ...contact.visitor, message: messageWith(marker) });
+    await form.trapField.fill("https://spam.example", { force: true });
+
+    await form.send.click();
+
+    await expect(form.success).toHaveText(contact.success);
+    expect(await contactMessagesContaining(marker)).toEqual([]);
+  });
+
+  test("too many messages in an hour are refused", async ({ page }) => {
+    const marker = randomUUID();
+    for (let sent = 1; sent <= contact.messagesPerHour; sent += 1) {
+      await form.goto();
+      await form.fill({ ...contact.visitor, message: messageWith(`${marker}-${sent}`) });
+      await form.send.click();
+      await expect(form.success).toHaveText(contact.success);
+    }
+
+    await form.goto();
+    await form.fill({ ...contact.visitor, message: messageWith(`${marker}-extra`) });
+    await form.send.click();
+
+    await expect(form.formError).toHaveText(contact.errors.rateLimited);
+    expect(await contactMessagesContaining(`${marker}-extra`)).toEqual([]);
+    await expect(page.getByRole("main").getByRole("status")).toHaveCount(0);
+  });
+});
+
+test.describe("Contact form without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("still sends the message", async ({ page }) => {
+    const form = new ContactPage(page);
+    const marker = randomUUID();
+    await form.goto();
+    await form.fill({ ...contact.visitor, message: messageWith(marker) });
+
+    await form.send.click();
+
+    await expect(form.success).toHaveText(contact.success);
+    expect(await contactMessagesContaining(marker)).toEqual([contact.visitor]);
+  });
+});
