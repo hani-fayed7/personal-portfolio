@@ -37,8 +37,9 @@ export function SiteHeader() {
         Skip to content
       </a>
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-4 md:px-10">
-        <Link href="/" aria-label="Hani Fayed, home" className="font-mono text-lg font-bold">
-          HF/
+        <Link href="/" className="font-mono text-lg font-bold">
+          <span aria-hidden="true">HF/</span>
+          <span className="sr-only">Hani Fayed, home</span>
         </Link>
         <div className="flex items-center gap-2 md:gap-8">
           <nav

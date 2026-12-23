@@ -4,7 +4,7 @@ The source of [hanifayed.me](https://hanifayed.me): a portfolio for a QA enginee
 
 Built with Next.js 16, TypeScript, Tailwind CSS, MariaDB (Drizzle ORM), Better Auth and Playwright.
 
-> **Status:** phase 1 (foundation). The public pages arrive in phase 2, the content editor in phase 3.
+> **Status:** phase 2 (public site). The content editor arrives in phase 3, animations in phase 4.
 
 ## What you need
 
@@ -45,6 +45,7 @@ Then open:
 | `npm run db:seed` | Loads the CV content. Refuses if content exists; `npm run db:seed -- --force` replaces content and media (never the admin account, messages or test runs) |
 | `npm run admin:create` | Creates the one admin account, `info@hanifayed.me` |
 | `npm run test:e2e` | Runs the Playwright suite on Chromium, Firefox and WebKit against a production build and the separate test database |
+| `npm run test:server` | Prepares the test database and starts a production build at <http://localhost:3100> (Playwright starts it for you) |
 | `npm run test:unit` | Runs the unit tests (Vitest) |
 | `npm run lint` | Lints the code |
 | `npm run db:generate` | Creates a migration after changing `src/db/schema` |
@@ -87,7 +88,7 @@ How the suite is organised:
 - `tests/pages`: page objects (locators and actions, no assertions).
 - `tests/data`: test data as JSON.
 - `tests/fixtures.ts`: shared fixtures. Each test gets its own client IP so login limits don't leak between tests.
-- `tests/setup`: runs first. It empties the **test** database (it refuses to touch any database not ending in `_test`), applies migrations, loads the CV content and creates the admin account.
+- Before the browsers start, `npm run test:server` empties the **test** database (it refuses to touch any database not ending in `_test`), applies migrations, loads the CV content with fake files from `tests/data/seed-assets`, creates the admin account, then builds and starts the site. The build comes after the data because public pages are prerendered from published content.
 - `tests/specs-last`: runs after all browsers. The password-reset test signs out every session, so it goes last.
 - `tests/unit`: Vitest unit tests.
 
@@ -105,9 +106,17 @@ The tests never touch the development or live database. Locally they use `portfo
 - Logins are limited to 5 attempts a minute per IP address.
 - Every admin page and action checks the session on the server.
 
+## Public pages and caching
+
+Public pages read only published content, through cached loaders in `src/content/public.ts`. Pages are prerendered and stay cached until content is published again, so they keep loading if the database is briefly unavailable. Unknown project addresses return a real 404 (checked in `src/proxy.ts`).
+
+## Contact form
+
+Messages are checked in the browser and on the server, saved to the database, and shown in the dashboard (phase 3). A hidden field catches bots, and each visitor can send 5 messages an hour.
+
 ## Uploads
 
-Uploaded files are stored in `UPLOADS_DIR`, outside the code, under random file names, and recorded in the `media` table. Locally that is `./uploads`, which Git ignores.
+Uploaded files are stored in `UPLOADS_DIR`, outside the code, under random file names, and recorded in the `media` table. Locally that is `./uploads`, which Git ignores. `/media/<id>` serves a file only when published content uses it; `/cv` serves the current CV as `Hani-Fayed-CV.pdf`.
 
 ## Deploying
 
