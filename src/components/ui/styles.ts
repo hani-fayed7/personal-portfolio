@@ -9,6 +9,8 @@ export const button = {
   primary: `${base} bg-ink text-paper hover:bg-accent active:bg-accent/90`,
   secondary: `${base} border border-ink/20 bg-paper text-ink hover:border-ink/60 hover:bg-grid active:bg-grid/70`,
   danger: `${base} border border-fail/50 bg-paper text-fail hover:border-fail hover:bg-fail hover:text-paper`,
+  /** Filled red, for the final confirmation of a delete. */
+  dangerSolid: `${base} bg-fail text-paper hover:bg-fail/85 active:bg-fail/75`,
   quiet: `${base} px-3 text-ink-2 hover:bg-grid hover:text-ink`,
   large: "min-h-13 px-7 text-base",
 };

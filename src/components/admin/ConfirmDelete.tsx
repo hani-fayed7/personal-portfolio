@@ -38,7 +38,7 @@ export function ConfirmDelete({
         </h2>
         <p className="mt-2 text-ink-2">{note}</p>
         <form action={action} className="mt-6 flex flex-wrap gap-3">
-          <button type="submit" className={`${button.danger} border-fail bg-fail text-paper hover:bg-fail/85`}>
+          <button type="submit" className={button.dangerSolid}>
             Yes, {verb.toLowerCase()}
           </button>
           <button

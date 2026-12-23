@@ -75,3 +75,22 @@ test.describe("Dashboard accessibility (WCAG 2.2 A and AA)", () => {
     });
   }
 });
+
+test.describe("Delete confirmation", () => {
+  test("the open dialog is readable, including the Yes, delete button", async ({ adminPage }) => {
+    await adminPage.goto("/admin/projects");
+    await adminPage.getByRole("main").getByRole("link", { name: "SauceDemo Test Automation" }).click();
+    await adminPage.getByRole("button", { name: "Delete", exact: true }).click();
+    const dialog = adminPage.getByRole("dialog");
+    const confirm = dialog.getByRole("button", { name: "Yes, delete" });
+    await expect(confirm).toBeVisible();
+    // The label must stand out from the button before any hover (it once rendered red on red).
+    const [text, fill] = await confirm.evaluate((element) => [getComputedStyle(element).color, getComputedStyle(element).backgroundColor]);
+    expect(text).not.toBe(fill);
+
+    const results = await new AxeBuilder({ page: adminPage }).include("dialog").withTags(tags).analyze();
+
+    expect(results.violations).toEqual([]);
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+  });
+});
