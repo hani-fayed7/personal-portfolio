@@ -50,8 +50,13 @@ function asText(field: Field, value: unknown): string {
   return value === null || value === undefined ? "" : String(value);
 }
 
-export function ItemForm({ action, fields, values, options }: Props) {
+export function ItemForm({ action, fields, values: saved, options }: Props) {
   const [state, formAction] = useActionState(action, { status: "idle" });
+  // After a failed save, show what was typed (React clears a form once it is submitted).
+  const values: Record<string, unknown> =
+    state.status === "invalid"
+      ? { ...Object.fromEntries(fields.filter((field) => field.kind === "checkbox").map((field) => [field.name, false])), ...state.values }
+      : saved;
   const errors = state.status === "invalid" ? state.errors : {};
 
   const describe = (name: string, hint?: string) => {

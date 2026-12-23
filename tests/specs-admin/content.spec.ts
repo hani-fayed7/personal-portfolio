@@ -1,0 +1,157 @@
+import { randomUUID } from "node:crypto";
+import { expect, test } from "../fixtures";
+import { HomePage } from "../pages/HomePage";
+import { ContentListPage } from "../pages/admin/ContentListPage";
+import { ItemEditPage } from "../pages/admin/ItemEditPage";
+
+const marker = () => randomUUID().slice(0, 8);
+
+test.describe("Editing content", () => {
+  test("a new item goes from draft to published to changed, and visitors only ever see the published copy", async ({
+    adminPage,
+    browser,
+  }) => {
+    const name = `Testlang ${marker()}`;
+    const list = new ContentListPage(adminPage, "languages");
+    const edit = new ItemEditPage(adminPage);
+    const visitor = await browser.newPage();
+    const home = new HomePage(visitor);
+    const about = home.section("about");
+
+    await list.goto();
+    await list.addButton().click();
+    await edit.fill({ Language: name, Level: "Basic" });
+    await edit.saveDraft.click();
+    await expect(edit.notice).toHaveText("Draft saved.");
+    await expect(edit.status()).toHaveText("Draft only");
+    await home.goto();
+    await expect(about).not.toContainText(name);
+
+    await edit.publishItem();
+    await expect(edit.status()).toHaveText("Published");
+    await home.goto();
+    await expect(about).toContainText(`${name} (basic)`);
+
+    await edit.fill({ Level: "Advanced" });
+    await edit.saveDraft.click();
+    await expect(edit.status()).toHaveText("Unpublished changes");
+    await home.goto();
+    await expect(about).toContainText(`${name} (basic)`);
+    await expect(about).not.toContainText(`${name} (advanced)`);
+
+    await edit.publishSaved.click();
+    await expect(edit.status()).toHaveText("Published");
+    await home.goto();
+    await expect(about).toContainText(`${name} (advanced)`);
+
+    await edit.unpublish.click();
+    await expect(edit.status()).toHaveText("Draft only");
+    await home.goto();
+    await expect(about).not.toContainText(name);
+
+    await edit.deleteItem();
+    await visitor.close();
+  });
+
+  test("deleting asks first, and Cancel keeps the item", async ({ adminPage }) => {
+    const name = `Testcert ${marker()}`;
+    const list = new ContentListPage(adminPage, "certifications");
+    const edit = new ItemEditPage(adminPage);
+    await list.goto();
+    await list.addButton().click();
+    await edit.fill({ Name: name });
+    await edit.saveDraft.click();
+    await expect(edit.status()).toHaveText("Draft only");
+
+    await edit.delete.click();
+    await expect(edit.confirmDialog).toContainText(`Delete “${name}”?`);
+    await edit.confirmDialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(edit.confirmDialog).toBeHidden();
+    await list.goto();
+    await expect(list.row(name)).toHaveCount(1);
+
+    await list.open(name);
+    await edit.deleteItem();
+    await expect(adminPage).toHaveURL(/\/admin\/certifications\?notice=deleted$/);
+    await expect(list.notice).toHaveText("Deleted.");
+    await expect(list.row(name)).toHaveCount(0);
+  });
+
+  test("items can be moved up and down", async ({ adminPage }) => {
+    const first = `Testcert A ${marker()}`;
+    const second = `Testcert B ${marker()}`;
+    const list = new ContentListPage(adminPage, "certifications");
+    const edit = new ItemEditPage(adminPage);
+    for (const name of [first, second]) {
+      await list.goto();
+      await list.addButton().click();
+      await edit.fill({ Name: name });
+      await edit.saveDraft.click();
+      await expect(edit.status()).toHaveText("Draft only");
+    }
+
+    await list.goto();
+    await list.moveUp(second).click();
+
+    await expect.poll(async () => (await list.titles()).filter((title) => title.startsWith("Testcert"))).toEqual([second, first]);
+    for (const name of [first, second]) {
+      await list.goto();
+      await list.open(name);
+      await edit.deleteItem();
+    }
+  });
+
+  test("missing and impossible values are explained", async ({ adminPage }) => {
+    const list = new ContentListPage(adminPage, "experience");
+    const edit = new ItemEditPage(adminPage);
+    await list.goto();
+    await list.addButton().click();
+
+    await edit.saveDraft.click();
+    await expect(edit.error).toHaveText("Check the highlighted fields.");
+    await expect.poll(() => edit.errorFor("Role")).toBe("Fill in this field.");
+    await expect.poll(() => edit.errorFor("Started")).toBe("Choose a month and year.");
+
+    await edit.fill({ Role: "Tester", Company: "Test Co", Started: "2026-05", "Ended (optional)": "2026-01" });
+    await edit.saveDraft.click();
+    await expect.poll(() => edit.errorFor("Ended (optional)")).toBe("The end date is before the start date.");
+    await expect.poll(() => edit.errorFor("Role")).toBe("");
+    // What was typed is kept, so it can be corrected rather than retyped.
+    await expect(edit.field("Role")).toHaveValue("Tester");
+    await expect(edit.field("Company")).toHaveValue("Test Co");
+    await expect(adminPage).toHaveURL(/\/admin\/experience\/new$/);
+  });
+
+  test("two projects can't share an address", async ({ adminPage }) => {
+    const list = new ContentListPage(adminPage, "projects");
+    const edit = new ItemEditPage(adminPage);
+    await list.goto();
+    await list.addButton().click();
+
+    await edit.fill({ Title: "Copy", Address: "saucedemo-test-automation", Summary: "A copy." });
+    await edit.saveDraft.click();
+
+    await expect.poll(() => edit.errorFor("Address")).toBe("Another project already uses this address.");
+    await expect(edit.field("Title")).toHaveValue("Copy");
+    await expect(adminPage).toHaveURL(/\/admin\/projects\/new$/);
+  });
+
+  test("a skill remembers the jobs and projects it was used in", async ({ adminPage }) => {
+    const name = `Testskill ${marker()}`;
+    const list = new ContentListPage(adminPage, "skills");
+    const edit = new ItemEditPage(adminPage);
+    await list.goto();
+    await list.addButton().click();
+    await edit.fill({ Name: name, "Website (optional)": "https://example.com/" });
+    await adminPage.getByRole("checkbox", { name: "QA Engineer, Cube Holdings" }).check();
+    await adminPage.getByRole("checkbox", { name: "SauceDemo Test Automation" }).check();
+    await edit.saveDraft.click();
+    await expect(edit.status()).toHaveText("Draft only");
+
+    await adminPage.reload();
+    await expect(adminPage.getByRole("checkbox", { name: "QA Engineer, Cube Holdings" })).toBeChecked();
+    await expect(adminPage.getByRole("checkbox", { name: "SauceDemo Test Automation" })).toBeChecked();
+    await expect(adminPage.getByRole("checkbox", { name: "QA Automation Engineer, PixaTeq" })).not.toBeChecked();
+    await edit.deleteItem();
+  });
+});

@@ -15,7 +15,20 @@ import { definition, isContentType, type ContentType } from "./registry";
 export type EditState =
   | { status: "idle" }
   | { status: "saved"; message: string }
-  | { status: "invalid"; errors: FieldErrors; message: string };
+  | { status: "invalid"; errors: FieldErrors; message: string; values: SubmittedValues };
+
+/** What was typed, returned with errors so the form can show it again. */
+export type SubmittedValues = Record<string, string | string[]>;
+
+function submitted(form: FormData): SubmittedValues {
+  const values: SubmittedValues = {};
+  for (const key of new Set(form.keys())) {
+    if (key.startsWith("$ACTION") || key === "intent") continue;
+    const all = form.getAll(key).map(String);
+    values[key] = key === "experienceIds" || key === "projectIds" ? all : all[0];
+  }
+  return values;
+}
 
 /** The public site shows published content from a cache: clear it after anything that changes it. */
 function publicContentChanged() {
@@ -52,18 +65,19 @@ export async function saveItem(
   let current: Record<string, unknown> | null = null;
   if (id) {
     const [row] = await db.select().from(def.table).where(eq(def.table.id, id));
-    if (!row) return { status: "invalid", errors: {}, message: "This item no longer exists." };
+    if (!row) return { status: "invalid", errors: {}, message: "This item no longer exists.", values: submitted(form) };
     current = row.draft as Record<string, unknown>;
   }
 
   const { data, errors } = readItemForm(type, form, current);
-  if (!data) return { status: "invalid", errors, message: "Check the highlighted fields." };
+  if (!data) return { status: "invalid", errors, message: "Check the highlighted fields.", values: submitted(form) };
 
   if (type === "projects" && (await slugTaken(String(data.slug), id))) {
     return {
       status: "invalid",
       errors: { slug: "Another project already uses this address." },
       message: "Check the highlighted fields.",
+      values: submitted(form),
     };
   }
 
