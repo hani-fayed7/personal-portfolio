@@ -1,10 +1,10 @@
-import { brandMarks } from "./brand-marks";
+import { brandMarks, jamLayers } from "./brand-marks";
 
 type IconProps = { className?: string };
 
 /** A tool's logo in the current text colour, or a plain mark when there is no logo. */
 export function BrandIcon({ name, className = "size-5" }: IconProps & { name: string }) {
-  if (name === "Jam") return <RecordIcon className={className} />;
+  if (name === "Jam") return <JamIcon className={className} />;
   const mark = brandMarks[name];
   if (!mark) {
     return (
@@ -20,12 +20,13 @@ export function BrandIcon({ name, className = "size-5" }: IconProps & { name: st
   );
 }
 
-/** Jam is a bug-reporting screen recorder; it has no logo in the free icon sets, so a record symbol stands in. */
-export function RecordIcon({ className }: IconProps) {
+/** Jam's strawberry in one colour: the body is cut out in the page colour. */
+function JamIcon({ className }: IconProps) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="2">
-      <rect x="2.5" y="4.5" width="19" height="15" rx="2" />
-      <circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none" />
+    <svg viewBox="0 0 64 64" aria-hidden="true" className={className}>
+      {jamLayers.map((layer, index) => (
+        <path key={index} d={layer.d} fill={layer.cutout ? "var(--paper)" : "currentColor"} />
+      ))}
     </svg>
   );
 }

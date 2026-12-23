@@ -73,22 +73,26 @@
     "Lebanon"
   ],
   "logoText": "HF",
-  "skillsWithLogos": [
-    "Python",
-    "Java",
-    "JavaScript",
-    "TypeScript",
-    "Playwright",
-    "Postman",
-    "Appium",
-    "Selenium",
-    "Docker",
-    "Git",
-    "GitHub",
-    "Jira",
-    "Azure DevOps",
-    "ClickUp",
-    "Jam",
-    "Claude Code"
+  "skillLinks": {
+    "Python": "https://www.python.org/",
+    "Java": "https://dev.java/",
+    "JavaScript": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+    "TypeScript": "https://www.typescriptlang.org/",
+    "Playwright": "https://playwright.dev/",
+    "Postman": "https://www.postman.com/",
+    "Appium": "https://appium.io/",
+    "Selenium": "https://www.selenium.dev/",
+    "Docker": "https://www.docker.com/",
+    "Git": "https://git-scm.com/",
+    "GitHub": "https://github.com/",
+    "Jira": "https://www.atlassian.com/software/jira",
+    "Azure DevOps": "https://azure.microsoft.com/en-us/products/devops",
+    "ClickUp": "https://clickup.com/",
+    "Jam": "https://jam.dev/",
+    "Claude Code": "https://claude.com/product/claude-code"
+  },
+  "skillsWithoutLinks": [
+    "Functional testing",
+    "API testing"
   ]
 }

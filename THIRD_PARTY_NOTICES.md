@@ -1,6 +1,6 @@
 # Third-party notices
 
-The tool logos on the site (`src/components/icons/brand-marks.ts`) come from two free icon sets. The logos remain trademarks of their owners and are used only to name the tools.
+The tool logos on the site (`src/components/icons/brand-marks.ts`) come from two free icon sets, except Jam. The logos remain trademarks of their owners and are used only to name the tools.
 
 ## Simple Icons 16.41.0
 
@@ -32,3 +32,7 @@ COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
+
+## Jam
+
+The Jam logo is redrawn in one colour from the site icon on <https://jam.dev>. It is a trademark of Jam.dev and is shown only to name the tool.

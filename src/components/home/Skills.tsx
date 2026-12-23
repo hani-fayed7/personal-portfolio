@@ -37,10 +37,22 @@ export function Skills({ skills, certifications }: Props) {
                   data-skill-id={skill.id}
                   data-experience-ids={skill.experienceIds.join(" ")}
                   data-project-ids={skill.projectIds.join(" ")}
-                  className="flex min-h-12 items-center gap-3 border-b border-grid text-base"
+                  className="flex min-h-12 items-center border-b border-grid text-base"
                 >
-                  {logos ? <BrandIcon name={skill.name} className="size-5 shrink-0" /> : null}
-                  {skill.name}
+                  {skill.url ? (
+                    <a
+                      href={skill.url}
+                      className="flex min-h-12 w-full items-center gap-3 underline-offset-4 hover:text-accent hover:underline"
+                    >
+                      {logos ? <BrandIcon name={skill.name} className="size-5 shrink-0" /> : null}
+                      {skill.name}
+                    </a>
+                  ) : (
+                    <>
+                      {logos ? <BrandIcon name={skill.name} className="mr-3 size-5 shrink-0" /> : null}
+                      {skill.name}
+                    </>
+                  )}
                 </li>
               ))}
             </ul>
