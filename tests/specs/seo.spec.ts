@@ -2,7 +2,7 @@ import projects from "../data/projects.json";
 import { expect, test } from "../fixtures";
 
 const pages = [
-  { path: "/", title: "Hani Fayed | QA Engineer in Beirut" },
+  { path: "/", title: "Hani Fayed | QA Engineer" },
   { path: "/contact", title: "Contact | Hani Fayed" },
   { path: `/projects/${projects.saucedemo.slug}`, title: `${projects.saucedemo.title} | Hani Fayed` },
   { path: `/projects/${projects.careers.slug}`, title: `${projects.careers.title} | Hani Fayed` },

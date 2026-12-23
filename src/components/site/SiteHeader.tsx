@@ -29,7 +29,7 @@ export function SiteHeader() {
   }, [open]);
 
   return (
-    <header className="relative z-20 border-b border-grid">
+    <header className="sticky top-0 z-30 border-b border-grid bg-paper">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-30 focus:bg-paper focus:px-3 focus:py-2"
@@ -38,7 +38,7 @@ export function SiteHeader() {
       </a>
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-4 md:px-10">
         <Link href="/" className="font-mono text-lg font-bold">
-          <span aria-hidden="true">HF/</span>
+          <span aria-hidden="true">HF</span>
           <span className="sr-only">Hani Fayed, home</span>
         </Link>
         <div className="flex items-center gap-2 md:gap-8">

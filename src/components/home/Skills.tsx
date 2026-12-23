@@ -1,59 +1,65 @@
+import { BrandIcon } from "@/components/icons/Icons";
 import type { CertificationData, SkillData } from "@/content/schemas";
 import { Section } from "./Section";
 
-const groupNames: Record<SkillData["group"], string> = {
-  languages: "Programming languages",
-  tools: "Tools",
-  practices: "Ways of testing",
-};
+const groups: { group: SkillData["group"]; name: string; logos: boolean }[] = [
+  { group: "languages", name: "Programming languages", logos: true },
+  { group: "tools", name: "Tools", logos: true },
+  { group: "practices", name: "Ways of testing", logos: false },
+];
 
 type Props = {
   skills: (SkillData & { id: string })[];
   certifications: (CertificationData & { id: string })[];
 };
 
-export function Skills({ skills, certifications }: Props) {
-  const groups = (Object.keys(groupNames) as SkillData["group"][]).map((group) => ({
-    group,
-    items: skills.filter((skill) => skill.group === group),
-  }));
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="grid gap-4 border-t border-grid py-8 first:border-t-0 first:pt-0 md:grid-cols-12 md:gap-10">
+      <h3 className="text-xl font-bold md:col-span-3">{title}</h3>
+      <div className="md:col-span-9">{children}</div>
+    </div>
+  );
+}
 
+export function Skills({ skills, certifications }: Props) {
   return (
     <Section id="skills" title="Skills">
-      <div className="grid gap-12 md:grid-cols-3">
-        {groups.map(({ group, items }) =>
-          items.length ? (
-            <div key={group}>
-              <h3 className="text-xl font-bold">{groupNames[group]}</h3>
-              <ul className="mt-5 flex flex-wrap gap-2">
-                {items.map((skill) => (
-                  <li
-                    key={skill.id}
-                    data-skill-id={skill.id}
-                    data-experience-ids={skill.experienceIds.join(" ")}
-                    data-project-ids={skill.projectIds.join(" ")}
-                    className="bracketed text-base"
-                  >
-                    {skill.name}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null,
-        )}
-      </div>
+      {groups.map(({ group, name, logos }) => {
+        const items = skills.filter((skill) => skill.group === group);
+        if (!items.length) return null;
+        return (
+          <Group key={group} title={name}>
+            <ul className="grid grid-cols-2 gap-x-8 sm:grid-cols-3 lg:grid-cols-4">
+              {items.map((skill) => (
+                <li
+                  key={skill.id}
+                  data-skill-id={skill.id}
+                  data-experience-ids={skill.experienceIds.join(" ")}
+                  data-project-ids={skill.projectIds.join(" ")}
+                  className="flex min-h-12 items-center gap-3 border-b border-grid text-base"
+                >
+                  {logos ? <BrandIcon name={skill.name} className="size-5 shrink-0" /> : null}
+                  {skill.name}
+                </li>
+              ))}
+            </ul>
+          </Group>
+        );
+      })}
       {certifications.length ? (
-        <div className="mt-16 border-t border-grid pt-10">
-          <h3 className="text-xl font-bold">Certifications and training</h3>
-          <ul className="mt-5 grid gap-x-10 gap-y-3 sm:grid-cols-2">
+        <Group title="Certifications and training">
+          <ul className="grid gap-x-8 sm:grid-cols-2">
             {certifications.map((certification) => (
-              <li key={certification.id}>
-                {certification.name}
-                {certification.issuer ? <span className="text-muted"> ({certification.issuer})</span> : null}
+              <li key={certification.id} className="flex min-h-12 items-center border-b border-grid py-2">
+                <span>
+                  {certification.name}
+                  {certification.issuer ? <span className="text-muted"> ({certification.issuer})</span> : null}
+                </span>
               </li>
             ))}
           </ul>
-        </div>
+        </Group>
       ) : null}
     </Section>
   );

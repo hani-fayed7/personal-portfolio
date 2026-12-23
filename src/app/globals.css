@@ -61,31 +61,6 @@ body {
   background-position: -1px -1px;
 }
 
-/* Corner brackets: the site's check-outline motif, used on skills. */
-.bracketed {
-  position: relative;
-  padding: 0.35rem 0.7rem;
-}
-.bracketed::before,
-.bracketed::after {
-  content: "";
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  border-color: var(--accent);
-  border-style: solid;
-}
-.bracketed::before {
-  top: 0;
-  left: 0;
-  border-width: 1.5px 0 0 1.5px;
-}
-.bracketed::after {
-  right: 0;
-  bottom: 0;
-  border-width: 0 1.5px 1.5px 0;
-}
-
 html {
   scroll-behavior: smooth;
 }

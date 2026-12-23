@@ -34,6 +34,11 @@ export class HomePage {
     return this.section("experience").getByRole("listitem").filter({ has: this.page.getByRole("heading", { level: 3 }) });
   }
 
+  /** A skill by its exact name (so "Git" doesn't also match "GitHub"). */
+  skill(name: string) {
+    return this.section("skills").locator("[data-skill-id]").filter({ hasText: new RegExp(`^\\s*${name}\\s*$`) });
+  }
+
   projectLink(title: string) {
     return this.section("work").getByRole("link", { name: title });
   }

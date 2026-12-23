@@ -6,7 +6,7 @@ export function Opening({ site }: { site: SiteSettingsData }) {
     <section aria-labelledby="opening-name" className="blueprint-grid relative">
       <div className="mx-auto max-w-6xl px-5 pb-20 pt-16 md:px-10 md:pb-28 md:pt-24">
         <p className="text-lg text-ink-2 md:text-xl">
-          {site.role} in {site.location}
+          {site.role}
         </p>
         <h1
           id="opening-name"

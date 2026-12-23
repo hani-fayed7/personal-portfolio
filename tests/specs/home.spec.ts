@@ -12,7 +12,7 @@ test.describe("Home page", () => {
 
   test("opens with the name, role, intro and two actions", async () => {
     await expect(home.name).toHaveText(site.name);
-    await expect(home.opening.getByText(site.roleLine)).toBeVisible();
+    await expect(home.opening.getByText(site.roleLine, { exact: true })).toBeVisible();
     await expect(home.intro).toHaveText(site.intro);
     await expect(home.viewWork).toHaveAttribute("href", "#work");
     await expect(home.downloadCv).toHaveAttribute("href", "/cv");
@@ -31,6 +31,26 @@ test.describe("Home page", () => {
     for (const [index, company] of site.companies.entries()) {
       await expect(home.jobs().nth(index)).toContainText(company);
     }
+  });
+
+  test("does not say where Hani lives", async ({ page }) => {
+    const text = await page.locator("body").innerText();
+    for (const place of site.notShown) expect(text).not.toContain(place);
+  });
+
+  test("shows a logo next to each tool and language", async () => {
+    for (const name of site.skillsWithLogos) {
+      const skill = home.skill(name);
+      await expect(skill, name).toBeVisible();
+      await expect(skill.locator("svg"), `${name} has a logo`).toHaveCount(1);
+    }
+  });
+
+  test("gives every project the same heading size", async () => {
+    const sizes = await home.section("work").getByRole("heading", { level: 3 }).evaluateAll((headings) =>
+      headings.map((heading) => getComputedStyle(heading).fontSize),
+    );
+    expect(new Set(sizes).size).toBe(1);
   });
 
   test("groups skills and lists certifications", async () => {
@@ -61,6 +81,9 @@ test.describe("Home page", () => {
     await expect(footer.getByRole("link", { name: site.email })).toHaveAttribute("href", `mailto:${site.email}`);
     await expect(footer.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", site.linkedin);
     await expect(footer.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", site.github);
+    for (const name of [site.email, "LinkedIn", "GitHub"]) {
+      await expect(footer.getByRole("link", { name }).locator("svg"), `${name} has an icon`).toHaveCount(1);
+    }
     expect(await page.content()).not.toMatch(/\+\d{3}[\s-]?\d{6,}/);
   });
 });

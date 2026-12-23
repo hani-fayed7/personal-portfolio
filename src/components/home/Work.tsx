@@ -5,31 +5,18 @@ import { Section } from "./Section";
 
 type Project = ProjectData & { id: string };
 
+// Every project gets the same treatment; the order (SauceDemo first) comes from the content.
 export function Work({ projects }: { projects: Project[] }) {
-  const featured = projects.filter((project) => project.featured);
-  const others = projects.filter((project) => !project.featured);
-
   return (
     <Section id="work" title="Work">
-      {featured.map((project) => (
-        <article key={project.id} data-project-id={project.id} className="border-y-2 border-ink py-10">
-          <h3 className="text-4xl font-bold tracking-tight md:text-6xl">
-            <Link href={`/projects/${project.slug}`} className="hover:text-accent">
-              {project.title}
-            </Link>
-          </h3>
-          <p className="mt-6 max-w-3xl text-xl leading-snug text-ink-2">{project.summary}</p>
-          <p className="mt-6 font-mono text-sm text-muted">{project.tools.join(", ")}</p>
-        </article>
-      ))}
-      <ul>
-        {others.map((project) => {
+      <ul className="border-t-2 border-ink">
+        {projects.map((project) => {
           const image = project.images[0];
           return (
             <li key={project.id} data-project-id={project.id} className="border-b border-grid py-10">
               <article className="grid gap-6 md:grid-cols-12">
                 <div className="md:col-span-8">
-                  <h3 className="text-3xl font-bold tracking-tight">
+                  <h3 className="text-3xl font-bold tracking-tight md:text-4xl">
                     <Link href={`/projects/${project.slug}`} className="hover:text-accent">
                       {project.title}
                     </Link>

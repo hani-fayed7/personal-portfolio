@@ -1,0 +1,34 @@
+# Third-party notices
+
+The tool logos on the site (`src/components/icons/brand-marks.ts`) come from two free icon sets. The logos remain trademarks of their owners and are used only to name the tools.
+
+## Simple Icons 16.41.0
+
+<https://simpleicons.org>, released under CC0 1.0 (public domain). Used for: Python, JavaScript, TypeScript, Postman, Appium, Selenium, Docker, Git, GitHub, Jira, ClickUp, Claude.
+
+## Devicon 2.18.0
+
+<https://devicon.dev>, used for: Playwright, Java, Azure DevOps, LinkedIn.
+
+```
+The MIT License (MIT)
+
+Copyright (c) 2015 konpa
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```

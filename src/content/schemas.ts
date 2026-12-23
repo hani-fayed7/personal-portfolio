@@ -61,7 +61,6 @@ export type LanguageData = z.infer<typeof LanguageData>;
 export const SiteSettingsData = z.object({
   name: required,
   role: required,
-  location: required,
   intro: required,
   about: required,
   email: z.email(),

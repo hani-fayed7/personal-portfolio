@@ -1,17 +1,36 @@
 {
   "name": "Hani Fayed",
-  "roleLine": "QA Engineer in Beirut, Lebanon",
+  "roleLine": "QA Engineer",
   "intro": "I test web, mobile and API products, and build automated test suites that catch problems before release.",
   "email": "info@hanifayed.me",
   "linkedin": "https://www.linkedin.com/in/hani-fayed/",
   "github": "https://github.com/hani-fayed7",
-  "companies": ["Cube Holdings", "PixaTeq", "Geobaco Offshore Sal.", "Xpertbot", "Integrated Digital Systems (IDS)"],
-  "projects": [
-    { "title": "SauceDemo Test Automation", "slug": "saucedemo-test-automation" },
-    { "title": "Healthcare Company Careers Portal", "slug": "healthcare-careers-portal" },
-    { "title": "W.E R.E.S.C.U.E Robot", "slug": "we-rescue-robot" }
+  "companies": [
+    "Cube Holdings",
+    "PixaTeq",
+    "Geobaco Offshore Sal.",
+    "Xpertbot",
+    "Integrated Digital Systems (IDS)"
   ],
-  "skillGroups": ["Programming languages", "Tools", "Ways of testing"],
+  "projects": [
+    {
+      "title": "SauceDemo Test Automation",
+      "slug": "saucedemo-test-automation"
+    },
+    {
+      "title": "Healthcare Company Careers Portal",
+      "slug": "healthcare-careers-portal"
+    },
+    {
+      "title": "W.E R.E.S.C.U.E Robot",
+      "slug": "we-rescue-robot"
+    }
+  ],
+  "skillGroups": [
+    "Programming languages",
+    "Tools",
+    "Ways of testing"
+  ],
   "certifications": [
     "Docker Foundations Professional Certificate",
     "API Testing Foundations",
@@ -20,12 +39,56 @@
     "Cisco Certified IT-Essentials"
   ],
   "education": "Bachelor of Engineering (BE), Computer Engineering",
-  "languages": ["Arabic", "English", "French"],
-  "nav": [
-    { "label": "Work", "section": "work", "heading": "Work" },
-    { "label": "Experience", "section": "experience", "heading": "Experience" },
-    { "label": "Skills", "section": "skills", "heading": "Skills" },
-    { "label": "Tests", "section": "tests", "heading": "Tests on this website" }
+  "languages": [
+    "Arabic",
+    "English",
+    "French"
   ],
-  "noTestResults": "No test results have been published yet."
+  "nav": [
+    {
+      "label": "Work",
+      "section": "work",
+      "heading": "Work"
+    },
+    {
+      "label": "Experience",
+      "section": "experience",
+      "heading": "Experience"
+    },
+    {
+      "label": "Skills",
+      "section": "skills",
+      "heading": "Skills"
+    },
+    {
+      "label": "Tests",
+      "section": "tests",
+      "heading": "Tests on this website"
+    }
+  ],
+  "noTestResults": "No test results have been published yet.",
+  "notShown": [
+    "Beirut, Lebanon",
+    "in Beirut",
+    "Lebanon"
+  ],
+  "logoText": "HF",
+  "skillsWithLogos": [
+    "Python",
+    "Java",
+    "JavaScript",
+    "TypeScript",
+    "Playwright",
+    "Postman",
+    "Appium",
+    "Selenium",
+    "Docker",
+    "Git",
+    "GitHub",
+    "Jira",
+    "Azure DevOps",
+    "ClickUp",
+    "Jam",
+    "Claude Code"
+  ]
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact/ContactForm";
+import { ProfileLinks } from "@/components/site/ProfileLinks";
 import { getSite } from "@/content/public";
 import { sendContactMessage } from "./actions";
 
@@ -16,27 +17,12 @@ export default async function ContactPage() {
       <div className="md:col-span-5">
         <h1 className="text-5xl font-bold tracking-tight md:text-7xl">Contact</h1>
         <p className="mt-6 text-xl text-ink-2">Send me a message here, or email me directly.</p>
-        <ul className="mt-8 space-y-3 text-lg">
-          <li>
-            <a href={`mailto:${email}`} className="text-accent underline underline-offset-4">
-              {email}
-            </a>
-          </li>
-          {site ? (
-            <>
-              <li>
-                <a href={site.linkedinUrl} className="underline underline-offset-4">
-                  LinkedIn
-                </a>
-              </li>
-              <li>
-                <a href={site.githubUrl} className="underline underline-offset-4">
-                  GitHub
-                </a>
-              </li>
-            </>
-          ) : null}
-        </ul>
+        <ProfileLinks
+          email={email}
+          linkedinUrl={site?.linkedinUrl ?? "https://www.linkedin.com/in/hani-fayed/"}
+          githubUrl={site?.githubUrl ?? "https://github.com/hani-fayed7"}
+          className="mt-8 space-y-1 text-lg"
+        />
       </div>
       <div className="relative md:col-span-6 md:col-start-7">
         <ContactForm action={sendContactMessage} email={email} />

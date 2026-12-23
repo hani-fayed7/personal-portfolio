@@ -280,11 +280,10 @@ const languages: Item<LanguageData>[] = [
 const site: Omit<SiteSettingsData, "cvMediaId" | "portraitMediaId"> = {
   name: "Hani Fayed",
   role: "QA Engineer",
-  location: "Beirut, Lebanon",
   intro:
     "I test web, mobile and API products, and build automated test suites that catch problems before release.",
   about:
-    "I'm a QA engineer in Beirut with 2 years of experience. I test web and mobile apps and APIs through functional, regression, integration and exploratory testing, and I build automated test suites with Playwright, Postman and Appium. I review specifications before testing starts, investigate failures down to the root cause, and report bugs with clear steps and evidence. I studied computer engineering at Beirut Arab University.",
+    "I'm a QA engineer with 2 years of experience. I test web and mobile apps and APIs through functional, regression, integration and exploratory testing, and I build automated test suites with Playwright, Postman and Appium. I review specifications before testing starts, investigate failures down to the root cause, and report bugs with clear steps and evidence. I studied computer engineering at Beirut Arab University.",
   email: "info@hanifayed.me",
   linkedinUrl: "https://www.linkedin.com/in/hani-fayed/",
   githubUrl: "https://github.com/hani-fayed7",

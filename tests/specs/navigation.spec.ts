@@ -16,6 +16,17 @@ test.describe("Navigation", () => {
     });
   }
 
+  test("the header shows HF and stays on screen while scrolling", async ({ page }) => {
+    const home = new HomePage(page);
+    await home.goto();
+    await expect(home.header.homeLink).toHaveText(new RegExp(`^${site.logoText}`));
+
+    await page.getByRole("contentinfo").scrollIntoViewIfNeeded();
+
+    await expect(home.header.root).toBeInViewport();
+    await expect(home.header.navLink("Work")).toBeInViewport();
+  });
+
   test('"Contact" opens the contact page', async ({ page }) => {
     const home = new HomePage(page);
     await home.goto();
