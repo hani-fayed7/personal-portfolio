@@ -1,0 +1,93 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch: # "Run workflow" button; GitHub only shows it to people with write access.
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  full-suite:
+    name: Full suite (Chromium, Firefox, WebKit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    # A fresh, temporary database and mail catcher for every run. They exist only
+    # inside this job, so the password below is not a secret and never used live.
+    services:
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root-only
+          MARIADB_DATABASE: portfolio_test
+          MARIADB_USER: portfolio
+          MARIADB_PASSWORD: ci-only-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      mailpit:
+        image: axllent/mailpit:latest
+        ports:
+          - 1025:1025
+          - 8025:8025
+
+    env:
+      DATABASE_URL: mysql://portfolio:ci-only-password@127.0.0.1:3306/portfolio_test
+      BETTER_AUTH_URL: http://localhost:3100
+      SITE_URL: http://localhost:3100
+      UPLOADS_DIR: ${{ github.workspace }}/.test-uploads
+      SMTP_HOST: 127.0.0.1
+      SMTP_PORT: "1025"
+      SMTP_SECURE: "false"
+      MAIL_FROM: Hani Fayed <info@hanifayed.me>
+      MAILPIT_URL: http://127.0.0.1:8025
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Create one-off secrets for this run
+        run: |
+          for name in BETTER_AUTH_SECRET ADMIN_PASSWORD TEST_RESULTS_SECRET; do
+            value=$(openssl rand -base64 33 | tr -d '\n/+=')
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
+
+      - run: npm ci
+
+      - name: Lint and type check
+        run: |
+          npm run lint
+          npx next typegen
+          npx tsc --noEmit
+
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: Install browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: End-to-end tests
+        run: npm run test:e2e
+
+      - name: Upload the test report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
