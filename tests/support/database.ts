@@ -14,3 +14,34 @@ export async function countRows(table: string): Promise<number> {
     await connection.end();
   }
 }
+
+async function withTestDb<T>(work: (connection: mysql.Connection) => Promise<T>): Promise<T> {
+  const url = process.env.DATABASE_URL ?? "";
+  if (!new URL(url).pathname.endsWith("_test")) throw new Error("Tests may only use the _test database.");
+  const connection = await mysql.createConnection({ uri: url });
+  try {
+    return await work(connection);
+  } finally {
+    await connection.end();
+  }
+}
+
+/** The published site settings, as the public pages see them. */
+export async function publishedSiteSettings(): Promise<{ cvMediaId: string | null; portraitMediaId: string | null }> {
+  return withTestDb(async (connection) => {
+    const [rows] = await connection.query<mysql.RowDataPacket[]>(
+      "SELECT published FROM site_settings WHERE id = 'site'",
+    );
+    return JSON.parse(rows[0].published);
+  });
+}
+
+/** Adds a media row that no published content uses (as an unpublished upload would be). */
+export async function insertUnusedMedia(id: string): Promise<void> {
+  await withTestDb((connection) =>
+    connection.query(
+      "INSERT INTO media (id, kind, file_name, mime_type, size_bytes, alt_text, storage_key) VALUES (?, 'image', 'draft.jpg', 'image/jpeg', 1, '', ?)",
+      [id, `${id}.jpg`],
+    ),
+  );
+}
