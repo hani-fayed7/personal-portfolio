@@ -52,3 +52,26 @@ test.describe("Accessibility (WCAG 2.2 A and AA)", () => {
     expect(results.violations).toEqual([]);
   });
 });
+
+test.describe("Dashboard accessibility (WCAG 2.2 A and AA)", () => {
+  const dashboardPages = [
+    "/admin",
+    "/admin/site",
+    "/admin/projects",
+    "/admin/skills/new",
+    "/admin/files",
+    "/admin/messages",
+    "/admin/test-runs",
+  ];
+
+  for (const path of dashboardPages) {
+    test(`${path} has no detectable violations`, async ({ adminPage }) => {
+      await adminPage.goto(path);
+      await expect(adminPage.getByRole("heading", { level: 1 })).toBeVisible();
+
+      const results = await new AxeBuilder({ page: adminPage }).withTags(tags).analyze();
+
+      expect(results.violations).toEqual([]);
+    });
+  }
+});

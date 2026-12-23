@@ -18,6 +18,7 @@ export class AdminShell {
 
   /** A menu link by its label. (Messages may add ", 3 unread" to its name.) */
   navLink(name: string) {
-    return this.nav.getByRole("link", { name: new RegExp(`^${name}(, \\d+ unread)?$`) });
+    // Firefox and Safari add a space before the comma.
+    return this.nav.getByRole("link", { name: new RegExp(`^${name}( ?, ?\\d+ unread)?$`) });
   }
 }

@@ -4,7 +4,7 @@ The source of [hanifayed.me](https://hanifayed.me): a portfolio for a QA enginee
 
 Built with Next.js 16, TypeScript, Tailwind CSS, MariaDB (Drizzle ORM), Better Auth and Playwright.
 
-> **Status:** phase 2 (public site). The content editor arrives in phase 3, animations in phase 4.
+> **Status:** phase 3 (admin dashboard). Animations arrive in phase 4, the live test results in phase 5.
 
 ## What you need
 
@@ -89,6 +89,7 @@ How the suite is organised:
 - `tests/data`: test data as JSON.
 - `tests/fixtures.ts`: shared fixtures. Each test gets its own client IP so login limits don't leak between tests.
 - Before the browsers start, `npm run test:server` empties the **test** database (it refuses to touch any database not ending in `_test`), applies migrations, loads the CV content with fake files from `tests/data/seed-assets`, creates the admin account, then builds and starts the site. The build comes after the data because public pages are prerendered from published content.
+- `tests/specs-admin`: dashboard tests that change content. They run after the browser projects, one at a time, in Chromium, so public-page tests never see half-made test content. Each test creates its own items and deletes them.
 - `tests/specs-last`: runs after all browsers. The password-reset test signs out every session, so it goes last.
 - `tests/unit`: Vitest unit tests.
 
@@ -97,6 +98,20 @@ The tests never touch the development or live database. Locally they use `portfo
 ## Continuous integration
 
 `.github/workflows/e2e.yml` runs lint, type checks, unit tests and the full Playwright suite on every pull request, on every push to `main`, and on demand (Actions › Tests › Run workflow, available to people with write access). The HTML report is attached to each run for 14 days.
+
+## Admin dashboard
+
+Sign in at <http://localhost:3000/admin>. From there you can:
+
+- edit Home and About (name, role, intro, About text, links, portrait)
+- add, edit, reorder and delete experience, projects, skills, certifications, education and languages
+- link each skill to the jobs and projects where you used it, and to its website
+- save a **draft**, **preview** it on the real pages (only you see it), then **publish** or **unpublish**
+- add project images with a description, replace or remove the CV, delete unused images
+- read contact messages, mark them read or unread, reply by email, delete them
+- see the latest test runs
+
+Status words: *Draft only* (never published), *Published* (the site shows exactly this), *Unpublished changes* (the site still shows the previous version). Reordering takes effect at once. A new CV is live as soon as it is uploaded. Deleting always asks first.
 
 ## Admin account
 

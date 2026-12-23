@@ -31,13 +31,14 @@ export function AdminNav({ unread }: { unread: number }) {
               <Link
                 href={link.href}
                 aria-current={isCurrent(link.href) ? "page" : undefined}
-                aria-label={link.label === "Messages" && unread > 0 ? `Messages, ${unread} unread` : undefined}
-                className="flex min-h-11 items-center justify-between gap-3 rounded px-3 text-sm hover:bg-grid aria-[current=page]:bg-ink aria-[current=page]:text-paper"
+                className="relative flex min-h-11 items-center justify-between gap-3 rounded px-3 text-sm hover:bg-grid aria-[current=page]:bg-ink aria-[current=page]:text-paper"
               >
                 {link.label}
                 {link.label === "Messages" && unread > 0 ? (
-                  <span aria-hidden="true" className="rounded bg-accent px-1.5 font-mono text-xs text-paper">
+                  <span className="rounded bg-accent px-1.5 font-mono text-xs text-paper">
+                    <span className="sr-only">, </span>
                     {unread}
+                    <span className="sr-only"> unread</span>
                   </span>
                 ) : null}
               </Link>
