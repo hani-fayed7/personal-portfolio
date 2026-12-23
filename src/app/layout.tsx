@@ -21,12 +21,20 @@ export const metadata: Metadata = {
     "Hani Fayed, QA engineer in Beirut. I test web, mobile and API products, and build automated test suites that catch problems before release.",
 };
 
+// Runs before the page paints, so a visitor who chose dark never sees a flash of light.
+const themeScript = `try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-theme="light"
+      suppressHydrationWarning
       className={`${spaceGrotesk.variable} ${spaceMono.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

@@ -1,0 +1,78 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { ThemeToggle } from "./ThemeToggle";
+
+const links = [
+  { label: "Work", href: "/#work" },
+  { label: "Experience", href: "/#experience" },
+  { label: "Skills", href: "/#skills" },
+  { label: "Tests", href: "/#tests" },
+  { label: "Contact", href: "/contact" },
+];
+
+export function SiteHeader() {
+  const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        menuButton.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  return (
+    <header className="relative z-20 border-b border-grid">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-30 focus:bg-paper focus:px-3 focus:py-2"
+      >
+        Skip to content
+      </a>
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-4 md:px-10">
+        <Link href="/" aria-label="Hani Fayed, home" className="font-mono text-lg font-bold">
+          HF/
+        </Link>
+        <div className="flex items-center gap-2 md:gap-8">
+          <nav
+            id="main-nav"
+            aria-label="Main"
+            className={`${open ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col border-b border-grid bg-paper px-5 pb-6 md:static md:flex md:flex-row md:border-0 md:bg-transparent md:p-0`}
+          >
+            <ul className="flex flex-col md:flex-row md:gap-7">
+              {links.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    onClick={() => setOpen(false)}
+                    className="block py-3 text-xl hover:text-accent md:py-2 md:text-base"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <ThemeToggle />
+          <button
+            ref={menuButton}
+            type="button"
+            aria-expanded={open}
+            aria-controls="main-nav"
+            onClick={() => setOpen((value) => !value)}
+            className="min-h-11 rounded border border-ink/25 px-4 text-sm md:hidden"
+          >
+            Menu
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}

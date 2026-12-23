@@ -1,0 +1,66 @@
+import site from "../data/site.json";
+import { expect, test } from "../fixtures";
+import { HomePage } from "../pages/HomePage";
+
+test.describe("Home page", () => {
+  let home: HomePage;
+
+  test.beforeEach(async ({ page }) => {
+    home = new HomePage(page);
+    await home.goto();
+  });
+
+  test("opens with the name, role, intro and two actions", async () => {
+    await expect(home.name).toHaveText(site.name);
+    await expect(home.opening.getByText(site.roleLine)).toBeVisible();
+    await expect(home.intro).toHaveText(site.intro);
+    await expect(home.viewWork).toHaveAttribute("href", "#work");
+    await expect(home.downloadCv).toHaveAttribute("href", "/cv");
+  });
+
+  test("shows the bio, education, languages and portrait", async () => {
+    const about = home.section("about");
+    await expect(about.getByRole("heading", { level: 2 })).toHaveText("About");
+    await expect(about.getByText(site.education)).toBeVisible();
+    for (const language of site.languages) await expect(about.getByText(language, { exact: false }).first()).toBeVisible();
+    await expect(about.getByRole("img")).toHaveAttribute("alt", /Hani Fayed/);
+  });
+
+  test("lists every job, newest first", async () => {
+    await expect(home.jobs()).toHaveCount(site.companies.length);
+    for (const [index, company] of site.companies.entries()) {
+      await expect(home.jobs().nth(index)).toContainText(company);
+    }
+  });
+
+  test("groups skills and lists certifications", async () => {
+    const skills = home.section("skills");
+    for (const group of site.skillGroups) {
+      await expect(skills.getByRole("heading", { level: 3, name: group })).toBeVisible();
+    }
+    for (const certification of site.certifications) {
+      await expect(skills.getByText(certification)).toBeVisible();
+    }
+  });
+
+  test("shows the projects with SauceDemo first", async () => {
+    const titles = home.section("work").getByRole("heading", { level: 3 });
+    await expect(titles).toHaveText(site.projects.map((project) => project.title));
+    for (const project of site.projects) {
+      await expect(home.projectLink(project.title)).toHaveAttribute("href", `/projects/${project.slug}`);
+    }
+  });
+
+  test("says plainly when there are no test results yet", async () => {
+    await expect(home.sectionHeading("tests")).toHaveText("Tests on this website");
+    await expect(home.section("tests")).toContainText(site.noTestResults);
+  });
+
+  test("links to email, LinkedIn and GitHub, and never shows a phone number", async ({ page }) => {
+    const footer = page.getByRole("contentinfo");
+    await expect(footer.getByRole("link", { name: site.email })).toHaveAttribute("href", `mailto:${site.email}`);
+    await expect(footer.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", site.linkedin);
+    await expect(footer.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", site.github);
+    expect(await page.content()).not.toMatch(/\+\d{3}[\s-]?\d{6,}/);
+  });
+});
