@@ -80,3 +80,17 @@ test.describe("Skills in the dashboard", () => {
     await expect(main.getByRole("region", { name: "Tools" }).getByRole("link", { name: "Python", exact: true })).toHaveCount(0);
   });
 });
+
+test.describe("Dashboard theme", () => {
+  test("the dashboard has the theme button too, and shares the choice with the site", async ({ adminPage }) => {
+    await adminPage.goto("/admin");
+    const themeButton = adminPage.getByRole("button", { name: /Switch to (dark|light) theme/ });
+
+    await expect(themeButton).toHaveAccessibleName("Switch to dark theme");
+    await themeButton.click();
+    await expect(adminPage.locator("html")).toHaveAttribute("data-theme", "dark");
+
+    await adminPage.goto("/");
+    await expect(adminPage.locator("html")).toHaveAttribute("data-theme", "dark");
+  });
+});

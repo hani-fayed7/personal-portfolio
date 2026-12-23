@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ThemeToggle } from "@/components/site/ThemeToggle";
 import { SignOutButton } from "./SignOutButton";
 import { button } from "@/components/ui/styles";
 
@@ -24,7 +25,10 @@ export function AdminNav({ unread }: { unread: number }) {
   const isCurrent = (href: string) => (href === "/admin" ? pathname === href : pathname.startsWith(href));
   return (
     <div className="flex flex-col gap-4 md:sticky md:top-6">
-      <p className="font-mono text-sm font-bold">HF dashboard</p>
+      <div className="flex items-center justify-between gap-3">
+        <p className="font-mono text-sm font-bold">HF dashboard</p>
+        <ThemeToggle />
+      </div>
       <nav aria-label="Dashboard" className="-mx-4 overflow-x-auto px-4 md:mx-0 md:overflow-visible md:px-0">
         <ul className="flex gap-1 md:flex-col">
           {links.map((link) => (
