@@ -10,6 +10,7 @@ import { Notice } from "@/components/admin/Notice";
 import { ProjectImagesSection } from "@/components/admin/ProjectImagesSection";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { requireAdmin } from "@/lib/admin-guard";
+import { button, textLink } from "@/components/ui/styles";
 
 export async function generateMetadata({ params }: PageProps<"/admin/[type]/[id]">): Promise<Metadata> {
   const { type } = await params;
@@ -28,7 +29,7 @@ export default async function EditItemPage({ params, searchParams }: PageProps<"
 
   return (
     <>
-      <Link href={`/admin/${type}`} className="text-sm text-ink-2 underline underline-offset-4">
+      <Link href={`/admin/${type}`} className={`text-sm text-ink-2 underline ${textLink}`}>
         {def.label}
       </Link>
       <h1 className="mt-3 text-3xl font-bold">{item.title}</h1>
@@ -36,21 +37,21 @@ export default async function EditItemPage({ params, searchParams }: PageProps<"
         <StatusBadge status={item.status} />
         {item.status === "Unpublished changes" ? (
           <form action={publishItem.bind(null, type, id)}>
-            <button type="submit" className="inline-flex min-h-11 items-center rounded border border-ink/25 px-4 text-sm">
+            <button type="submit" className={button.secondary}>
               Publish the saved draft
             </button>
           </form>
         ) : null}
         {item.published ? (
           <form action={unpublishItem.bind(null, type, id)}>
-            <button type="submit" className="inline-flex min-h-11 items-center rounded border border-ink/25 px-4 text-sm">
+            <button type="submit" className={button.secondary}>
               Unpublish
             </button>
           </form>
         ) : null}
         <a
           href={`/admin/preview?path=${encodeURIComponent(previewPath)}`}
-          className="inline-flex min-h-11 items-center rounded border border-ink/25 px-4 text-sm"
+          className={button.secondary}
         >
           Preview
         </a>

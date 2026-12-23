@@ -1,5 +1,6 @@
 import { addProjectImage, removeProjectImage } from "@/admin/file-actions";
 import { UploadForm } from "./UploadForm";
+import { button } from "@/components/ui/styles";
 
 type Image = { mediaId: string; alt: string };
 
@@ -19,7 +20,7 @@ export function ProjectImagesSection({ projectId, images }: { projectId: string;
               <img src={`/admin/media/${image.mediaId}`} alt={image.alt} className="aspect-[4/3] w-full rounded object-cover" />
               <p className="mt-2 text-sm text-ink-2">{image.alt}</p>
               <form action={removeProjectImage.bind(null, projectId, image.mediaId)} className="mt-2">
-                <button type="submit" className="inline-flex min-h-11 items-center rounded border border-ink/25 px-4 text-sm">
+                <button type="submit" className={button.secondary}>
                   Remove
                 </button>
               </form>

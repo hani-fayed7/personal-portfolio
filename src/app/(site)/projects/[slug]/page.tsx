@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { SuiteGrid } from "@/components/project/SuiteGrid";
 import { getProjectBySlug, getProjects } from "@/content/public";
+import { button } from "@/components/ui/styles";
 
 export async function generateStaticParams() {
   const projects = await getProjects();
@@ -58,7 +59,7 @@ async function ProjectContent({ params }: { params: PageProps<"/projects/[slug]"
         {repo ? (
           <a
             href={repo.url}
-            className="inline-flex min-h-11 items-center rounded border-2 border-ink px-5 font-medium hover:border-accent hover:text-accent"
+            className={button.secondary}
           >
             Code on GitHub
           </a>

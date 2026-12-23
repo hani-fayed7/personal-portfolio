@@ -7,6 +7,7 @@ import { definition, isContentType } from "@/admin/registry";
 import { Notice } from "@/components/admin/Notice";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { requireAdmin } from "@/lib/admin-guard";
+import { button } from "@/components/ui/styles";
 
 export async function generateMetadata({ params }: PageProps<"/admin/[type]">): Promise<Metadata> {
   const { type } = await params;
@@ -24,7 +25,7 @@ export default async function ListPage({ params, searchParams }: PageProps<"/adm
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-bold">{def.label}</h1>
-        <Link href={`/admin/${type}/new`} className="inline-flex min-h-11 items-center rounded bg-ink px-5 font-medium text-paper">
+        <Link href={`/admin/${type}/new`} className={button.primary}>
           Add a {def.singular}
         </Link>
       </div>

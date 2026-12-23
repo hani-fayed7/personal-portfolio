@@ -53,6 +53,10 @@ test.describe("Home page", () => {
     }
   });
 
+  test("keeps project images on the project pages, not in the list", async () => {
+    await expect(home.section("work").getByRole("img")).toHaveCount(0);
+  });
+
   test("gives every project the same heading size", async () => {
     const sizes = await home.section("work").getByRole("heading", { level: 3 }).evaluateAll((headings) =>
       headings.map((heading) => getComputedStyle(heading).fontSize),

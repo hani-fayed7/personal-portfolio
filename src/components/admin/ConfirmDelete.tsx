@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { button } from "@/components/ui/styles";
 
 /** A Delete button that asks first, in an in-page dialog. */
 export function ConfirmDelete({
@@ -23,7 +24,7 @@ export function ConfirmDelete({
       <button
         type="button"
         onClick={() => dialog.current?.showModal()}
-        className="inline-flex min-h-11 items-center rounded border border-fail/60 px-4 text-sm text-fail"
+        className={button.danger}
       >
         {label ?? verb}
       </button>
@@ -37,13 +38,13 @@ export function ConfirmDelete({
         </h2>
         <p className="mt-2 text-ink-2">{note}</p>
         <form action={action} className="mt-6 flex flex-wrap gap-3">
-          <button type="submit" className="inline-flex min-h-11 items-center rounded bg-fail px-4 text-sm text-paper">
+          <button type="submit" className={`${button.danger} border-fail bg-fail text-paper hover:bg-fail/85`}>
             Yes, {verb.toLowerCase()}
           </button>
           <button
             type="button"
             onClick={() => dialog.current?.close()}
-            className="inline-flex min-h-11 items-center rounded border border-ink/25 px-4 text-sm"
+            className={button.secondary}
             autoFocus
           >
             Cancel

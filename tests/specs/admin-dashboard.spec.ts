@@ -1,4 +1,5 @@
 import pages from "../data/admin-pages.json";
+import { expectHoverFeedback } from "../support/hover";
 import { expect, test } from "../fixtures";
 import { AdminShell } from "../pages/admin/AdminShell";
 
@@ -47,5 +48,17 @@ test.describe("Dashboard navigation", () => {
         expect(overflow, path).toBeLessThanOrEqual(0);
       }
     });
+  });
+});
+
+test.describe("Dashboard buttons", () => {
+  test("every kind of button responds to hover", async ({ adminPage }) => {
+    await adminPage.goto("/admin/files");
+    for (const name of ["Upload CV", "Remove CV", "Upload image"]) {
+      await expectHoverFeedback(adminPage.getByRole("button", { name, exact: true }));
+    }
+    await adminPage.goto("/admin/projects");
+    await expectHoverFeedback(adminPage.getByRole("link", { name: "Add a project" }));
+    await expectHoverFeedback(adminPage.getByRole("main").getByRole("link", { name: "SauceDemo Test Automation" }));
   });
 });

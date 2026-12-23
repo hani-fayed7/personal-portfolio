@@ -6,6 +6,7 @@ import { skillLinkOptions } from "@/admin/queries";
 import { definition, isContentType } from "@/admin/registry";
 import { ItemForm } from "@/components/admin/ItemForm";
 import { requireAdmin } from "@/lib/admin-guard";
+import { textLink } from "@/components/ui/styles";
 
 export async function generateMetadata({ params }: PageProps<"/admin/[type]/new">): Promise<Metadata> {
   const { type } = await params;
@@ -23,7 +24,7 @@ export default async function NewItemPage({ params }: PageProps<"/admin/[type]/n
 
   return (
     <>
-      <Link href={`/admin/${type}`} className="text-sm text-ink-2 underline underline-offset-4">
+      <Link href={`/admin/${type}`} className={`text-sm text-ink-2 underline ${textLink}`}>
         {def.label}
       </Link>
       <h1 className="mt-3 text-3xl font-bold">Add a {def.singular}</h1>

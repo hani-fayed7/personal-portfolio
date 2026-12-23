@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ThemeToggle } from "./ThemeToggle";
+import { button } from "@/components/ui/styles";
 
 const links = [
   { label: "Work", href: "/#work" },
@@ -14,7 +15,32 @@ const links = [
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [focused, setFocused] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
+
+  // Hide while scrolling down, show again on the way up (and always near the top).
+  useEffect(() => {
+    let last = window.scrollY;
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const y = window.scrollY;
+        if (y < 80) setHidden(false);
+        else if (y > last + 4) setHidden(true);
+        else if (y < last - 4) setHidden(false);
+        last = y;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  const tucked = hidden && !open && !focused;
 
   useEffect(() => {
     if (!open) return;
@@ -29,7 +55,13 @@ export function SiteHeader() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-grid bg-paper">
+    <header
+      onFocus={() => setFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
+      }}
+      className={`sticky top-0 z-30 border-b border-grid bg-paper transition-transform duration-200 ease-out motion-reduce:transition-none ${tucked ? "-translate-y-full" : "translate-y-0"}`}
+    >
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-30 focus:bg-paper focus:px-3 focus:py-2"
@@ -68,7 +100,7 @@ export function SiteHeader() {
             aria-expanded={open}
             aria-controls="main-nav"
             onClick={() => setOpen((value) => !value)}
-            className="min-h-11 rounded border border-ink/25 px-4 text-sm md:hidden"
+            className={`${button.secondary} md:hidden`}
           >
             Menu
           </button>

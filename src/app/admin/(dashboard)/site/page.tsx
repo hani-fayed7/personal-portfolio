@@ -7,6 +7,7 @@ import { ItemForm } from "@/components/admin/ItemForm";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { UploadForm } from "@/components/admin/UploadForm";
 import { requireAdmin } from "@/lib/admin-guard";
+import { button } from "@/components/ui/styles";
 
 export const metadata: Metadata = { title: "Home and About" };
 
@@ -23,14 +24,14 @@ export default async function SitePage() {
         <StatusBadge status={status} />
         {status === "Unpublished changes" ? (
           <form action={publishSite}>
-            <button type="submit" className="inline-flex min-h-11 items-center rounded border border-ink/25 px-4 text-sm">
+            <button type="submit" className={button.secondary}>
               Publish the saved draft
             </button>
           </form>
         ) : null}
         {/* A plain link on purpose: /admin/preview is a route that turns preview on, so it must not be prefetched. */}
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-        <a href="/admin/preview?path=%2F" className="inline-flex min-h-11 items-center rounded border border-ink/25 px-4 text-sm">
+        <a href="/admin/preview?path=%2F" className={button.secondary}>
           Preview
         </a>
       </div>

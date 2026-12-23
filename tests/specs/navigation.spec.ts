@@ -16,15 +16,31 @@ test.describe("Navigation", () => {
     });
   }
 
-  test("the header shows HF and stays on screen while scrolling", async ({ page }) => {
+  test("the header shows HF, hides while scrolling down and returns when scrolling up", async ({ page }) => {
     const home = new HomePage(page);
     await home.goto();
     await expect(home.header.homeLink).toHaveText(new RegExp(`^${site.logoText}`));
 
-    await page.getByRole("contentinfo").scrollIntoViewIfNeeded();
+    await page.waitForLoadState("networkidle");
+    await page.mouse.wheel(0, 1500);
+    await expect(home.header.root).not.toBeInViewport();
 
+    await page.mouse.wheel(0, -200);
     await expect(home.header.root).toBeInViewport();
     await expect(home.header.navLink("Work")).toBeInViewport();
+  });
+
+  test("the header comes back when a keyboard user tabs into it", async ({ page, browserName }) => {
+    test.skip(browserName === "webkit", "Safari doesn't Tab to links by default");
+    const home = new HomePage(page);
+    await home.goto();
+    await page.waitForLoadState("networkidle");
+    await page.mouse.wheel(0, 1500);
+    await expect(home.header.root).not.toBeInViewport();
+
+    await home.header.homeLink.focus();
+
+    await expect(home.header.root).toBeInViewport();
   });
 
   test('"Contact" opens the contact page', async ({ page }) => {

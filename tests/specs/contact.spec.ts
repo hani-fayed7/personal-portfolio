@@ -4,6 +4,7 @@ import site from "../data/site.json";
 import { expect, test } from "../fixtures";
 import { ContactPage } from "../pages/ContactPage";
 import { contactMessagesContaining } from "../support/database";
+import { expectHoverFeedback } from "../support/hover";
 
 const messageWith = (marker: string) => `Hello Hani, I'd like to talk about a QA role. Ref ${marker}`;
 
@@ -95,5 +96,23 @@ test.describe("Contact form without JavaScript", () => {
 
     await expect(form.success).toHaveText(contact.success);
     expect(await contactMessagesContaining(marker)).toEqual([contact.visitor]);
+  });
+});
+
+test.describe("Contact form details", () => {
+  test("the message box counts characters as you type", async ({ page }) => {
+    const form = new ContactPage(page);
+    await form.goto();
+    await expect(page.getByText("0 / 5000")).toBeVisible();
+
+    await form.message.fill("Hello there");
+
+    await expect(page.getByText("11 / 5000")).toBeVisible();
+  });
+
+  test("the send button responds to hover", async ({ page }) => {
+    const form = new ContactPage(page);
+    await form.goto();
+    await expectHoverFeedback(form.send);
   });
 });

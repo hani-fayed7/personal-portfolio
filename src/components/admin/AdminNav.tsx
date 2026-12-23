@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SignOutButton } from "./SignOutButton";
+import { button } from "@/components/ui/styles";
 
 const links = [
   { label: "Overview", href: "/admin" },
@@ -47,7 +48,7 @@ export function AdminNav({ unread }: { unread: number }) {
         </ul>
       </nav>
       <div className="flex flex-wrap gap-2">
-        <Link href="/" className="inline-flex min-h-11 items-center rounded border border-ink/25 px-4 font-mono text-sm">
+        <Link href="/" className={button.secondary}>
           View site
         </Link>
         <SignOutButton />

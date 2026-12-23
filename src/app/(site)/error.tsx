@@ -1,5 +1,7 @@
 "use client";
 
+import { button } from "@/components/ui/styles";
+
 export default function SiteError({ reset }: { error: Error; reset: () => void }) {
   return (
     <div className="mx-auto w-full max-w-6xl px-5 py-24 md:px-10">
@@ -10,7 +12,7 @@ export default function SiteError({ reset }: { error: Error; reset: () => void }
       <button
         type="button"
         onClick={reset}
-        className="mt-10 inline-flex min-h-12 items-center rounded bg-ink px-6 font-medium text-paper hover:bg-accent"
+        className={`${button.primary} ${button.large} mt-10`}
       >
         Try again
       </button>

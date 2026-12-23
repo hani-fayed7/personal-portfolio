@@ -3,6 +3,7 @@ import contact from "../data/contact.json";
 import { expect, test } from "../fixtures";
 import { ContactPage } from "../pages/ContactPage";
 import { MessagesPage } from "../pages/admin/MessagesPage";
+import { expectHoverFeedback } from "../support/hover";
 
 test.describe("Messages and test runs", () => {
   test("a message from the contact form can be read, marked and deleted", async ({ adminPage, browser }) => {
@@ -27,6 +28,9 @@ test.describe("Messages and test runs", () => {
     await expect(messages.body).toHaveText(text);
     await expect(messages.reply).toHaveAttribute("href", new RegExp(`^mailto:${contact.visitor.email}`));
 
+    await expectHoverFeedback(messages.markRead);
+    await expectHoverFeedback(adminPage.getByRole("button", { name: "Delete", exact: true }));
+    await expectHoverFeedback(messages.reply);
     await messages.markRead.click();
     await expect(messages.markUnread).toBeVisible();
     await messages.goto();

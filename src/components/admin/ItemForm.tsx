@@ -5,6 +5,7 @@ import { useFormStatus } from "react-dom";
 import type { EditState } from "@/admin/actions";
 import { linksToText } from "@/admin/form-values";
 import type { Field } from "@/admin/registry";
+import { button, field as fieldStyle, message } from "@/components/ui/styles";
 
 type Option = { id: string; label: string };
 type Props = {
@@ -14,29 +15,16 @@ type Props = {
   options?: { experiences: Option[]; projects: Option[] };
 };
 
-const input =
-  "mt-1.5 block w-full rounded border border-muted/60 bg-paper px-3 py-2.5 text-base text-ink aria-[invalid=true]:border-fail";
+const input = `mt-2 ${fieldStyle.input}`;
 
 function Buttons() {
   const { pending } = useFormStatus();
   return (
-    <div className="flex flex-wrap gap-3">
-      <button
-        type="submit"
-        name="intent"
-        value="draft"
-        disabled={pending}
-        className="inline-flex min-h-11 items-center rounded border-2 border-ink px-5 font-medium disabled:opacity-60"
-      >
+    <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-ink/10 bg-paper px-4 py-3 md:mx-0 md:rounded-lg md:border md:px-4">
+      <button type="submit" name="intent" value="draft" disabled={pending} className={button.secondary}>
         Save draft
       </button>
-      <button
-        type="submit"
-        name="intent"
-        value="publish"
-        disabled={pending}
-        className="inline-flex min-h-11 items-center rounded bg-ink px-5 font-medium text-paper disabled:opacity-60"
-      >
+      <button type="submit" name="intent" value="publish" disabled={pending} className={button.primary}>
         Publish
       </button>
       {pending ? <span className="self-center text-sm text-muted">Saving…</span> : null}
@@ -65,14 +53,14 @@ export function ItemForm({ action, fields, values: saved, options }: Props) {
   };
 
   return (
-    <form action={formAction} noValidate className="mt-8 max-w-2xl space-y-6">
+    <form action={formAction} noValidate className="mt-8 max-w-2xl space-y-7">
       {state.status === "saved" ? (
-        <p role="status" className="rounded border border-accent/40 px-4 py-2 text-sm">
+        <p role="status" className={message.success}>
           {state.message}
         </p>
       ) : null}
       {state.status === "invalid" ? (
-        <p role="alert" className="rounded border border-fail/50 px-4 py-2 text-sm text-fail">
+        <p role="alert" className={message.error}>
           {state.message}
         </p>
       ) : null}
@@ -81,12 +69,12 @@ export function ItemForm({ action, fields, values: saved, options }: Props) {
         const id = `field-${field.name}`;
         const hint = "hint" in field ? field.hint : undefined;
         const error = errors[field.name] ? (
-          <p id={`${field.name}-error`} className="mt-1.5 text-sm text-fail">
+          <p id={`${field.name}-error`} className={fieldStyle.error}>
             {errors[field.name]}
           </p>
         ) : null;
         const hintText = hint ? (
-          <p id={`${field.name}-hint`} className="mt-1 text-sm text-muted">
+          <p id={`${field.name}-hint`} className={fieldStyle.hint}>
             {hint}
           </p>
         ) : null;
@@ -95,7 +83,7 @@ export function ItemForm({ action, fields, values: saved, options }: Props) {
           return (
             <div key={field.name}>
               <label className="flex min-h-11 items-center gap-3">
-                <input type="checkbox" name={field.name} defaultChecked={Boolean(values[field.name])} className="size-5" />
+                <input type="checkbox" name={field.name} defaultChecked={Boolean(values[field.name])} className={fieldStyle.checkbox} />
                 {field.label}
               </label>
               {hintText}
@@ -112,11 +100,11 @@ export function ItemForm({ action, fields, values: saved, options }: Props) {
             const chosen = new Set((values[group.name] as string[] | undefined) ?? []);
             return (
               <fieldset key={group.name}>
-                <legend className="font-medium">{group.legend}</legend>
+                <legend className={fieldStyle.label}>{group.legend}</legend>
                 <div className="mt-2 grid gap-1 sm:grid-cols-2">
                   {group.items.map((item) => (
                     <label key={item.id} className="flex min-h-11 items-center gap-3 text-sm">
-                      <input type="checkbox" name={group.name} value={item.id} defaultChecked={chosen.has(item.id)} className="size-5 shrink-0" />
+                      <input type="checkbox" name={group.name} value={item.id} defaultChecked={chosen.has(item.id)} className={fieldStyle.checkbox} />
                       {item.label}
                     </label>
                   ))}
@@ -128,7 +116,7 @@ export function ItemForm({ action, fields, values: saved, options }: Props) {
 
         return (
           <div key={field.name}>
-            <label htmlFor={id} className="font-medium">
+            <label htmlFor={id} className={fieldStyle.label}>
               {field.label}
               {"optional" in field && field.optional ? <span className="font-normal text-muted"> (optional)</span> : null}
             </label>

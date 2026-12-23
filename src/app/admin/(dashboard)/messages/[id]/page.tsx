@@ -6,6 +6,7 @@ import { getMessage } from "@/admin/queries";
 import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
 import { requireAdmin } from "@/lib/admin-guard";
 import { formatDateTime } from "@/lib/format-date";
+import { button, textLink } from "@/components/ui/styles";
 
 export const metadata: Metadata = { title: "Message" };
 
@@ -18,7 +19,7 @@ export default async function MessagePage({ params }: PageProps<"/admin/messages
 
   return (
     <>
-      <Link href="/admin/messages" className="text-sm text-ink-2 underline underline-offset-4">
+      <Link href="/admin/messages" className={`text-sm text-ink-2 underline ${textLink}`}>
         Messages
       </Link>
       <h1 className="mt-3 text-3xl font-bold">Message from {message.name}</h1>
@@ -31,12 +32,12 @@ export default async function MessagePage({ params }: PageProps<"/admin/messages
       <div className="mt-6 flex flex-wrap gap-3">
         <a
           href={`mailto:${message.email}?subject=${encodeURIComponent("Re: your message")}`}
-          className="inline-flex min-h-11 items-center rounded bg-ink px-5 text-sm font-medium text-paper"
+          className={button.primary}
         >
           Reply by email
         </a>
         <form action={setMessageRead.bind(null, id, !read)}>
-          <button type="submit" className="inline-flex min-h-11 items-center rounded border border-ink/25 px-4 text-sm">
+          <button type="submit" className={button.secondary}>
             {read ? "Mark as unread" : "Mark as read"}
           </button>
         </form>
