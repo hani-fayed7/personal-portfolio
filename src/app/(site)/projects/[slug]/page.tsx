@@ -13,8 +13,8 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/projects/[slug]">): Promise<Metadata> {
   const project = await getProjectBySlug((await params).slug);
-  if (!project) return { title: "Page not found · Hani Fayed" };
-  return { title: `${project.title} · Hani Fayed`, description: project.summary };
+  if (!project) return { title: "Page not found" };
+  return { title: project.title, description: project.summary, openGraph: { title: project.title, description: project.summary } };
 }
 
 function Block({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {

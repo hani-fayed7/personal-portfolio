@@ -3,7 +3,7 @@ import { NotFound } from "@/components/site/NotFound";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 
-export const metadata: Metadata = { title: "Page not found · Hani Fayed" };
+export const metadata: Metadata = { title: "Page not found" };
 
 export default function GlobalNotFound() {
   return (

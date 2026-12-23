@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ResetPasswordForm } from "@/components/admin/ResetPasswordForm";
 
-export const metadata: Metadata = { title: "Choose a new password · Admin" };
+export const metadata: Metadata = { title: "Choose a new admin password" };
 
 async function Form({ searchParams }: { searchParams: PageProps<"/admin/reset-password">["searchParams"] }) {
   const { token } = await searchParams;
