@@ -49,7 +49,7 @@ export function ContactForm({ action, email }: { action: Action; email: string }
   if (state.status === "sent") {
     return (
       <div role="status" className="flex items-start gap-4 rounded-2xl border border-accent/30 bg-accent/5 p-6 md:p-8">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true" className="mt-0.5 shrink-0 text-accent">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true" className="draw-check mt-0.5 shrink-0 text-accent">
           <path d="M5 12.5l4.5 4.5L19 7.5" />
         </svg>
         <p className="text-xl">Message sent. Thanks, I&apos;ll reply by email.</p>

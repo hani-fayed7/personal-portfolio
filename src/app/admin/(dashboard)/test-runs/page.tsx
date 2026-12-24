@@ -3,6 +3,9 @@ import { listTestRuns } from "@/admin/queries";
 import { requireAdmin } from "@/lib/admin-guard";
 import { formatDateTime } from "@/lib/format-date";
 
+// Every dashboard page waits for the login check, so navigations here can't be instant (on purpose).
+export const instant = false;
+
 export const metadata: Metadata = { title: "Test runs" };
 
 const statusText = { passed: "Passed", failed: "Failed", flaky: "Passed with retries" } as const;

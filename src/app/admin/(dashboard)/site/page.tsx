@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { publishSite, saveSite, uploadPortrait } from "@/admin/file-actions";
+import { discardSiteDraft, publishSite, saveSite, uploadPortrait } from "@/admin/file-actions";
+import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
 import { getSiteSettingsRow } from "@/admin/queries";
 import { siteFields } from "@/admin/site-fields";
 import { itemStatus } from "@/admin/status";
@@ -8,6 +9,9 @@ import { StatusBadge } from "@/components/admin/StatusBadge";
 import { UploadForm } from "@/components/admin/UploadForm";
 import { requireAdmin } from "@/lib/admin-guard";
 import { button } from "@/components/ui/styles";
+
+// Every dashboard page waits for the login check, so navigations here can't be instant (on purpose).
+export const instant = false;
 
 export const metadata: Metadata = { title: "Home and About" };
 
@@ -29,9 +33,18 @@ export default async function SitePage() {
             </button>
           </form>
         ) : null}
+        {status === "Unpublished changes" ? (
+          <ConfirmDelete
+            action={discardSiteDraft}
+            what="the Home and About draft"
+            verb="Discard"
+            label="Discard draft"
+            note="Your unpublished changes will be lost. The published version stays as it is."
+          />
+        ) : null}
         {/* A plain link on purpose: /admin/preview is a route that turns preview on, so it must not be prefetched. */}
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-        <a href="/admin/preview?path=%2F" className={button.secondary}>
+        <a href="/admin/preview?path=%2F&from=%2Fadmin%2Fsite" className={button.secondary}>
           Preview
         </a>
       </div>

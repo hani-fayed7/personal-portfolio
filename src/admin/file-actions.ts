@@ -71,6 +71,14 @@ export async function publishSite() {
   refresh();
 }
 
+/** Throws away unpublished Home and About changes. */
+export async function discardSiteDraft() {
+  await requireAdmin();
+  const row = await siteRow();
+  if (row.published) await db.update(siteSettings).set({ draft: row.published }).where(eq(siteSettings.id, "site"));
+  refresh();
+}
+
 /** A new portrait goes into the draft; it shows on the site once Home and About is published. */
 export async function uploadPortrait(_previous: UploadState, form: FormData): Promise<UploadState> {
   await requireAdmin();

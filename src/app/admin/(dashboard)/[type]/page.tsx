@@ -11,6 +11,9 @@ import { StatusBadge } from "@/components/admin/StatusBadge";
 import { button } from "@/components/ui/styles";
 import { requireAdmin } from "@/lib/admin-guard";
 
+// Every dashboard page waits for the login check, so navigations here can't be instant (on purpose).
+export const instant = false;
+
 export async function generateMetadata({ params }: PageProps<"/admin/[type]">): Promise<Metadata> {
   const { type } = await params;
   return { title: isContentType(type) ? definition(type).label : "Not found" };

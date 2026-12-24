@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ViewTransition } from "react";
 import type { ProjectData } from "@/content/schemas";
 import { button } from "@/components/ui/styles";
 import { Section } from "./Section";
@@ -16,7 +17,7 @@ function StarIcon() {
 /** A featured project: first, in its own tinted panel, with a label and a clear call to read more. */
 function FeaturedProject({ project }: { project: Project }) {
   return (
-    <article data-project-id={project.id} className="relative overflow-hidden rounded-2xl border border-accent/35 bg-accent/[0.04] p-6 md:p-10">
+    <article data-project-id={project.id} data-project-name={project.title} className="relative overflow-hidden rounded-2xl border border-accent/35 bg-accent/[0.04] p-6 md:p-10">
       <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-accent" />
       <p className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-xs font-medium text-paper">
         <StarIcon />
@@ -24,7 +25,9 @@ function FeaturedProject({ project }: { project: Project }) {
       </p>
       <h3 className="mt-5 text-3xl font-bold tracking-tight md:text-4xl">
         <Link href={`/projects/${project.slug}`} className="transition-colors hover:text-accent">
-          {project.title}
+          <ViewTransition name={`project-${project.slug}`} share="morph" default="none">
+            <span className="inline-block">{project.title}</span>
+          </ViewTransition>
         </Link>
       </h3>
       <p className="mt-4 max-w-3xl text-lg text-ink-2">{project.summary}</p>
@@ -59,11 +62,13 @@ export function ProjectsSection({ projects }: { projects: Project[] }) {
       ) : null}
       <ul className="border-t-2 border-ink">
         {others.map((project) => (
-          <li key={project.id} data-project-id={project.id} className="border-b border-grid py-10">
+          <li key={project.id} data-project-id={project.id} data-project-name={project.title} className="border-b border-grid py-10">
             <article className="max-w-3xl">
               <h3 className="text-3xl font-bold tracking-tight md:text-4xl">
                 <Link href={`/projects/${project.slug}`} className="transition-colors hover:text-accent">
-                  {project.title}
+                  <ViewTransition name={`project-${project.slug}`} share="morph" default="none">
+                    <span className="inline-block">{project.title}</span>
+                  </ViewTransition>
                 </Link>
               </h3>
               <p className="mt-4 text-lg text-ink-2">{project.summary}</p>

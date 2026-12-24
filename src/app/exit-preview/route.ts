@@ -1,8 +1,12 @@
-import { draftMode } from "next/headers";
+import { cookies, draftMode } from "next/headers";
 import { redirect } from "next/navigation";
-import { safePath } from "@/lib/safe-path";
+import { PREVIEW_RETURN_COOKIE, safeAdminPath } from "@/lib/safe-path";
 
-export async function GET(request: Request) {
+// Turns preview off and goes back to the dashboard page the preview started from.
+export async function GET() {
   (await draftMode()).disable();
-  redirect(safePath(new URL(request.url).searchParams.get("path")));
+  const jar = await cookies();
+  const back = safeAdminPath(jar.get(PREVIEW_RETURN_COOKIE)?.value ?? null);
+  jar.delete(PREVIEW_RETURN_COOKIE);
+  redirect(back);
 }

@@ -2,6 +2,7 @@ import { brandMarks } from "@/components/icons/brand-marks";
 import { BrandIcon } from "@/components/icons/Icons";
 import type { CertificationData, SkillData } from "@/content/schemas";
 import { CertificationsCarousel } from "./CertificationsCarousel";
+import { SkillHighlighter } from "./SkillHighlighter";
 import { Section } from "./Section";
 
 /** An uploaded logo, a chosen built-in one, or the built-in one matching the name. */
@@ -49,21 +50,29 @@ export function Skills({ skills, certifications }: Props) {
                   data-skill-id={skill.id}
                   data-experience-ids={skill.experienceIds.join(" ")}
                   data-project-ids={skill.projectIds.join(" ")}
-                  className="flex min-h-12 items-center border-b border-grid text-base"
+                  className="flex min-h-12 min-w-0 items-center border-b border-grid text-base"
                 >
                   {skill.url ? (
                     <a
                       href={skill.url}
-                      className="flex min-h-12 w-full items-center gap-3 underline-offset-4 hover:text-accent hover:underline"
+                      data-skill-button=""
+                      data-skill-name={skill.name}
+                      className="flex min-h-12 min-w-0 flex-1 items-center gap-3 break-words py-1 underline-offset-4 transition-colors hover:text-accent hover:underline"
                     >
                       {logos ? <SkillLogo skill={skill} /> : null}
                       {skill.name}
                     </a>
                   ) : (
-                    <>
-                      {logos ? <span className="mr-3 inline-flex"><SkillLogo skill={skill} /></span> : null}
+                    <button
+                      type="button"
+                      data-skill-button=""
+                      data-skill-name={skill.name}
+                      aria-pressed="false"
+                      className="flex min-h-12 min-w-0 flex-1 items-center gap-3 break-words py-1 text-left transition-colors hover:text-accent aria-pressed:text-accent"
+                    >
+                      {logos ? <SkillLogo skill={skill} /> : null}
                       {skill.name}
-                    </>
+                    </button>
                   )}
                 </li>
               ))}
@@ -71,6 +80,7 @@ export function Skills({ skills, certifications }: Props) {
           </Group>
         );
       })}
+      <SkillHighlighter />
       {certifications.length ? (
         <Group title="Certifications and training">
           <CertificationsCarousel certifications={certifications} />

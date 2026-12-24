@@ -121,6 +121,17 @@ export async function publishItem(typeName: string, id: string) {
   refresh();
 }
 
+/** Throws away unpublished changes: the draft goes back to the published version. */
+export async function discardDraft(typeName: string, id: string) {
+  await requireAdmin();
+  const def = definition(checkType(typeName));
+  await db
+    .update(def.table)
+    .set({ draft: sql`${def.table.published}` })
+    .where(and(eq(def.table.id, id), sql`${def.table.published} IS NOT NULL`));
+  refresh();
+}
+
 export async function unpublishItem(typeName: string, id: string) {
   await requireAdmin();
   const def = definition(checkType(typeName));

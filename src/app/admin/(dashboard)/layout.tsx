@@ -4,6 +4,9 @@ import { unreadMessageCount } from "@/admin/queries";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { requireAdmin } from "@/lib/admin-guard";
 
+// Every dashboard page waits for the login check, so navigations here can't be instant (on purpose).
+export const instant = false;
+
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 async function AdminFrame({ children }: { children: React.ReactNode }) {

@@ -39,6 +39,22 @@ export class HomePage {
     return this.section("skills").locator("[data-skill-id]").filter({ hasText: new RegExp(`^\\s*${name}\\s*$`) });
   }
 
+  /** Resolves once the skill highlighting is listening (the page is interactive). */
+  async skillsReady() {
+    await this.page.locator("[data-skill-summary][data-ready=true]").waitFor({ state: "attached" });
+  }
+
+  /** A skill's name: a link to the tool's website, or a button when it has none. Both highlight where it was used. */
+  skillButton(name: string) {
+    const skills = this.section("skills");
+    return skills.getByRole("link", { name, exact: true }).or(skills.getByRole("button", { name, exact: true }));
+  }
+
+  /** The line that says where the highlighted skill was used (announced politely). */
+  get skillSummary() {
+    return this.page.locator("[data-skill-summary]");
+  }
+
   projectLink(title: string) {
     return this.section("projects").getByRole("link", { name: title });
   }

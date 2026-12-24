@@ -53,6 +53,29 @@ test.describe("Editing content", () => {
     await visitor.close();
   });
 
+  test("unpublished changes can be discarded, going back to the published version", async ({ adminPage }) => {
+    const name = `Discardlang ${marker()}`;
+    const list = new ContentListPage(adminPage, "languages");
+    const edit = new ItemEditPage(adminPage);
+    await list.goto();
+    await list.addButton().click();
+    await edit.fill({ Language: name, Level: "Basic" });
+    await edit.publishItem();
+    await expect(edit.discardDraft).toHaveCount(0);
+
+    await edit.fill({ Level: "Changed my mind" });
+    await edit.saveDraft.click();
+    await expect(edit.status()).toHaveText("Unpublished changes");
+
+    await edit.discardDraft.click();
+    await expect(edit.confirmDialog).toContainText(`Discard the draft of “${name} (Changed my mind)”?`);
+    await edit.confirmDialog.getByRole("button", { name: "Yes, discard" }).click();
+
+    await expect(edit.status()).toHaveText("Published");
+    await expect(edit.field("Level")).toHaveValue("Basic");
+    await edit.deleteItem();
+  });
+
   test("deleting asks first, and Cancel keeps the item", async ({ adminPage }) => {
     const name = `Testcert ${marker()}`;
     const list = new ContentListPage(adminPage, "certifications");

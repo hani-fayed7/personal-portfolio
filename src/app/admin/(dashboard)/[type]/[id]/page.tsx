@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { deleteItem, publishItem, saveItem, unpublishItem } from "@/admin/actions";
+import { deleteItem, discardDraft, publishItem, saveItem, unpublishItem } from "@/admin/actions";
 import { getItem, libraryImages, skillLinkOptions } from "@/admin/queries";
 import { definition, isContentType } from "@/admin/registry";
 import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
@@ -14,6 +14,9 @@ import { brandMarks } from "@/components/icons/brand-marks";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { requireAdmin } from "@/lib/admin-guard";
 import { button, textLink } from "@/components/ui/styles";
+
+// Every dashboard page waits for the login check, so navigations here can't be instant (on purpose).
+export const instant = false;
 
 export async function generateMetadata({ params }: PageProps<"/admin/[type]/[id]">): Promise<Metadata> {
   const { type } = await params;
@@ -51,6 +54,15 @@ export default async function EditItemPage({ params, searchParams }: PageProps<"
             </button>
           </form>
         ) : null}
+        {item.status === "Unpublished changes" ? (
+          <ConfirmDelete
+            action={discardDraft.bind(null, type, id)}
+            what={`the draft of “${item.title}”`}
+            verb="Discard"
+            label="Discard draft"
+            note="Your unpublished changes will be lost. The published version stays as it is."
+          />
+        ) : null}
         {item.published ? (
           <form action={unpublishItem.bind(null, type, id)}>
             <button type="submit" className={button.secondary}>
@@ -59,7 +71,7 @@ export default async function EditItemPage({ params, searchParams }: PageProps<"
           </form>
         ) : null}
         <a
-          href={`/admin/preview?path=${encodeURIComponent(previewPath)}`}
+          href={`/admin/preview?path=${encodeURIComponent(previewPath)}&from=${encodeURIComponent(`/admin/${type}/${id}`)}`}
           className={button.secondary}
         >
           Preview

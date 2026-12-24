@@ -15,14 +15,37 @@ export function ThemeToggle() {
   const theme = useSyncExternalStore(subscribe, readTheme, () => "light" as Theme);
   const next: Theme = theme === "dark" ? "light" : "dark";
 
-  function toggle() {
+  function apply() {
     document.documentElement.dataset.theme = next;
+    listeners.forEach((listener) => listener());
+  }
+
+  // The new theme spreads out in a circle from the button (View Transitions);
+  // without support, or with reduced motion, it switches at once.
+  function toggle(event: React.MouseEvent<HTMLButtonElement>) {
+    // Remember the choice at once, even if the page is reloaded mid-transition.
     try {
       localStorage.setItem("theme", next);
     } catch {
       // Private browsing can block storage; the theme still changes for this visit.
     }
-    listeners.forEach((listener) => listener());
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || reduce) return apply();
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    document.documentElement.dataset.themeSwitch = "";
+    const transition = document.startViewTransition(apply);
+    transition.ready
+      .then(() =>
+        document.documentElement.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+          { duration: 450, easing: "cubic-bezier(0.2, 0, 0, 1)", pseudoElement: "::view-transition-new(root)" },
+        ),
+      )
+      .catch(() => undefined);
+    transition.finished.finally(() => delete document.documentElement.dataset.themeSwitch);
   }
 
   return (

@@ -15,8 +15,8 @@ Related documents:
 |---|---|---|
 | 1. Foundation | Project setup, database, login, CV content as starting data, first tests, CI | Done, merged (PR #1) |
 | 2. Public site | All pages, both themes, phone layout, contact form | Done, merged (PR #2) |
-| 3. Admin dashboard | Editing all content, drafts, preview, publishing, files, messages | Built, PR #3 open. Feedback round done (section 3), waiting for your review |
-| 4. Animations | Home opening, magnifier and bugs, timeline, skills, transitions | Next |
+| 3. Admin dashboard | Editing all content, drafts, preview, publishing, files, messages | Done, merged (PR #3) |
+| 4. Animations | Home opening, magnifier and bugs, timeline, skills, transitions | Built, PR #4 open for your review |
 | 5. Tests section and polish | Real test results on the site, accessibility, performance, SEO | To do |
 | 6. Launch on Hostinger | Test deployment, live database and uploads, domain, nightly check | To do, only after you approve the local version |
 
@@ -89,27 +89,29 @@ After this round: run every test, update PR #3, and you review and merge.
 
 ## 4. Next phases
 
-### Phase 4: Animations
+### Phase 4: Animations (built, PR #4)
 
-From the brief. Each piece respects "reduce motion" on your device and loads only where it's used.
+Each piece respects "reduce motion" on your device (a still version) and loads only where it's used.
 
-- **Home opening (the main moment):** thin corner brackets snap onto your name, intro and buttons one by one. Each gets a `[✓]` and then fades. About 2 seconds, never blocks clicking or reading, and plays in full only on a visitor's first visit.
+- **Home opening:** thin corner brackets snap onto the role, name, intro and buttons one by one. Each gets a `[✓]` and then fades. About 2 seconds, first visit only, never in the way.
 - **Bugs and magnifier:**
-  - about 25 faint bug particles on desktop and 10 on phones, drifting slowly
-  - with a mouse, the cursor becomes a magnifying glass inside the opening, and bugs under it show enlarged
-  - clicking a bug marks it found ("2 of 5 bugs found"); finding all five shows a short message
-  - on touch screens there's no magnifier: visitors tap the bugs
-  - hidden from screen readers, never covering text or buttons, and paused when off screen or when the tab is hidden
-- **Experience:** a line draws down the timeline as you scroll, and each job opens as the line reaches it. The text stays readable without the animation.
-- **Skills:** hovering, focusing or tapping a skill highlights the jobs and projects where you used it and dims the rest. Uses the skill links already stored.
-- **Projects:** a clicked project expands smoothly into its page.
-- **SauceDemo page:** the 64 squares fill in as if the suite were running, labelled as an illustration.
-- **Theme switch:** the new theme spreads out from the button.
-- **Not allowed:** typing-text effects, scroll hijacking, a fade-in on every section.
-- **Smoothness:** 60 fps on a mid-range phone. Animate only transform and opacity. No layout shifts. The magnifier must not re-render React on every mouse move.
+  - about 25 faint bugs on desktop and 10 on phones, drifting behind the opening and avoiding the text and buttons
+  - with a mouse, the cursor becomes a magnifier over empty space, showing bugs enlarged and clear; over text and buttons the normal cursor returns
+  - clicking or tapping a bug counts it ("2 of 5 bugs found"), and the fifth shows a short message
+  - paused off screen and in hidden tabs, hidden from screen readers, and loaded only on the home page
+- **Experience:** a line draws down the timeline as you scroll, and each job's marker fills with a check when the line reaches it. The text is always readable.
+- **Skills:** hovering, focusing or tapping a skill highlights the jobs and projects where you used it, dims the rest, and a line says where. The skill name is the highlight button; a small icon next to it links to the tool's website.
+- **Projects:** the title morphs from the list into its page (View Transitions, in browsers that support them).
+- **SauceDemo page:** the 64 squares fill in one by one, captioned as an illustration.
+- **Contact:** the success check draws in.
+- **Theme switch:** the new theme spreads in a circle from the button.
+- **Lighthouse (local, mobile):** 100 on performance, accessibility, best practices and SEO for the home, SauceDemo and contact pages.
+- **Moved to Phase 5:** the Tests section animation, because it needs real results.
+- **Known issue for Phase 5:** one WebKit test (skill highlight on hover) fails about once per full run under load and passes on its own.
 
 ### Phase 5: Tests section and polish
 
+- **Tests section animation:** the checks tick through in order, then settle on the last real run.
 - **Real results on the site:**
   - a Playwright reporter sends each run's summary to a secured endpoint (shared secret)
   - the Tests section shows each check in plain English, its result, the browsers, the run time, the environment (local, CI or live) and a link to the run

@@ -8,6 +8,9 @@ import { ItemForm } from "@/components/admin/ItemForm";
 import { requireAdmin } from "@/lib/admin-guard";
 import { textLink } from "@/components/ui/styles";
 
+// Every dashboard page waits for the login check, so navigations here can't be instant (on purpose).
+export const instant = false;
+
 export async function generateMetadata({ params }: PageProps<"/admin/[type]/new">): Promise<Metadata> {
   const { type } = await params;
   return { title: isContentType(type) ? `Add a ${definition(type).singular}` : "Not found" };
