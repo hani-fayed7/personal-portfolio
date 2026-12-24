@@ -34,6 +34,8 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   output: "standalone",
+  // Share cards (src/lib/share-card.tsx) read these fonts on the server.
+  outputFileTracingIncludes: { "/**": ["./src/assets/fonts/*.ttf"] },
   cacheComponents: true,
   partialPrefetching: true,
   images: { localPatterns: [{ pathname: "/media/**" }] },
