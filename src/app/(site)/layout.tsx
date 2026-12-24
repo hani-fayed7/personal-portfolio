@@ -3,6 +3,7 @@ import { PageBugHuntLoader } from "@/components/site/PageBugHuntLoader";
 import { PreviewBar } from "@/components/site/PreviewBar";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
+import { TiltCards } from "@/components/site/TiltCards";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -16,6 +17,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       </main>
       <SiteFooter />
       <PageBugHuntLoader />
+      <TiltCards />
     </>
   );
 }

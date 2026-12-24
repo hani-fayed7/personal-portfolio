@@ -62,6 +62,7 @@ export function CertificationsCarousel({ certifications }: { certifications: Cer
             role="group"
             aria-roledescription="slide"
             aria-label={`${index + 1} of ${certifications.length}`}
+            data-tilt
             className="flex w-[17rem] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-ink/15 bg-paper sm:w-[19rem]"
           >
             <div className="relative aspect-[4/3] border-b border-ink/10 bg-grid/60">
