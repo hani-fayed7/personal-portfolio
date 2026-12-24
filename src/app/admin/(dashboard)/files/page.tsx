@@ -9,6 +9,9 @@ import { db } from "@/db/client";
 import { media } from "@/db/schema";
 import { requireAdmin } from "@/lib/admin-guard";
 
+// Every dashboard page waits for the login check, so navigations here can't be instant (on purpose).
+export const instant = false;
+
 export const metadata: Metadata = { title: "Files" };
 
 const size = (bytes: number) => (bytes > 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.ceil(bytes / 1024)} KB`);

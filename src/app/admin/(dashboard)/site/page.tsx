@@ -9,6 +9,9 @@ import { UploadForm } from "@/components/admin/UploadForm";
 import { requireAdmin } from "@/lib/admin-guard";
 import { button } from "@/components/ui/styles";
 
+// Every dashboard page waits for the login check, so navigations here can't be instant (on purpose).
+export const instant = false;
+
 export const metadata: Metadata = { title: "Home and About" };
 
 export default async function SitePage() {
