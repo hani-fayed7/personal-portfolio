@@ -141,3 +141,26 @@ html[data-lens="on"],
 html[data-lens="on"] body {
   cursor: none;
 }
+
+/* About text: words fill from muted to ink as the paragraph scrolls up through the window.
+   Both colours pass contrast on their own, so every in-between state does too. */
+@keyframes word-fill {
+  from {
+    color: var(--muted);
+  }
+  to {
+    color: var(--ink);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .word-reveal {
+      view-timeline-name: --word-reveal;
+    }
+    .word-reveal [data-word] {
+      animation: word-fill linear both;
+      animation-timeline: --word-reveal;
+      animation-range: cover calc(10% + var(--i) / var(--words) * 35%) cover calc(18% + var(--i) / var(--words) * 35%);
+    }
+  }
+}
