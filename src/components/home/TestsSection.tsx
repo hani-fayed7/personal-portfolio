@@ -1,5 +1,6 @@
 import type { TestRun } from "@/content/public";
 import { formatDateTime } from "@/lib/format-date";
+import { RunReveal } from "./RunReveal";
 import { Section } from "./Section";
 
 // The site's own latest test run, exactly as it was stored by the Playwright reporter
@@ -51,10 +52,13 @@ function checkResult(check: Check): string {
   return "Passed";
 }
 
-function CheckRow({ check }: { check: Check }) {
+function CheckRow({ check, index }: { check: Check; index?: number }) {
   return (
-    <li className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3 border-b border-grid py-3 sm:grid-cols-[1.5rem_minmax(0,1fr)_auto]">
-      <span aria-hidden="true" className={`font-mono font-bold ${mark[check.status].tone}`}>
+    <li
+      data-check-status={check.status}
+      style={index === undefined ? undefined : ({ "--i": index } as React.CSSProperties)}
+      className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3 border-b border-grid py-3 sm:grid-cols-[1.5rem_minmax(0,1fr)_auto]">
+      <span aria-hidden="true" data-check-mark={index === undefined ? undefined : ""} className={`run-mark font-mono font-bold ${mark[check.status].tone}`}>
         {mark[check.status].symbol}
       </span>
       <span>{check.title}</span>
@@ -78,44 +82,46 @@ export function TestsSection({ run }: { run: TestRun | null }) {
       intro="This site is checked by its own Playwright test suite in Chromium, Firefox and WebKit. Below is the latest run that was sent here, whatever its result."
     >
       {run ? (
-        <div className="grid gap-10 md:grid-cols-12">
-          <div className="md:col-span-4">
-            <p
-              data-testid="run-result"
-              className={`inline-block rounded border px-3 py-1 font-mono text-lg font-bold ${runResult[run.status].tone}`}
-            >
-              {runResult[run.status].text}
-            </p>
-            <p className="mt-4 text-lg">{summary(run)}</p>
-            <p className="mt-3 text-ink-2">
-              Ran on {formatDateTime(run.startedAt)}, {where[run.environment]}, in {listed(run.browsers)}. It took{" "}
-              {formatDuration(run.durationMs)}.
-            </p>
-            {run.commitSha ? <p className="mt-3 font-mono text-sm text-muted">Code version {run.commitSha.slice(0, 7)}</p> : null}
-            {github ? (
-              <a href={github} className="mt-5 inline-block text-accent underline underline-offset-4">
-                See this run on GitHub
-              </a>
-            ) : null}
+        <RunReveal>
+          <div className="grid gap-10 md:grid-cols-12" style={{ "--n": Math.min(shown, checks.length) } as React.CSSProperties}>
+            <div className="md:col-span-4">
+              <p
+                data-testid="run-result"
+                className={`run-result inline-block rounded border px-3 py-1 font-mono text-lg font-bold ${runResult[run.status].tone}`}
+              >
+                {runResult[run.status].text}
+              </p>
+              <p className="mt-4 text-lg">{summary(run)}</p>
+              <p className="mt-3 text-ink-2">
+                Ran on {formatDateTime(run.startedAt)}, {where[run.environment]}, in {listed(run.browsers)}. It took{" "}
+                {formatDuration(run.durationMs)}.
+              </p>
+              {run.commitSha ? <p className="mt-3 font-mono text-sm text-muted">Code version {run.commitSha.slice(0, 7)}</p> : null}
+              {github ? (
+                <a href={github} className="mt-5 inline-block text-accent underline underline-offset-4">
+                  See this run on GitHub
+                </a>
+              ) : null}
+            </div>
+            <div className="min-w-0 md:col-span-7 md:col-start-6">
+              <ul aria-label="Checks in this run">
+                {checks.slice(0, shown).map((check, index) => (
+                  <CheckRow key={check.id} check={check} index={index} />
+                ))}
+              </ul>
+              {checks.length > shown ? (
+                <details className="mt-4">
+                  <summary className="cursor-pointer text-accent underline-offset-4 hover:underline">Show all {checks.length} checks</summary>
+                  <ul aria-label="More checks in this run">
+                    {checks.slice(shown).map((check) => (
+                      <CheckRow key={check.id} check={check} />
+                    ))}
+                  </ul>
+                </details>
+              ) : null}
+            </div>
           </div>
-          <div className="min-w-0 md:col-span-7 md:col-start-6">
-            <ul aria-label="Checks in this run">
-              {checks.slice(0, shown).map((check) => (
-                <CheckRow key={check.id} check={check} />
-              ))}
-            </ul>
-            {checks.length > shown ? (
-              <details className="mt-4">
-                <summary className="cursor-pointer text-accent underline-offset-4 hover:underline">Show all {checks.length} checks</summary>
-                <ul aria-label="More checks in this run">
-                  {checks.slice(shown).map((check) => (
-                    <CheckRow key={check.id} check={check} />
-                  ))}
-                </ul>
-              </details>
-            ) : null}
-          </div>
-        </div>
+        </RunReveal>
       ) : (
         <p className="text-lg text-ink-2">No test results have been published yet.</p>
       )}
