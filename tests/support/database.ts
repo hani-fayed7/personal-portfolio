@@ -56,3 +56,19 @@ export async function contactMessagesContaining(marker: string): Promise<{ name:
     return rows.map((row) => ({ name: row.name, email: row.email }));
   });
 }
+
+/** Removes a stored test run (and its checks) that a test created. */
+export async function deleteTestRun(id: string): Promise<void> {
+  await withTestDb((connection) => connection.query("DELETE FROM test_runs WHERE id = ?", [id]));
+}
+
+/** The stored checks of a run, in order. */
+export async function testRunChecks(id: string): Promise<{ title: string; status: string }[]> {
+  return withTestDb(async (connection) => {
+    const [rows] = await connection.query<mysql.RowDataPacket[]>(
+      "SELECT title, status FROM test_checks WHERE run_id = ? ORDER BY position",
+      [id],
+    );
+    return rows.map((row) => ({ title: row.title, status: row.status }));
+  });
+}
