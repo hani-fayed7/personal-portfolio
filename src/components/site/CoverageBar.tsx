@@ -31,7 +31,7 @@ export function CoverageBar() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 translate-y-full">
       <span ref={bar} data-coverage-bar="" className="block h-[2px] w-full origin-left bg-accent" style={{ transform: "scaleX(0)" }} />
-      <span ref={label} className="absolute right-5 top-1.5 hidden font-mono text-[11px] text-muted md:right-10 md:block">
+      <span ref={label} data-coverage-label="" className="absolute right-5 top-1.5 hidden font-mono text-[11px] text-muted md:right-10 md:block">
         Coverage 0%
       </span>
     </div>
