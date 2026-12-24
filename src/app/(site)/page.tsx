@@ -14,6 +14,7 @@ import {
   getSite,
   getSkills,
 } from "@/content/public";
+import { PageWipe } from "@/components/site/PageWipe";
 
 export default async function HomePage() {
   const [site, jobs, projects, skills, certifications, education, languages, run] = await Promise.all([
@@ -37,13 +38,13 @@ export default async function HomePage() {
   }
 
   return (
-    <>
+    <PageWipe>
       <Opening site={site} />
       <About site={site} education={education} languages={languages} />
       <Experience jobs={jobs} />
       <Skills skills={skills} certifications={certifications} />
       <ProjectsSection projects={projects} />
       <TestsSection run={run} />
-    </>
+    </PageWipe>
   );
 }
