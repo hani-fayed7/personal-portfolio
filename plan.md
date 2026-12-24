@@ -107,7 +107,7 @@ Each piece respects "reduce motion" on your device (a still version) and loads o
 - **Theme switch:** the new theme spreads in a circle from the button.
 - **Lighthouse (local, mobile):** 100 on performance, accessibility, best practices and SEO for the home, SauceDemo and contact pages.
 - **Moved to Phase 5:** the Tests section animation, because it needs real results.
-- **Known issue for Phase 5:** one WebKit test (skill highlight on hover) fails about once per full run under load and passes on its own.
+- **Known issue for Phase 5:** one WebKit test (skill highlight on hover) fails about once per full run under load and passes on its own (still open; see Phase 5).
 
 ### Phase 5: Tests section and polish
 
@@ -122,6 +122,17 @@ Each piece respects "reduce motion" on your device (a still version) and loads o
 - **Security headers:** CSP, `frame-ancestors` and others.
 - **States:** helpful empty, loading and error screens everywhere. Check that cached pages still load when the database is down.
 - **CI speed:** the full suite takes about 20 minutes on GitHub with two workers; split or parallelise it.
+
+**Done in phase 5:**
+- **Real results:** `POST /api/test-runs` (shared secret, strict checks, status worked out from the counts) and a Playwright reporter that sends each run when `TEST_RESULTS_URL` is set. The Tests section shows the latest run as it was: result, counts, where, when, browsers, time, code version, a link to GitHub, every check with failures first. The dashboard can delete a run.
+- **Animation:** the checks tick through as the section comes into view; still with reduced motion.
+- **Security headers:** CSP without nonces (pages are prerendered), `frame-ancestors 'none'`, nosniff, referrer and permissions policies, COOP; HSTS over https.
+- **Link previews:** a blueprint-style picture for the site and each project.
+- **States:** decorative parts fail quietly; error screens offer a way back; with the database down, pages load from the cache and the CV, icon and dashboard say what is unavailable (tested against a second server).
+- **Bugs found and fixed:** pages could keep old content after a publish (a build overlapping the publish, set off by the dashboard preloading the site); messages from two new visitors at once could fail (a database deadlock in the hourly limit).
+- **Lighthouse (local, mobile):** home 100 / 100 / 100 / 100, contact 96 / 100 / 100 / 100, SauceDemo 99 / 100 / 100 / 100.
+- **CI speed:** not split. Runs take 6 to 10 minutes now, and splitting would change the required check.
+- **Still open:** the occasional WebKit hover failure (needs a failing trace), and a local-only Vitest start-up error (rerun passes).
 
 ### Phase 6: Launch on Hostinger (only after you approve the local version)
 

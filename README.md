@@ -66,7 +66,7 @@ Every setting that differs between local and live is an environment variable, so
 | `UPLOADS_DIR` | Absolute path of the folder for uploaded images and the CV, outside the code |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` | Outgoing email. Locally Mailpit on port 1025 |
 | `MAIL_FROM` | Sender of outgoing email |
-| `TEST_RESULTS_SECRET` | Shared secret GitHub Actions uses to send test results to the site |
+| `TEST_RESULTS_SECRET` | Shared secret a test run uses to send its results to the site (`POST /api/test-runs`) |
 | `SEED_ASSETS_DIR` | Optional. Folder with `Hani-Fayed-CV.pdf`, `portrait.jpg`, `robot-studio.jpg`, `robot-outdoor.jpg` for `npm run db:seed` |
 
 The site refuses to start if a required variable is missing or invalid, and names each one.
@@ -91,9 +91,21 @@ How the suite is organised:
 - Before the browsers start, `npm run test:server` empties the **test** database (it refuses to touch any database not ending in `_test`), applies migrations, loads the CV content with fake files from `tests/data/seed-assets`, creates the admin account, then builds and starts the site. The build comes after the data because public pages are prerendered from published content.
 - `tests/specs-admin`: dashboard tests that change content. They run after the browser projects, one at a time, in Chromium, so public-page tests never see half-made test content. Each test creates its own items and deletes them.
 - `tests/specs-last`: runs after all browsers. The password-reset test signs out every session, so it goes last.
+- `tests/specs-db-down`: the same build, started a second time (port 3101) with a database address where nothing listens. Published pages must still load from the cache; the CV download, the dashboard and the health check must say plainly that something is unavailable.
 - `tests/unit`: Vitest unit tests.
 
+If Vitest ever fails to start locally with "Cannot read properties of undefined (reading 'config')", run it again: it happens now and then on this machine, never in CI, and the cause isn't known yet.
+
 The tests never touch the development or live database. Locally they use `portfolio_test` on the Docker MariaDB. In GitHub Actions every run gets its own temporary MariaDB and Mailpit.
+
+## Test results on the site
+
+The home page's Tests section shows the latest run that was sent to the site, whatever its result. Nothing there is written by hand.
+
+- A Playwright reporter (`tests/support/results-reporter.ts`) turns each run into one list of checks (one per test, in plain words, the worst result across browsers) and posts it to `POST /api/test-runs`.
+- It only sends when `TEST_RESULTS_URL` is set. To show a local run on your local site: `TEST_RESULTS_URL=http://localhost:3000 TEST_RESULTS_SECRET=<the value in .env.local> npm run test:e2e`.
+- The endpoint accepts only the shared secret, and only a run whose counts match its checks. It works out passed, failed or flaky itself and keeps the newest 50 runs. The dashboard's Test runs page lists them and can delete one.
+- After launch, GitHub Actions will send each run to the live site (phase 6).
 
 ## Continuous integration
 
@@ -133,6 +145,14 @@ Status words: *Draft only* (never published), *Published* (the site shows exactl
 ## Public pages and caching
 
 Public pages read only published content, through cached loaders in `src/content/public.ts`. Pages are prerendered and stay cached until content is published again, so they keep loading if the database is briefly unavailable. Unknown project addresses return a real 404 (checked in `src/proxy.ts`).
+
+Every publish refreshes the cache straight away, and again a few seconds later (`src/admin/content-changed.ts`): Next stamps a stored page with the time its build finished, so a page built while the publish happened could otherwise keep the old content. For the same reason the dashboard never preloads public pages.
+
+Each page has a picture for link previews (`opengraph-image.tsx`, drawn by `src/lib/share-card.tsx` from published content).
+
+## Security headers
+
+Every response carries a content security policy limited to the site itself, `frame-ancestors 'none'`, `nosniff`, a referrer policy, a permissions policy and `Cross-Origin-Opener-Policy` (`next.config.ts`). Over https the policy also upgrades insecure requests and adds HSTS. Pages are prerendered, so the policy can't use nonces; Next's inline scripts need `'unsafe-inline'`.
 
 ## Contact form
 
