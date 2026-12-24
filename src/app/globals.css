@@ -135,3 +135,9 @@ html[data-theme-switch]::view-transition-new(root) {
     animation: none;
   }
 }
+
+/* Page-wide bug hunt: the cursor becomes the magnifier over empty space. */
+html[data-lens="on"],
+html[data-lens="on"] body {
+  cursor: none;
+}

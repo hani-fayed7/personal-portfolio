@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { CoverageBar } from "./CoverageBar";
 import { ThemeToggle } from "./ThemeToggle";
 import { button } from "@/components/ui/styles";
 
@@ -106,6 +107,7 @@ export function SiteHeader() {
           </button>
         </div>
       </div>
+      <CoverageBar />
     </header>
   );
 }
