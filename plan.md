@@ -16,8 +16,9 @@ Related documents:
 | 1. Foundation | Project setup, database, login, CV content as starting data, first tests, CI | Done, merged (PR #1) |
 | 2. Public site | All pages, both themes, phone layout, contact form | Done, merged (PR #2) |
 | 3. Admin dashboard | Editing all content, drafts, preview, publishing, files, messages | Done, merged (PR #3) |
-| 4. Animations | Home opening, magnifier and bugs, timeline, skills, transitions | Built, PR #4 open for your review |
-| 5. Polish | Security headers, link previews, error states, accessibility, performance, SEO | Done |
+| 4. Animations | Home opening, magnifier and bugs, timeline, skills, transitions | Done, merged (PR #4) |
+| 4b. Creative pass | Bug hunt on the whole page, magnifier cursor, 3D window, page transitions, logo and icon in the dashboard | Done, merged (PR #5) |
+| 5. Polish | Security headers, link previews, error states, accessibility, performance, SEO | Done, merged (PR #6) |
 | 5b. Redesign | New UI/UX, design and look | Waiting for your answers on what to change |
 | 6. Launch on Hostinger | Test deployment, live database and uploads, domain, nightly check | On hold until the redesign is done, and only after you approve the local version |
 
