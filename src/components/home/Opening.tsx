@@ -21,10 +21,10 @@ export function Opening({ site }: { site: SiteSettingsData }) {
         </p>
         <div className="mt-10 flex flex-wrap gap-3">
           <a
-            href="#work"
+            href="#projects"
             className="inline-flex min-h-13 items-center rounded bg-ink px-6 text-base font-medium text-paper hover:bg-accent"
           >
-            View my work
+            View my projects
           </a>
           {site.cvMediaId ? (
             <a

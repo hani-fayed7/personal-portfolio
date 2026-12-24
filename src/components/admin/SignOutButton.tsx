@@ -2,13 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { button } from "@/components/ui/styles";
 
 export function SignOutButton() {
   const router = useRouter();
   return (
     <button
       type="button"
-      className="min-h-11 rounded border border-ink px-4 font-mono text-sm"
+      className={button.secondary}
       onClick={async () => {
         await authClient.signOut();
         router.replace("/admin/login");

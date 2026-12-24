@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { SuiteGrid } from "@/components/project/SuiteGrid";
 import { getProjectBySlug, getProjects } from "@/content/public";
+import { button } from "@/components/ui/styles";
 
 export async function generateStaticParams() {
   const projects = await getProjects();
@@ -28,7 +30,17 @@ function Block({ id, title, children }: { id: string; title: string; children: R
   );
 }
 
-export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
+// Projects published after the build aren't prerendered, so their address is
+// request-time data: the content streams in inside Suspense.
+export default function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
+  return (
+    <Suspense fallback={<div className="mx-auto w-full max-w-6xl flex-1 px-5 pt-16 md:px-10" aria-busy="true" />}>
+      <ProjectContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ProjectContent({ params }: { params: PageProps<"/projects/[slug]">["params"] }) {
   const project = await getProjectBySlug((await params).slug);
   if (!project) notFound();
 
@@ -37,8 +49,8 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
 
   return (
     <article className="mx-auto w-full max-w-6xl px-5 pb-24 pt-12 md:px-10 md:pt-16">
-      <Link href="/#work" className="text-ink-2 underline-offset-4 hover:underline">
-        All work
+      <Link href="/#projects" className="text-ink-2 underline-offset-4 hover:underline">
+        All projects
       </Link>
       <h1 className="mt-8 max-w-4xl text-5xl font-bold leading-[0.95] tracking-tight md:text-7xl">{project.title}</h1>
       <p className="mt-8 max-w-3xl text-xl leading-snug text-ink-2 md:text-2xl">{project.summary}</p>
@@ -47,7 +59,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
         {repo ? (
           <a
             href={repo.url}
-            className="inline-flex min-h-11 items-center rounded border-2 border-ink px-5 font-medium hover:border-accent hover:text-accent"
+            className={button.secondary}
           >
             Code on GitHub
           </a>

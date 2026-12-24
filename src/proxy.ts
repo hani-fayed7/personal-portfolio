@@ -8,7 +8,8 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Unknown project: answer with a real 404 status before the page starts streaming.
-  if (pathname.startsWith("/projects/")) {
+  // (Skipped while the admin previews drafts: a draft-only project must open.)
+  if (pathname.startsWith("/projects/") && !request.cookies.has("__prerender_bypass")) {
     const slug = decodeURIComponent(pathname.slice("/projects/".length));
     const slugs = await publishedProjectSlugs();
     if (slugs && !slugs.has(slug)) {
@@ -16,6 +17,7 @@ export async function proxy(request: NextRequest) {
     }
     return NextResponse.next();
   }
+  if (pathname.startsWith("/projects/")) return NextResponse.next();
 
   // Admin: a fast first check only. No session cookie means straight to the login page.
   // The real check is requireAdmin() on the server, in every admin page and action.

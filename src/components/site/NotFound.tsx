@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { button } from "@/components/ui/styles";
 
 export function NotFound() {
   return (
@@ -10,7 +11,7 @@ export function NotFound() {
       </p>
       <Link
         href="/"
-        className="mt-10 inline-flex min-h-12 items-center rounded bg-ink px-6 font-medium text-paper hover:bg-accent"
+        className={`${button.primary} ${button.large} mt-10`}
       >
         Go to the home page
       </Link>

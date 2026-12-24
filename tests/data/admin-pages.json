@@ -1,0 +1,13 @@
+[
+  { "nav": "Overview", "path": "/admin", "heading": "Overview" },
+  { "nav": "Home and About", "path": "/admin/site", "heading": "Home and About" },
+  { "nav": "Experience", "path": "/admin/experience", "heading": "Experience" },
+  { "nav": "Projects", "path": "/admin/projects", "heading": "Projects" },
+  { "nav": "Skills", "path": "/admin/skills", "heading": "Skills" },
+  { "nav": "Certifications", "path": "/admin/certifications", "heading": "Certifications" },
+  { "nav": "Education", "path": "/admin/education", "heading": "Education" },
+  { "nav": "Languages", "path": "/admin/languages", "heading": "Languages" },
+  { "nav": "Files", "path": "/admin/files", "heading": "Files" },
+  { "nav": "Messages", "path": "/admin/messages", "heading": "Messages" },
+  { "nav": "Test runs", "path": "/admin/test-runs", "heading": "Test runs" }
+]

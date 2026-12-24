@@ -1,5 +1,6 @@
 import site from "../data/site.json";
 import { expect, test } from "../fixtures";
+import { CertificationsCarousel } from "../pages/CertificationsCarousel";
 import { HomePage } from "../pages/HomePage";
 
 test.describe("Home page", () => {
@@ -14,7 +15,7 @@ test.describe("Home page", () => {
     await expect(home.name).toHaveText(site.name);
     await expect(home.opening.getByText(site.roleLine, { exact: true })).toBeVisible();
     await expect(home.intro).toHaveText(site.intro);
-    await expect(home.viewWork).toHaveAttribute("href", "#work");
+    await expect(home.viewProjects).toHaveAttribute("href", "#projects");
     await expect(home.downloadCv).toHaveAttribute("href", "/cv");
   });
 
@@ -53,8 +54,22 @@ test.describe("Home page", () => {
     }
   });
 
+  test("marks the featured project clearly and shows it first", async () => {
+    const work = home.section("projects");
+    const featured = work.getByRole("article").filter({ hasText: "Featured project" });
+    await expect(featured).toHaveCount(1);
+    await expect(featured.getByRole("heading", { level: 3 })).toHaveText(site.projects[0].title);
+    await expect(featured.getByRole("link", { name: "Read the case study" })).toHaveAttribute("href", `/projects/${site.projects[0].slug}`);
+    await expect(work.getByRole("article").first()).toContainText("Featured project");
+    await expect(work.getByText("Featured project")).toHaveCount(1);
+  });
+
+  test("keeps project images on the project pages, not in the list", async () => {
+    await expect(home.section("projects").getByRole("img")).toHaveCount(0);
+  });
+
   test("gives every project the same heading size", async () => {
-    const sizes = await home.section("work").getByRole("heading", { level: 3 }).evaluateAll((headings) =>
+    const sizes = await home.section("projects").getByRole("heading", { level: 3 }).evaluateAll((headings) =>
       headings.map((heading) => getComputedStyle(heading).fontSize),
     );
     expect(new Set(sizes).size).toBe(1);
@@ -70,8 +85,15 @@ test.describe("Home page", () => {
     }
   });
 
+  test("calls the section Projects, never Work", async ({ page }) => {
+    await expect(home.sectionHeading("projects")).toHaveText("Projects");
+    // (Job descriptions may say "work"; headings, buttons and links never do.)
+    await expect(page.getByRole("heading", { name: "Work", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /\bwork\b/i })).toHaveCount(0);
+  });
+
   test("shows the projects with SauceDemo first", async () => {
-    const titles = home.section("work").getByRole("heading", { level: 3 });
+    const titles = home.section("projects").getByRole("heading", { level: 3 });
     await expect(titles).toHaveText(site.projects.map((project) => project.title));
     for (const project of site.projects) {
       await expect(home.projectLink(project.title)).toHaveAttribute("href", `/projects/${project.slug}`);
@@ -92,5 +114,29 @@ test.describe("Home page", () => {
       await expect(footer.getByRole("link", { name }).locator("svg"), `${name} has an icon`).toHaveCount(1);
     }
     expect(await page.content()).not.toMatch(/\+\d{3}[\s-]?\d{6,}/);
+  });
+});
+
+test.describe("Certifications carousel", () => {
+  test("shows each certification as a slide and moves with the buttons", async ({ page }) => {
+    const home = new HomePage(page);
+    const carousel = new CertificationsCarousel(page);
+    await home.goto();
+    await carousel.root.scrollIntoViewIfNeeded();
+
+    await expect(carousel.root).toHaveAttribute("aria-roledescription", "carousel");
+    await expect(carousel.slides).toHaveCount(site.certifications.length);
+    await expect(carousel.slides.first()).toHaveAttribute("aria-label", `1 of ${site.certifications.length}`);
+    for (const name of site.certifications) await expect(carousel.slide(name)).toHaveCount(1);
+    await expect(carousel.previous).toBeDisabled();
+
+    for (let clicks = 0; clicks < 10 && (await carousel.next.isEnabled()); clicks += 1) {
+      await carousel.next.click();
+      await page.waitForTimeout(400); // let the smooth scroll finish
+    }
+    await expect(carousel.next).toBeDisabled();
+
+    await expect(carousel.slides.last()).toBeInViewport();
+    await expect(carousel.previous).toBeEnabled();
   });
 });
