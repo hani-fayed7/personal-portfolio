@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+// The site's security policy allows no eval: tell Zod not to try compiling its checks
+// (it would only probe, but browsers report the attempt as a policy violation).
+z.config({ jitless: true });
+
 // Shared by the browser (instant feedback) and the server (the real check).
 export const ContactInput = z.object({
   name: z.string().trim().min(1, "Enter your name.").max(120, "Keep the name under 120 characters."),
