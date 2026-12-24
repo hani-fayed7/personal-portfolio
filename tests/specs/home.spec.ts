@@ -100,9 +100,10 @@ test.describe("Home page", () => {
     }
   });
 
-  test("says plainly when there are no test results yet", async () => {
-    await expect(home.sectionHeading("tests")).toHaveText("Tests on this website");
-    await expect(home.section("tests")).toContainText(site.noTestResults);
+  test("has no section or menu link for test results", async () => {
+    await expect(home.section("projects")).toBeVisible();
+    await expect(home.section("tests")).toHaveCount(0);
+    await expect(home.header.navLink("Tests")).toHaveCount(0);
   });
 
   test("links to email, LinkedIn and GitHub, and never shows a phone number", async ({ page }) => {

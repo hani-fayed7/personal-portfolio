@@ -21,6 +21,7 @@ export const metadata: Metadata = {
   description:
     "Hani Fayed, QA engineer. I test web, mobile and API products, and build automated test suites that catch problems before release.",
   openGraph: { type: "website", siteName: "Hani Fayed", locale: "en" },
+  twitter: { card: "summary_large_image" },
   // Served by app/favicon.ico/route.ts: the icon set on the dashboard, or the default.
   icons: { icon: "/favicon.ico" },
 };

@@ -8,6 +8,5 @@
   { "nav": "Education", "path": "/admin/education", "heading": "Education" },
   { "nav": "Languages", "path": "/admin/languages", "heading": "Languages" },
   { "nav": "Files", "path": "/admin/files", "heading": "Files" },
-  { "nav": "Messages", "path": "/admin/messages", "heading": "Messages" },
-  { "nav": "Test runs", "path": "/admin/test-runs", "heading": "Test runs" }
+  { "nav": "Messages", "path": "/admin/messages", "heading": "Messages" }
 ]

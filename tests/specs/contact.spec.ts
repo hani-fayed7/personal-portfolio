@@ -99,6 +99,32 @@ test.describe("Contact form without JavaScript", () => {
   });
 });
 
+test.describe("Several visitors at once", () => {
+  // Each visitor's hourly count is kept in the database; visitors writing at the same moment
+  // must never block each other (MariaDB used to abort one of them with a deadlock).
+  test("messages sent at the same moment from different visitors all go through", async ({ browser, browserName }) => {
+    test.skip(browserName !== "chromium", "Checked once, in Chromium");
+    test.slow();
+    const visitors = await Promise.all(
+      // Six different visitors (addresses from the documentation range, unique to this run).
+      Array.from({ length: 6 }, (_, index) =>
+        browser.newContext({ javaScriptEnabled: false, extraHTTPHeaders: { "X-Forwarded-For": `198.51.${Date.now() % 250}.${index + 1}` } }),
+      ),
+    );
+    const forms = await Promise.all(
+      visitors.map(async (context) => {
+        const form = new ContactPage(await context.newPage());
+        await form.goto();
+        await form.fill({ ...contact.visitor, message: messageWith(randomUUID()) });
+        return form;
+      }),
+    );
+    await Promise.all(forms.map((form) => form.send.click()));
+    for (const form of forms) await expect(form.success).toHaveText(contact.success);
+    await Promise.all(visitors.map((context) => context.close()));
+  });
+});
+
 test.describe("Contact form details", () => {
   test("the message box counts characters as you type", async ({ page }) => {
     const form = new ContactPage(page);

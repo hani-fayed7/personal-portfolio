@@ -33,11 +33,10 @@ test.describe("Dashboard navigation", () => {
     }
   });
 
-  test("the overview shows who is signed in and the latest test run", async ({ adminPage }) => {
+  test("the overview shows who is signed in", async ({ adminPage }) => {
     await adminPage.goto("/admin");
 
     await expect(adminPage.getByText("Signed in as info@hanifayed.me")).toBeVisible();
-    await expect(adminPage.getByRole("main")).toContainText("No test runs yet.");
   });
 
   test.describe("on a phone", () => {
@@ -96,6 +95,22 @@ test.describe("Dashboard theme", () => {
 
     await adminPage.goto("/");
     await expect(adminPage.locator("html")).toHaveAttribute("data-theme", "dark");
+  });
+});
+
+test.describe("Dashboard and the public site", () => {
+  // Preloading a public page from the dashboard can build it at the very moment something is
+  // published, and store the old content. The site is opened only when asked.
+  test("the dashboard doesn't preload the public site", async ({ adminPage }) => {
+    const preloads: string[] = [];
+    adminPage.on("request", (request) => {
+      const url = new URL(request.url());
+      if (!url.pathname.startsWith("/admin") && !url.pathname.startsWith("/_next") && !url.pathname.startsWith("/api") && request.resourceType() !== "document" && !/\.(ico|png|jpe?g|webp|svg|css|js|woff2?)$/.test(url.pathname)) preloads.push(url.pathname + url.search);
+    });
+    await adminPage.goto("/admin");
+    await expect(adminPage.getByRole("link", { name: "View site" })).toBeVisible();
+    await adminPage.waitForTimeout(1500);
+    expect(preloads).toEqual([]);
   });
 });
 

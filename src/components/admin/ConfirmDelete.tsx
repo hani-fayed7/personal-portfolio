@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import { button } from "@/components/ui/styles";
 
 /** A Delete button that asks first, in an in-page dialog. */
@@ -19,6 +19,7 @@ export function ConfirmDelete({
   label?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   return (
     <>
       <button
@@ -30,10 +31,10 @@ export function ConfirmDelete({
       </button>
       <dialog
         ref={dialog}
-        aria-labelledby="confirm-delete-title"
+        aria-labelledby={titleId}
         className="m-auto w-[min(28rem,calc(100%-2rem))] rounded border border-ink/20 bg-paper p-6 text-ink backdrop:bg-ink/40"
       >
-        <h2 id="confirm-delete-title" className="text-xl font-bold">
+        <h2 id={titleId} className="text-xl font-bold">
           {verb} {what}?
         </h2>
         <p className="mt-2 text-ink-2">{note}</p>

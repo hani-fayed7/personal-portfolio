@@ -1,7 +1,7 @@
 import { asc, desc, eq, isNull, sql } from "drizzle-orm";
 import "server-only";
 import { db } from "@/db/client";
-import { contactMessages, experiences, media, projects, siteSettings, testRuns } from "@/db/schema";
+import { contactMessages, experiences, media, projects, siteSettings } from "@/db/schema";
 import { definition, type ContentType } from "./registry";
 import { itemStatus } from "./status";
 
@@ -69,10 +69,6 @@ export async function listMessages() {
 export async function getMessage(id: string) {
   const [row] = await db.select().from(contactMessages).where(eq(contactMessages.id, id));
   return row ?? null;
-}
-
-export async function listTestRuns(limit = 20) {
-  return db.select().from(testRuns).orderBy(desc(testRuns.startedAt)).limit(limit);
 }
 
 /** Uploaded images, newest first. */

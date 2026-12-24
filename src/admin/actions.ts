@@ -2,13 +2,12 @@
 
 import { randomUUID } from "node:crypto";
 import { and, eq, ne, or, sql } from "drizzle-orm";
-import { refresh, updateTag } from "next/cache";
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db/client";
 import { projects, skills } from "@/db/schema";
-import { CONTENT_TAG } from "@/content/public";
+import { publicContentChanged } from "./content-changed";
 import { requireAdmin } from "@/lib/admin-guard";
-import { forgetProjectSlugs } from "@/lib/project-slugs";
 import { readItemForm, type FieldErrors } from "./form-data";
 import { definition, isContentType, type ContentType } from "./registry";
 
@@ -30,11 +29,6 @@ function submitted(form: FormData): SubmittedValues {
   return values;
 }
 
-/** The public site shows published content from a cache: clear it after anything that changes it. */
-function publicContentChanged() {
-  updateTag(CONTENT_TAG);
-  forgetProjectSlugs();
-}
 
 function checkType(type: string): ContentType {
   if (!isContentType(type)) throw new Error("Unknown content type");

@@ -61,7 +61,6 @@ test.describe("Dashboard accessibility (WCAG 2.2 A and AA)", () => {
     "/admin/skills/new",
     "/admin/files",
     "/admin/messages",
-    "/admin/test-runs",
   ];
 
   for (const path of dashboardPages) {

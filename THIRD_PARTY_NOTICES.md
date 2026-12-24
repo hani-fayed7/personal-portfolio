@@ -36,3 +36,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ## Jam
 
 The Jam logo is redrawn in one colour from the site icon on <https://jam.dev>. It is a trademark of Jam.dev and is shown only to name the tool.
+
+## Space Mono
+
+Font files in `src/assets/fonts` (Space Mono Regular and Bold, from Google Fonts), used to draw the pictures shown when a page is shared. Copyright 2016 The Space Mono Project Authors (<https://github.com/googlefonts/spacemono>), licensed under the SIL Open Font License 1.1; the full licence is in `src/assets/fonts/OFL.txt`.

@@ -61,7 +61,7 @@ jobs:
 
       - name: Create one-off secrets for this run
         run: |
-          for name in BETTER_AUTH_SECRET ADMIN_PASSWORD TEST_RESULTS_SECRET; do
+          for name in BETTER_AUTH_SECRET ADMIN_PASSWORD; do
             value=$(openssl rand -base64 33 | tr -d '\n/+=')
             echo "::add-mask::$value"
             echo "$name=$value" >> "$GITHUB_ENV"

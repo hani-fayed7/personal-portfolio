@@ -29,7 +29,6 @@ const files = {
     BETTER_AUTH_URL: "http://localhost:3000",
     SITE_URL: "http://localhost:3000",
     UPLOADS_DIR: resolve("uploads").replaceAll("\\", "/"),
-    TEST_RESULTS_SECRET: secret(),
     SEED_ASSETS_DIR: existsSync(assets) ? assets.replaceAll("\\", "/") : "",
   },
   ".env.test": {
@@ -39,7 +38,6 @@ const files = {
     BETTER_AUTH_URL: "http://localhost:3100",
     SITE_URL: "http://localhost:3100",
     UPLOADS_DIR: resolve(".test-uploads").replaceAll("\\", "/"),
-    TEST_RESULTS_SECRET: secret(),
     SEED_ASSETS_DIR: "",
     ADMIN_PASSWORD: secret(18),
   },

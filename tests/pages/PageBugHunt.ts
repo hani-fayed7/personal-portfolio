@@ -11,6 +11,19 @@ export class PageBugHunt {
   }
 
   /**
+   * Jumps to a position on the page and waits until it is there and the bugs are redrawn.
+   * A mouse-wheel scroll goes on for a moment, longer on a slow machine, so bug positions
+   * read after a fixed wait could already be out of date when clicked.
+   */
+  async scrollTo(top: number) {
+    await this.page.evaluate(async (y) => {
+      window.scrollTo({ top: y, behavior: "instant" });
+      // The page's scroll event, and the redraw it causes, come before the next frames.
+      for (let frame = 0; frame < 3; frame += 1) await new Promise((resolve) => requestAnimationFrame(resolve));
+    }, top);
+  }
+
+  /**
    * Centres (in window coordinates) of bugs drawn in view. Bugs not yet found are faint,
    * found ones solid: `which` picks between them. Each bug is one connected shape (its
    * strokes are at most a few pixels apart), so a found bug next to an unfound one is never
@@ -94,8 +107,7 @@ export class PageBugHunt {
     const lines: string[] = [];
     const height = await this.page.evaluate(() => document.documentElement.scrollHeight);
     for (let top = 0; top < height; top += 300) {
-      await this.page.evaluate((y) => window.scrollTo(0, y), top);
-      await this.page.waitForTimeout(150);
+      await this.scrollTo(top);
       for (const bug of await this.visibleBugs()) {
         lines.push(
           await this.page.evaluate(({ x, y }) => {

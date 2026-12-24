@@ -22,6 +22,27 @@ test.describe("Search engines and link previews", () => {
     expect(descriptions.size).toBe(pages.length);
   });
 
+  test("every public page has a link preview image that loads", async ({ page, request }) => {
+    const images = new Set<string>();
+    for (const { path } of pages) {
+      await page.goto(path);
+      const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+      expect(image, `${path} has a preview image`).toBeTruthy();
+      expect(await page.locator('meta[property="og:image:alt"]').getAttribute("content"), `${path} describes its image`).toBeTruthy();
+      expect(await page.locator('meta[name="twitter:card"]').getAttribute("content")).toBe("summary_large_image");
+      const url = new URL(image!);
+      const response = await request.get(url.pathname + url.search);
+      expect(response.status(), `${path} image loads`).toBe(200);
+      expect(response.headers()["content-type"]).toBe("image/png");
+      const png = await response.body();
+      // A PNG's width and height are stored at bytes 16 to 23.
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)], `${path} image size`).toEqual([1200, 630]);
+      images.add(url.pathname);
+    }
+    // Each project has its own picture; the other pages share the site's.
+    expect(images.size).toBe(1 + 3);
+  });
+
   test("the sitemap lists the public pages", async ({ request, baseURL }) => {
     const sitemap = await (await request.get("/sitemap.xml")).text();
 

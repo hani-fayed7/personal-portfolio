@@ -4,7 +4,7 @@ The source of [hanifayed.me](https://hanifayed.me): a portfolio for a QA enginee
 
 Built with Next.js 16, TypeScript, Tailwind CSS, MariaDB (Drizzle ORM), Better Auth and Playwright.
 
-> **Status:** phase 4b (creative pass). The live test results arrive in phase 5, the Hostinger launch in phase 6.
+> **Status:** phase 5 (tests section and polish). The Hostinger launch comes in phase 6.
 
 ## What you need
 
@@ -42,7 +42,7 @@ Then open:
 | Command | What it does |
 |---|---|
 | `npm run dev:all` | Starts Docker services, applies migrations, runs the site at <http://localhost:3000> |
-| `npm run db:seed` | Loads the CV content. Refuses if content exists; `npm run db:seed -- --force` replaces content and media (never the admin account, messages or test runs) |
+| `npm run db:seed` | Loads the CV content. Refuses if content exists; `npm run db:seed -- --force` replaces content and media (never the admin account or messages) |
 | `npm run admin:create` | Creates the one admin account, `info@hanifayed.me` |
 | `npm run test:e2e` | Runs the Playwright suite on Chromium, Firefox and WebKit against a production build and the separate test database |
 | `npm run test:server` | Prepares the test database and starts a production build at <http://localhost:3100> (Playwright starts it for you) |
@@ -66,7 +66,6 @@ Every setting that differs between local and live is an environment variable, so
 | `UPLOADS_DIR` | Absolute path of the folder for uploaded images and the CV, outside the code |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` | Outgoing email. Locally Mailpit on port 1025 |
 | `MAIL_FROM` | Sender of outgoing email |
-| `TEST_RESULTS_SECRET` | Shared secret GitHub Actions uses to send test results to the site |
 | `SEED_ASSETS_DIR` | Optional. Folder with `Hani-Fayed-CV.pdf`, `portrait.jpg`, `robot-studio.jpg`, `robot-outdoor.jpg` for `npm run db:seed` |
 
 The site refuses to start if a required variable is missing or invalid, and names each one.
@@ -91,7 +90,10 @@ How the suite is organised:
 - Before the browsers start, `npm run test:server` empties the **test** database (it refuses to touch any database not ending in `_test`), applies migrations, loads the CV content with fake files from `tests/data/seed-assets`, creates the admin account, then builds and starts the site. The build comes after the data because public pages are prerendered from published content.
 - `tests/specs-admin`: dashboard tests that change content. They run after the browser projects, one at a time, in Chromium, so public-page tests never see half-made test content. Each test creates its own items and deletes them.
 - `tests/specs-last`: runs after all browsers. The password-reset test signs out every session, so it goes last.
+- `tests/specs-db-down`: the same build, started a second time (port 3101) with a database address where nothing listens. Published pages must still load from the cache; the CV download, the dashboard and the health check must say plainly that something is unavailable.
 - `tests/unit`: Vitest unit tests.
+
+If Vitest fails on Windows with "Cannot read properties of undefined (reading 'config')", the terminal's folder has a lowercase drive letter (`c:\dev\…`). Run `cd C:\dev\personal-portfolio` with a capital C and try again: with a lowercase one Vitest loads itself twice.
 
 The tests never touch the development or live database. Locally they use `portfolio_test` on the Docker MariaDB. In GitHub Actions every run gets its own temporary MariaDB and Mailpit.
 
@@ -109,7 +111,6 @@ Sign in at <http://localhost:3000/admin>. From there you can:
 - save a **draft**, **preview** it on the real pages (only you see it), then **publish** or **unpublish**
 - add project images with a description, replace or remove the CV, delete unused images
 - read contact messages, mark them read or unread, reply by email, delete them
-- see the latest test runs
 
 Status words: *Draft only* (never published), *Published* (the site shows exactly this), *Unpublished changes* (the site still shows the previous version). Reordering takes effect at once. A new CV is live as soon as it is uploaded. Deleting always asks first.
 
@@ -133,6 +134,14 @@ Status words: *Draft only* (never published), *Published* (the site shows exactl
 ## Public pages and caching
 
 Public pages read only published content, through cached loaders in `src/content/public.ts`. Pages are prerendered and stay cached until content is published again, so they keep loading if the database is briefly unavailable. Unknown project addresses return a real 404 (checked in `src/proxy.ts`).
+
+Every publish refreshes the cache straight away, and again a few seconds later (`src/admin/content-changed.ts`): Next stamps a stored page with the time its build finished, so a page built while the publish happened could otherwise keep the old content. For the same reason the dashboard never preloads public pages.
+
+Each page has a picture for link previews (`opengraph-image.tsx`, drawn by `src/lib/share-card.tsx` from published content).
+
+## Security headers
+
+Every response carries a content security policy limited to the site itself, `frame-ancestors 'none'`, `nosniff`, a referrer policy, a permissions policy and `Cross-Origin-Opener-Policy` (`next.config.ts`). Over https the policy also upgrades insecure requests and adds HSTS. Pages are prerendered, so the policy can't use nonces; Next's inline scripts need `'unsafe-inline'`.
 
 ## Contact form
 

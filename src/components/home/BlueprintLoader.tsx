@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
+import { QuietBoundary } from "@/components/site/QuietBoundary";
 
 const BlueprintScene = dynamic(() => import("./BlueprintScene"), { ssr: false });
 
@@ -15,5 +16,9 @@ export function BlueprintLoader() {
     const handle = idle(() => setShow(true));
     return () => (window.cancelIdleCallback ?? window.clearTimeout)(handle as number);
   }, []);
-  return show ? <BlueprintScene /> : null;
+  return show ? (
+    <QuietBoundary>
+      <BlueprintScene />
+    </QuietBoundary>
+  ) : null;
 }

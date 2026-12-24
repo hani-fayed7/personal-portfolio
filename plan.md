@@ -17,7 +17,7 @@ Related documents:
 | 2. Public site | All pages, both themes, phone layout, contact form | Done, merged (PR #2) |
 | 3. Admin dashboard | Editing all content, drafts, preview, publishing, files, messages | Done, merged (PR #3) |
 | 4. Animations | Home opening, magnifier and bugs, timeline, skills, transitions | Built, PR #4 open for your review |
-| 5. Tests section and polish | Real test results on the site, accessibility, performance, SEO | To do |
+| 5. Polish | Security headers, link previews, error states, accessibility, performance, SEO | In review |
 | 6. Launch on Hostinger | Test deployment, live database and uploads, domain, nightly check | To do, only after you approve the local version |
 
 ---
@@ -107,7 +107,7 @@ Each piece respects "reduce motion" on your device (a still version) and loads o
 - **Theme switch:** the new theme spreads in a circle from the button.
 - **Lighthouse (local, mobile):** 100 on performance, accessibility, best practices and SEO for the home, SauceDemo and contact pages.
 - **Moved to Phase 5:** the Tests section animation, because it needs real results.
-- **Known issue for Phase 5:** one WebKit test (skill highlight on hover) fails about once per full run under load and passes on its own.
+- **Known issue for Phase 5:** one WebKit test (skill highlight on hover) fails about once per full run under load and passes on its own (still open; see Phase 5).
 
 ### Phase 5: Tests section and polish
 
@@ -122,6 +122,16 @@ Each piece respects "reduce motion" on your device (a still version) and loads o
 - **Security headers:** CSP, `frame-ancestors` and others.
 - **States:** helpful empty, loading and error screens everywhere. Check that cached pages still load when the database is down.
 - **CI speed:** the full suite takes about 20 minutes on GitHub with two workers; split or parallelise it.
+
+**Done in phase 5:**
+- **Removed:** the Tests section, the results endpoint, the reporter, the dashboard's Test runs page and their two database tables. They were built in this phase, then taken out at Hani's request. A more interactive or animated version may come later, without real-time results.
+- **Security headers:** CSP without nonces (pages are prerendered), `frame-ancestors 'none'`, nosniff, referrer and permissions policies, COOP; HSTS over https.
+- **Link previews:** a blueprint-style picture for the site and each project.
+- **States:** decorative parts fail quietly; error screens offer a way back; with the database down, pages load from the cache and the CV, icon and dashboard say what is unavailable (tested against a second server).
+- **Bugs found and fixed:** pages could keep old content after a publish (a build overlapping the publish, set off by the dashboard preloading the site); messages from two new visitors at once could fail (a database deadlock in the hourly limit).
+- **Lighthouse (local, mobile):** home 100 / 100 / 100 / 100, contact 96 / 100 / 100 / 100, SauceDemo 99 / 100 / 100 / 100.
+- **CI speed:** not split. Runs take 6 to 10 minutes now, and splitting would change the required check.
+- **Still open:** the occasional WebKit hover failure (needs a failing trace).
 
 ### Phase 6: Launch on Hostinger (only after you approve the local version)
 
