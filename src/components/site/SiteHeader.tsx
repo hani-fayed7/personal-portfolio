@@ -14,7 +14,8 @@ const links = [
   { label: "Contact", href: "/contact" },
 ];
 
-export function SiteHeader() {
+/** `brand` is the logo (see SiteBrand); plain "HF" when none is given. */
+export function SiteHeader({ brand }: { brand?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -71,7 +72,7 @@ export function SiteHeader() {
       </a>
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-4 md:px-10">
         <Link href="/" className="font-mono text-lg font-bold">
-          <span aria-hidden="true">HF</span>
+          {brand ?? <span aria-hidden="true">HF</span>}
           <span className="sr-only">Hani Fayed, home</span>
         </Link>
         <div className="flex items-center gap-2 md:gap-8">

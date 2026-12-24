@@ -100,6 +100,57 @@ export async function uploadPortrait(_previous: UploadState, form: FormData): Pr
   return { status: "done", message: "New portrait saved to the draft. Publish Home and About to show it." };
 }
 
+// ---- Logo and site icon (part of the Home and About draft) ----------------
+
+type BrandingField = "logoMediaId" | "faviconMediaId";
+
+async function uploadBrandingImage(field: BrandingField, form: FormData, name: string): Promise<UploadState> {
+  await requireAdmin();
+  const { bytes, fileName } = await readFile(form, name);
+  const check = checkUpload(bytes, "image");
+  if (!check.ok) return { status: "error", message: check.error };
+  const row = await siteRow();
+  const saved = await saveUpload({
+    bytes,
+    fileName: fileName || `${name}${extensionFor[check.mimeType]}`,
+    mimeType: check.mimeType,
+    kind: "image",
+    altText: "",
+  });
+  const previous = row.draft[field];
+  await db.update(siteSettings).set({ draft: { ...row.draft, [field]: saved.id } }).where(eq(siteSettings.id, "site"));
+  await removeIfUnused(previous);
+  refresh();
+  return { status: "done", message: `New ${name} saved to the draft. Publish Home and About to show it.` };
+}
+
+async function removeBrandingImage(field: BrandingField) {
+  await requireAdmin();
+  const row = await siteRow();
+  const previous = row.draft[field];
+  await db.update(siteSettings).set({ draft: { ...row.draft, [field]: null } }).where(eq(siteSettings.id, "site"));
+  await removeIfUnused(previous);
+  refresh();
+}
+
+/** A logo image replaces the logo text at the top left once Home and About is published. */
+export async function uploadLogo(_previous: UploadState, form: FormData): Promise<UploadState> {
+  return uploadBrandingImage("logoMediaId", form, "logo");
+}
+
+export async function removeLogo() {
+  await removeBrandingImage("logoMediaId");
+}
+
+/** The browser tab's icon, used once Home and About is published. */
+export async function uploadFavicon(_previous: UploadState, form: FormData): Promise<UploadState> {
+  return uploadBrandingImage("faviconMediaId", form, "icon");
+}
+
+export async function removeFavicon() {
+  await removeBrandingImage("faviconMediaId");
+}
+
 // ---- CV (live as soon as it is uploaded) -----------------------------------
 
 export async function uploadCv(_previous: UploadState, form: FormData): Promise<UploadState> {

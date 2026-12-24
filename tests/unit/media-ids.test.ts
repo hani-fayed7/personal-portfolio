@@ -19,3 +19,10 @@ describe("publishedMediaIds", () => {
     expect(ids.size).toBe(0);
   });
 });
+
+describe("publishedMediaIds with a logo and icon", () => {
+  it("includes the logo image and the site icon", () => {
+    const ids = publishedMediaIds({ cvMediaId: null, portraitMediaId: null, logoMediaId: "logo-1", faviconMediaId: "icon-1" }, []);
+    expect([...ids].sort()).toEqual(["icon-1", "logo-1"]);
+  });
+});

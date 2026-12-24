@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { discardSiteDraft, publishSite, saveSite, uploadPortrait } from "@/admin/file-actions";
+import { discardSiteDraft, publishSite, removeFavicon, removeLogo, saveSite, uploadFavicon, uploadLogo, uploadPortrait } from "@/admin/file-actions";
 import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
 import { getSiteSettingsRow } from "@/admin/queries";
 import { siteFields } from "@/admin/site-fields";
@@ -48,7 +48,7 @@ export default async function SitePage() {
           Preview
         </a>
       </div>
-      <ItemForm action={saveSite} fields={siteFields} values={row.draft} />
+      <ItemForm action={saveSite} fields={siteFields} values={{ logoText: "HF", ...row.draft }} />
 
       <section aria-labelledby="portrait-title" className="mt-12 max-w-2xl border-t border-grid pt-8">
         <h2 id="portrait-title" className="text-xl font-bold">
@@ -61,6 +61,46 @@ export default async function SitePage() {
           <p className="mt-2 text-ink-2">No portrait yet.</p>
         )}
         <UploadForm action={uploadPortrait} fileName="portrait" fileLabel="New portrait (JPEG, PNG or WebP, up to 5 MB)" accept="image/jpeg,image/png,image/webp" button="Upload portrait" />
+      </section>
+
+      <section aria-labelledby="branding-title" className="mt-12 max-w-2xl border-t border-grid pt-8">
+        <h2 id="branding-title" className="text-xl font-bold">
+          Logo and icon
+        </h2>
+        <p className="mt-2 text-ink-2">Both show on the site once Home and About is published.</p>
+
+        <h3 className="mt-6 font-bold">Logo</h3>
+        {row.draft.logoMediaId ? (
+          <div className="mt-3 flex flex-wrap items-center gap-4">
+            {/* eslint-disable-next-line @next/next/no-img-element -- dashboard thumbnail of a private draft file */}
+            <img src={`/admin/media/${row.draft.logoMediaId}`} alt="Current logo" className="h-10 w-auto max-w-40 rounded border border-grid object-contain p-1" />
+            <form action={removeLogo}>
+              <button type="submit" className={button.secondary}>
+                Remove logo image
+              </button>
+            </form>
+          </div>
+        ) : (
+          <p className="mt-2 text-ink-2">No logo image: the logo text above is shown.</p>
+        )}
+        <UploadForm action={uploadLogo} fileName="logo" fileLabel="New logo image (JPEG, PNG or WebP, up to 5 MB)" accept="image/jpeg,image/png,image/webp" button="Upload logo" />
+
+        <h3 className="mt-8 font-bold">Site icon</h3>
+        <p className="mt-1 text-sm text-muted">The small picture in the browser tab. A square image works best.</p>
+        {row.draft.faviconMediaId ? (
+          <div className="mt-3 flex flex-wrap items-center gap-4">
+            {/* eslint-disable-next-line @next/next/no-img-element -- dashboard thumbnail of a private draft file */}
+            <img src={`/admin/media/${row.draft.faviconMediaId}`} alt="Current site icon" className="size-10 rounded border border-grid object-contain p-1" />
+            <form action={removeFavicon}>
+              <button type="submit" className={button.secondary}>
+                Remove icon
+              </button>
+            </form>
+          </div>
+        ) : (
+          <p className="mt-2 text-ink-2">No icon uploaded: the default icon is used.</p>
+        )}
+        <UploadForm action={uploadFavicon} fileName="icon" fileLabel="New site icon (a square JPEG, PNG or WebP, up to 5 MB)" accept="image/jpeg,image/png,image/webp" button="Upload icon" />
       </section>
     </>
   );
