@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { useFormStatus } from "react-dom";
 import type { EditState } from "@/admin/actions";
 import { linksToText } from "@/admin/form-values";
@@ -40,6 +40,13 @@ function asText(field: Field, value: unknown): string {
 
 export function ItemForm({ action, fields, values: saved, options }: Props) {
   const [state, formAction] = useActionState(action, { status: "idle" });
+  const form = useRef<HTMLFormElement>(null);
+  // When the saved values change on the server (a discarded draft), show them in the
+  // fields. Messages such as "Draft saved." stay, because the form isn't rebuilt.
+  const savedKey = JSON.stringify(saved);
+  useEffect(() => {
+    form.current?.reset();
+  }, [savedKey]);
   // After a failed save, show what was typed (React clears a form once it is submitted).
   const values: Record<string, unknown> =
     state.status === "invalid"
@@ -53,7 +60,7 @@ export function ItemForm({ action, fields, values: saved, options }: Props) {
   };
 
   return (
-    <form action={formAction} noValidate className="mt-8 max-w-2xl space-y-7">
+    <form ref={form} action={formAction} noValidate className="mt-8 max-w-2xl space-y-7">
       {state.status === "saved" ? (
         <p role="status" className={message.success}>
           {state.message}

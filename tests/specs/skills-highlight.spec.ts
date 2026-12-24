@@ -36,7 +36,6 @@ test.describe("Skill highlighting", () => {
   test("keyboard focus does the same, and Escape clears it", async ({ page }) => {
     await home.skillButton("Playwright").focus();
     await expect(home.skillSummary).toHaveText(playwrightSummary);
-    await expect(home.skillButton("Playwright")).toHaveAttribute("aria-pressed", "true");
 
     await page.keyboard.press("Escape");
 
@@ -44,22 +43,23 @@ test.describe("Skill highlighting", () => {
     expect(Object.values(await states(page, "data-experience-name")).every((state) => state === null)).toBe(true);
   });
 
-  test("the small icon next to each tool links to its website", async () => {
-    await expect(home.skill("Playwright").getByRole("link", { name: "Playwright website" })).toHaveAttribute(
-      "href",
-      site.skillLinks.Playwright,
-    );
+  test("the skill name itself links to the tool's website, with no extra icon or hint text", async () => {
+    await expect(home.skill("Playwright").getByRole("link")).toHaveCount(1);
+    await expect(home.skillButton("Playwright")).toHaveAttribute("href", site.skillLinks.Playwright);
+    await expect(home.section("skills")).not.toContainText("Hover over, focus or tap");
   });
 
   test.describe("on a phone", () => {
     test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-    test("tapping a skill toggles the highlight", async ({ browserName }) => {
+    test("tapping a way of testing (which has no link) toggles the highlight", async ({ browserName }) => {
       test.skip(browserName === "firefox", "Firefox has no mobile emulation");
-      await home.skillButton("Postman").tap();
-      await expect(home.skillSummary).toHaveText("Postman: used at Cube Holdings, PixaTeq and Xpertbot.");
+      const practice = home.skillButton("Functional testing");
+      await practice.tap();
+      await expect(home.skillSummary).toHaveText("Functional testing: used at Cube Holdings, Geobaco Offshore Sal. and Xpertbot.");
+      await expect(practice).toHaveAttribute("aria-pressed", "true");
 
-      await home.skillButton("Postman").tap();
+      await practice.tap();
       await expect(home.skillSummary).toHaveText("");
     });
   });

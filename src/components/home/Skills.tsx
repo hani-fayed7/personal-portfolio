@@ -37,11 +37,7 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 
 export function Skills({ skills, certifications }: Props) {
   return (
-    <Section
-      id="skills"
-      title="Skills"
-      intro="Hover over, focus or tap a skill to see where I used it."
-    >
+    <Section id="skills" title="Skills">
       {groups.map(({ group, name, logos }) => {
         const items = skills.filter((skill) => skill.group === group);
         if (!items.length) return null;
@@ -56,27 +52,28 @@ export function Skills({ skills, certifications }: Props) {
                   data-project-ids={skill.projectIds.join(" ")}
                   className="flex min-h-12 min-w-0 items-center border-b border-grid text-base"
                 >
-                  <button
-                    type="button"
-                    data-skill-button=""
-                    data-skill-name={skill.name}
-                    aria-pressed="false"
-                    className="flex min-h-12 min-w-0 flex-1 items-center gap-3 break-words py-1 text-left transition-colors hover:text-accent aria-pressed:text-accent"
-                  >
-                    {logos ? <SkillLogo skill={skill} /> : null}
-                    {skill.name}
-                  </button>
                   {skill.url ? (
                     <a
                       href={skill.url}
-                      aria-label={`${skill.name} website`}
-                      className="grid size-9 shrink-0 place-items-center rounded-md text-muted transition-colors hover:bg-grid hover:text-accent"
+                      data-skill-button=""
+                      data-skill-name={skill.name}
+                      className="flex min-h-12 min-w-0 flex-1 items-center gap-3 break-words py-1 underline-offset-4 transition-colors hover:text-accent hover:underline"
                     >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                        <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
-                      </svg>
+                      {logos ? <SkillLogo skill={skill} /> : null}
+                      {skill.name}
                     </a>
-                  ) : null}
+                  ) : (
+                    <button
+                      type="button"
+                      data-skill-button=""
+                      data-skill-name={skill.name}
+                      aria-pressed="false"
+                      className="flex min-h-12 min-w-0 flex-1 items-center gap-3 break-words py-1 text-left transition-colors hover:text-accent aria-pressed:text-accent"
+                    >
+                      {logos ? <SkillLogo skill={skill} /> : null}
+                      {skill.name}
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>

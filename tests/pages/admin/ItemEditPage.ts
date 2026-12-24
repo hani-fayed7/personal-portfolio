@@ -8,6 +8,7 @@ export class ItemEditPage extends AdminShell {
   readonly unpublish: Locator;
   readonly preview: Locator;
   readonly delete: Locator;
+  readonly discardDraft: Locator;
   readonly confirmDialog: Locator;
 
   constructor(page: Page) {
@@ -18,6 +19,7 @@ export class ItemEditPage extends AdminShell {
     this.unpublish = page.getByRole("button", { name: "Unpublish" });
     this.preview = page.getByRole("link", { name: "Preview" });
     this.delete = page.getByRole("button", { name: "Delete", exact: true });
+    this.discardDraft = page.getByRole("button", { name: "Discard draft" });
     this.confirmDialog = page.getByRole("dialog");
   }
 

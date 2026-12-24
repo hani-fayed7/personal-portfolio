@@ -43,11 +43,13 @@ test.describe("Publishing and preview", () => {
     const bar = new PreviewBar(adminPage);
     await expect(bar.root).toContainText("Previewing drafts");
     await bar.exit.click();
-    await expect(bar.root).toHaveCount(0);
+    // Back where the preview started: the project's page in the dashboard.
+    await expect(adminPage).toHaveURL(/\/admin\/projects\/[0-9a-f-]{36}$/);
+    await expect(edit.heading).toHaveText(title);
     expect((await adminPage.goto(`/projects/${slug}`))?.status()).toBe(404);
+    await expect(bar.root).toHaveCount(0);
 
     // Published: on the home page and at its address.
-    await adminPage.goBack();
     await list.goto();
     await list.open(title);
     await edit.publishSaved.or(edit.publish).first().click();
@@ -86,6 +88,8 @@ test.describe("Publishing and preview", () => {
     await edit.preview.click();
     await expect(new HomePage(adminPage).section("about")).toContainText(`${name} (draft level)`);
     await new PreviewBar(adminPage).exit.click();
+    await expect(adminPage).toHaveURL(/\/admin\/languages\/[0-9a-f-]{36}$/);
+    await new HomePage(adminPage).goto();
     await expect(new HomePage(adminPage).section("about")).toContainText(`${name} (basic)`);
 
     await list.goto();

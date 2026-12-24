@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 
 // The home opening's small game. Faint bug particles drift behind the opening; with a
-// mouse the cursor becomes a magnifier that shows bugs enlarged and clear; clicking or
-// tapping a bug marks it found. Decorative only: hidden from screen readers, never on
+// mouse the cursor becomes a small magnifier that shows bugs enlarged and clear; clicking
+// or tapping a bug marks it found, and the counter shows how many of all of them are found. Decorative only: hidden from screen readers, never on
 // top of text or buttons, paused off screen or in a hidden tab, and still (no movement,
 // no magnifier) with reduced motion.
 //
@@ -12,9 +12,8 @@ import { useEffect, useRef, useState } from "react";
 // lives in a ref, so moving the mouse never re-renders React. React state changes only
 // when a bug is found.
 
-const GOAL = 5;
-const LENS_RADIUS = 64;
-const LENS_ZOOM = 2.2;
+const LENS_RADIUS = 38;
+const LENS_ZOOM = 2;
 const ZONE_PADDING = 22;
 const HIT_RADIUS = 22;
 
@@ -73,6 +72,7 @@ function inside(zone: Zone, x: number, y: number) {
 export default function BugGame() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [found, setFound] = useState(0);
+  const [total, setTotal] = useState(0);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -191,7 +191,7 @@ export default function BugGame() {
         context.beginPath();
         context.arc(x, y, LENS_RADIUS, 0, Math.PI * 2);
         context.stroke();
-        context.lineWidth = 6;
+        context.lineWidth = 4;
         context.lineCap = "round";
         context.beginPath();
         context.moveTo(x + LENS_RADIUS * 0.72, y + LENS_RADIUS * 0.72);
@@ -253,13 +253,14 @@ export default function BugGame() {
       if (!best) return;
       best.found = true;
       draw();
-      setFound((value) => Math.min(value + 1, GOAL));
+      setFound((value) => value + 1);
     };
 
     const start = () => {
       readColors();
       measure();
       spawn();
+      setTotal(bugs.length);
       sync();
     };
 
@@ -319,7 +320,7 @@ export default function BugGame() {
         aria-hidden="true"
         className="pointer-events-none absolute bottom-4 right-5 z-10 font-mono text-xs text-muted md:right-10"
       >
-        {found >= GOAL ? "All 5 bugs found. Nice catch." : `${found} of ${GOAL} bugs found`}
+        {total > 0 && found >= total ? `All ${total} bugs found. Nice catch.` : `${found} of ${total || "…"} bugs found`}
       </p>
     </>
   );

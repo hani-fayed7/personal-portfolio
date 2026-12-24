@@ -44,9 +44,10 @@ export class HomePage {
     await this.page.locator("[data-skill-summary][data-ready=true]").waitFor({ state: "attached" });
   }
 
-  /** The button that highlights where a skill was used. */
+  /** A skill's name: a link to the tool's website, or a button when it has none. Both highlight where it was used. */
   skillButton(name: string) {
-    return this.section("skills").getByRole("button", { name, exact: true });
+    const skills = this.section("skills");
+    return skills.getByRole("link", { name, exact: true }).or(skills.getByRole("button", { name, exact: true }));
   }
 
   /** The line that says where the highlighted skill was used (announced politely). */

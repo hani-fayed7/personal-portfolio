@@ -5,12 +5,11 @@ import { Opening } from "../pages/Opening";
 test.describe("Home opening", () => {
   test("on a first visit, outlines check the role, name, intro and buttons, then fade", async ({ page }) => {
     const opening = new Opening(page);
+    const seen = await opening.record();
     await new HomePage(page).goto();
 
-    await expect(opening.outlines).toHaveCount(4);
-    await expect(opening.checks).toHaveCount(4);
-    // Decorative: the whole layer is hidden from screen readers.
-    await expect(opening.outlines.first().locator("xpath=ancestor::*[@aria-hidden='true']")).toHaveCount(1);
+    // All four checked, and every outline hidden from screen readers (decorative).
+    await expect.poll(seen).toEqual({ outlines: 4, checks: 4, hidden: true });
     await expect(opening.outlines).toHaveCount(0, { timeout: 6000 });
   });
 

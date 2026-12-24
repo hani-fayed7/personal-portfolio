@@ -9,23 +9,23 @@ test.describe("Bug game in the home opening", () => {
   });
 
   test.describe("with reduced motion (still bugs)", () => {
-    test.use({ reducedMotion: "reduce" });
+    // Tall enough to show the whole opening, so every bug can be clicked.
+    test.use({ reducedMotion: "reduce", viewport: { width: 1280, height: 1100 } });
 
-    test("finding five bugs counts up and ends with a message", async ({ page }) => {
+    test("the counter shows every bug on the page, and finding them all ends with a message", async ({ page }) => {
       const game = new BugGame(page);
       await new HomePage(page).goto();
-      await expect(game.counter).toHaveText("0 of 5 bugs found");
+      await expect(game.counter).toHaveText("0 of 25 bugs found");
       await expect(game.canvas).toHaveAttribute("aria-hidden", "true");
       await expect(game.counter).toHaveAttribute("aria-hidden", "true");
 
       const bugs = await game.bugPositions();
-      expect(bugs.length).toBeGreaterThanOrEqual(5);
-      for (const [index, bug] of bugs.slice(0, 4).entries()) {
-        await page.mouse.click(bug.x, bug.y);
-        await expect(game.counter).toHaveText(`${index + 1} of 5 bugs found`);
-      }
-      await page.mouse.click(bugs[4].x, bugs[4].y);
-      await expect(game.counter).toHaveText("All 5 bugs found. Nice catch.");
+      expect(bugs).toHaveLength(25);
+      await page.mouse.click(bugs[0].x, bugs[0].y);
+      await expect(game.counter).toHaveText("1 of 25 bugs found");
+      for (const bug of bugs.slice(1)) await page.mouse.click(bug.x, bug.y);
+
+      await expect(game.counter).toHaveText("All 25 bugs found. Nice catch.");
     });
 
     test("bugs stay still and the cursor stays normal", async ({ page }) => {
@@ -44,9 +44,7 @@ test.describe("Bug game in the home opening", () => {
       await new HomePage(page).goto();
       await expect(game.counter).toBeVisible();
 
-      const count = (await game.bugPositions()).length;
-      expect(count).toBeGreaterThanOrEqual(18);
-      expect(count).toBeLessThanOrEqual(25);
+      expect(await game.bugPositions()).toHaveLength(25);
     });
   });
 
@@ -64,6 +62,32 @@ test.describe("Bug game in the home opening", () => {
     const hidden = await game.snapshot();
     await page.waitForTimeout(600);
     expect(await game.snapshot()).toBe(hidden);
+  });
+
+  test("the magnifier is small, about 80 px across", async ({ page }) => {
+    const game = new BugGame(page);
+    await new HomePage(page).goto();
+    await expect(game.counter).toBeVisible();
+    const box = (await game.section.boundingBox())!;
+    // Empty space on the right of the opening, well inside the window.
+    const point = { x: box.x + box.width - 90, y: box.y + 320 };
+    const before = await game.snapshot();
+    await page.mouse.move(point.x, point.y);
+
+    // The lens ring is drawn on the canvas on the next frame: measure how far its dark pixels reach.
+    const measure = () => game.canvas.evaluate((canvas: HTMLCanvasElement, at) => {
+      const context = canvas.getContext("2d")!;
+      const scale = canvas.width / canvas.clientWidth;
+      const rect = canvas.getBoundingClientRect();
+      const y = Math.round((at.y - rect.top) * scale);
+      const row = context.getImageData(0, y, canvas.width, 1).data;
+      const opaque: number[] = [];
+      for (let x = 0; x < canvas.width; x += 1) if (row[x * 4 + 3] > 200) opaque.push(x);
+      return opaque.length ? (Math.max(...opaque) - Math.min(...opaque)) / scale : 0;
+    }, point);
+    expect(before).not.toBe("");
+    await expect.poll(measure).toBeGreaterThan(60);
+    expect(await measure()).toBeLessThan(100);
   });
 
   test("with a mouse the cursor is a magnifier over empty space, but normal over buttons", async ({ page }) => {
@@ -86,13 +110,13 @@ test.describe("Bug game in the home opening", () => {
       await new HomePage(page).goto();
       await expect(game.counter).toBeVisible();
 
+      await expect(game.counter).toHaveText("0 of 10 bugs found");
       const bugs = await game.bugPositions();
-      expect(bugs.length).toBeGreaterThanOrEqual(6);
-      expect(bugs.length).toBeLessThanOrEqual(10);
+      expect(bugs).toHaveLength(10);
       expect(await game.section.evaluate((element) => getComputedStyle(element).cursor)).not.toBe("none");
 
       await page.touchscreen.tap(bugs[0].x, bugs[0].y);
-      await expect(game.counter).toHaveText("1 of 5 bugs found");
+      await expect(game.counter).toHaveText("1 of 10 bugs found");
     });
   });
 });

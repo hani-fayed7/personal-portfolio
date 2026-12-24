@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 
 // Hovering, focusing or tapping a skill marks the jobs and projects where it was used
 // (data-highlight="match") and dims the rest ("dim"), and says so in a polite live line.
-// A tap or click pins the highlight until tapped again, Escape, or a click elsewhere.
+// A skill with a website is a link (hover or focus highlights; a click opens the site);
+// one without is a button, and a tap or click pins its highlight until tapped again,
+// Escape, or a click elsewhere.
 
 const list = (names: string[]) =>
   names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
@@ -25,7 +27,7 @@ export function SkillHighlighter() {
     let shown: HTMLElement | null = null;
 
     const clear = () => {
-      shown?.setAttribute("aria-pressed", "false");
+      if (shown?.tagName === "BUTTON") shown.setAttribute("aria-pressed", "false");
       shown = null;
       delete document.documentElement.dataset.highlighting;
       document.querySelectorAll<HTMLElement>("[data-highlight]").forEach((element) => element.removeAttribute("data-highlight"));
@@ -35,9 +37,9 @@ export function SkillHighlighter() {
     const show = (button: HTMLElement) => {
       const skill = button.closest<HTMLElement>("[data-skill-id]");
       if (!skill) return;
-      shown?.setAttribute("aria-pressed", "false");
+      if (shown?.tagName === "BUTTON") shown.setAttribute("aria-pressed", "false");
       shown = button;
-      button.setAttribute("aria-pressed", "true");
+      if (button.tagName === "BUTTON") button.setAttribute("aria-pressed", "true");
       const jobIds = new Set((skill.dataset.experienceIds ?? "").split(" ").filter(Boolean));
       const projectIds = new Set((skill.dataset.projectIds ?? "").split(" ").filter(Boolean));
       const jobs: string[] = [];
@@ -84,6 +86,8 @@ export function SkillHighlighter() {
         }
         return;
       }
+      // A skill with a website is a link: clicking it opens the site, it doesn't pin.
+      if (button.tagName === "A") return;
       if (pinned === button) {
         pinned = null;
         clear();

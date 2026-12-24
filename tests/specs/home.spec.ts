@@ -41,7 +41,7 @@ test.describe("Home page", () => {
 
   test("each tool and language shows its logo and links to its website", async () => {
     for (const [name, url] of Object.entries(site.skillLinks)) {
-      await expect(home.skill(name).getByRole("link", { name: `${name} website` }), name).toHaveAttribute("href", url);
+      await expect(home.skill(name).getByRole("link", { name, exact: true }), name).toHaveAttribute("href", url);
       await expect(home.skillButton(name).locator("svg"), `${name} has a logo`).toHaveCount(1);
     }
   });
