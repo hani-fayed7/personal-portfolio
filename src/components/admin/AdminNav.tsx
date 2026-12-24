@@ -17,7 +17,6 @@ const links = [
   { label: "Languages", href: "/admin/languages" },
   { label: "Files", href: "/admin/files" },
   { label: "Messages", href: "/admin/messages" },
-  { label: "Test runs", href: "/admin/test-runs" },
 ];
 
 export function AdminNav({ unread }: { unread: number }) {

@@ -54,8 +54,6 @@ Playwright starts `scripts/test-server.mjs`, which empties the `portfolio_test` 
 
 **Files.** Uploads are saved under `UPLOADS_DIR` with random names (`src/lib/uploads.ts`) and recorded in `media`. The type is checked from the first bytes (`src/lib/file-type.ts`; 5 MB limit). `/media/[id]` serves only files that published content uses, `/admin/media/[id]` serves any file to the admin, and `/cv` serves the current CV. A replaced CV goes live at once; a new portrait, logo image, site icon or project image is part of the draft. The site icon is served by `src/app/favicon.ico/route.ts` (the default is `public/default-icon.ico`).
 
-**Test results.** `tests/support/results-reporter.ts` posts each Playwright run to `POST /api/test-runs` when `TEST_RESULTS_URL` is set (`src/lib/test-results.ts` checks the secret in constant time and the body with Zod; the status is derived from the counts). The Tests section reads the latest run through `getLatestTestRun()` (tag `TEST_RUNS_TAG`).
-
 **Security headers** are set in `next.config.ts`. No nonces (pages are prerendered), so scripts and styles need `'unsafe-inline'`; nothing else may load from other origins. Zod runs with `jitless` so it never probes for `eval`. Share-card fonts live in `src/assets/fonts` and are traced into the standalone build.
 
 **Other pieces.** Settings are validated by `getEnv()` (`src/lib/env.ts`); `src/instrumentation.ts` calls it at startup so the server refuses to start and names each bad variable. Better Auth (`src/lib/auth.ts`): `disableSignUp` also blocks server-side `signUpEmail`, so the admin is created with the admin plugin's `auth.api.createUser`. Login is rate-limited in the database. The contact form (`src/app/(site)/contact/actions.ts`) uses the shared Zod schema in `src/content/contact.ts`, a honeypot field (`website`) and a per-IP hourly limit (`src/lib/contact-rate-limit.ts`, IP stored hashed). `scripts/*.ts` run through `node --import tsx` and are CommonJS: no top-level `await`.
@@ -63,7 +61,7 @@ Playwright starts `scripts/test-server.mjs`, which empties the `portfolio_test` 
 ## Tests
 
 - Page Object Model in `tests/pages` (dashboard objects in `tests/pages/admin`), data in `tests/data/*.json`, shared fixtures in `tests/fixtures.ts`. The `adminPage` fixture signs in through the auth API.
-- Playwright projects: `chromium`, `firefox`, `webkit` (`tests/specs`, parallel; public pages and read-only admin checks), then `admin-edits` (`tests/specs-admin`, Chromium, one worker; each test creates and deletes its own items, test runs through the dashboard so the cache is refreshed), then `password-reset` (`tests/specs-last`, last, because a reset signs out every session). `database-down` (`tests/specs-db-down`) runs against a second server on port 3101 (`scripts/start-db-down.mjs`, same build, unreachable `DATABASE_URL`).
+- Playwright projects: `chromium`, `firefox`, `webkit` (`tests/specs`, parallel; public pages and read-only admin checks), then `admin-edits` (`tests/specs-admin`, Chromium, one worker; each test creates and deletes its own items), then `password-reset` (`tests/specs-last`, last, because a reset signs out every session). `database-down` (`tests/specs-db-down`) runs against a second server on port 3101 (`scripts/start-db-down.mjs`, same build, unreachable `DATABASE_URL`).
 - The fixtures give each test its own `X-Forwarded-For`, so login and contact rate limits don't leak between tests.
 - Next adds its own `role="alert"` route announcer to every page: scope alert and status locators to `getByRole("main")`.
 - Wait for a Server Action's response (a POST carrying a `next-action` header) when an earlier confirmation could still be on screen.
@@ -73,6 +71,7 @@ Playwright starts `scripts/test-server.mjs`, which empties the `portfolio_test` 
 
 ## Content and design rules
 
+- The site shows no test results: storing and showing real runs was built in phase 5 and removed at Hani's request. Hani may add an interactive or animated idea later; an animation must not look like real results.
 - Never invent facts, numbers or results. The source is Hani's CV (`src/db/seed/cv-content.ts`).
 - The site email is `info@hanifayed.me` (not the CV's address). No phone number on any page or in the repo; the downloadable CV may contain it. No location (no "Beirut, Lebanon"). The healthcare company in the Careers Portal project stays unnamed.
 - Plain English, sentence case, no "results-driven" or "passionate", no all-caps labels.

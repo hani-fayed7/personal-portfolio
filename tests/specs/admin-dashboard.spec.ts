@@ -33,11 +33,10 @@ test.describe("Dashboard navigation", () => {
     }
   });
 
-  test("the overview shows who is signed in and the latest test run", async ({ adminPage }) => {
+  test("the overview shows who is signed in", async ({ adminPage }) => {
     await adminPage.goto("/admin");
 
     await expect(adminPage.getByText("Signed in as info@hanifayed.me")).toBeVisible();
-    await expect(adminPage.getByRole("main")).toContainText("No test runs yet.");
   });
 
   test.describe("on a phone", () => {

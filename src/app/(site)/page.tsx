@@ -2,14 +2,12 @@ import { About } from "@/components/home/About";
 import { Experience } from "@/components/home/Experience";
 import { Opening } from "@/components/home/Opening";
 import { Skills } from "@/components/home/Skills";
-import { TestsSection } from "@/components/home/TestsSection";
 import { ProjectsSection } from "@/components/home/ProjectsSection";
 import {
   getCertifications,
   getEducation,
   getExperiences,
   getLanguages,
-  getLatestTestRun,
   getProjects,
   getSite,
   getSkills,
@@ -17,7 +15,7 @@ import {
 import { PageWipe } from "@/components/site/PageWipe";
 
 export default async function HomePage() {
-  const [site, jobs, projects, skills, certifications, education, languages, run] = await Promise.all([
+  const [site, jobs, projects, skills, certifications, education, languages] = await Promise.all([
     getSite(),
     getExperiences(),
     getProjects(),
@@ -25,7 +23,6 @@ export default async function HomePage() {
     getCertifications(),
     getEducation(),
     getLanguages(),
-    getLatestTestRun(),
   ]);
 
   if (!site) {
@@ -44,7 +41,6 @@ export default async function HomePage() {
       <Experience jobs={jobs} />
       <Skills skills={skills} certifications={certifications} />
       <ProjectsSection projects={projects} />
-      <TestsSection run={run} />
     </PageWipe>
   );
 }

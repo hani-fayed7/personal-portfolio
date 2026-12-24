@@ -42,7 +42,7 @@ Then open:
 | Command | What it does |
 |---|---|
 | `npm run dev:all` | Starts Docker services, applies migrations, runs the site at <http://localhost:3000> |
-| `npm run db:seed` | Loads the CV content. Refuses if content exists; `npm run db:seed -- --force` replaces content and media (never the admin account, messages or test runs) |
+| `npm run db:seed` | Loads the CV content. Refuses if content exists; `npm run db:seed -- --force` replaces content and media (never the admin account or messages) |
 | `npm run admin:create` | Creates the one admin account, `info@hanifayed.me` |
 | `npm run test:e2e` | Runs the Playwright suite on Chromium, Firefox and WebKit against a production build and the separate test database |
 | `npm run test:server` | Prepares the test database and starts a production build at <http://localhost:3100> (Playwright starts it for you) |
@@ -66,7 +66,6 @@ Every setting that differs between local and live is an environment variable, so
 | `UPLOADS_DIR` | Absolute path of the folder for uploaded images and the CV, outside the code |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` | Outgoing email. Locally Mailpit on port 1025 |
 | `MAIL_FROM` | Sender of outgoing email |
-| `TEST_RESULTS_SECRET` | Shared secret a test run uses to send its results to the site (`POST /api/test-runs`) |
 | `SEED_ASSETS_DIR` | Optional. Folder with `Hani-Fayed-CV.pdf`, `portrait.jpg`, `robot-studio.jpg`, `robot-outdoor.jpg` for `npm run db:seed` |
 
 The site refuses to start if a required variable is missing or invalid, and names each one.
@@ -94,18 +93,9 @@ How the suite is organised:
 - `tests/specs-db-down`: the same build, started a second time (port 3101) with a database address where nothing listens. Published pages must still load from the cache; the CV download, the dashboard and the health check must say plainly that something is unavailable.
 - `tests/unit`: Vitest unit tests.
 
-If Vitest ever fails to start locally with "Cannot read properties of undefined (reading 'config')", run it again: it happens now and then on this machine, never in CI, and the cause isn't known yet.
+If Vitest fails on Windows with "Cannot read properties of undefined (reading 'config')", the terminal's folder has a lowercase drive letter (`c:\dev\…`). Run `cd C:\dev\personal-portfolio` with a capital C and try again: with a lowercase one Vitest loads itself twice.
 
 The tests never touch the development or live database. Locally they use `portfolio_test` on the Docker MariaDB. In GitHub Actions every run gets its own temporary MariaDB and Mailpit.
-
-## Test results on the site
-
-The home page's Tests section shows the latest run that was sent to the site, whatever its result. Nothing there is written by hand.
-
-- A Playwright reporter (`tests/support/results-reporter.ts`) turns each run into one list of checks (one per test, in plain words, the worst result across browsers) and posts it to `POST /api/test-runs`.
-- It only sends when `TEST_RESULTS_URL` is set. To show a local run on your local site: `TEST_RESULTS_URL=http://localhost:3000 TEST_RESULTS_SECRET=<the value in .env.local> npm run test:e2e`.
-- The endpoint accepts only the shared secret, and only a run whose counts match its checks. It works out passed, failed or flaky itself and keeps the newest 50 runs. The dashboard's Test runs page lists them and can delete one.
-- After launch, GitHub Actions will send each run to the live site (phase 6).
 
 ## Continuous integration
 
@@ -121,7 +111,6 @@ Sign in at <http://localhost:3000/admin>. From there you can:
 - save a **draft**, **preview** it on the real pages (only you see it), then **publish** or **unpublish**
 - add project images with a description, replace or remove the CV, delete unused images
 - read contact messages, mark them read or unread, reply by email, delete them
-- see the latest test runs
 
 Status words: *Draft only* (never published), *Published* (the site shows exactly this), *Unpublished changes* (the site still shows the previous version). Reordering takes effect at once. A new CV is live as soon as it is uploaded. Deleting always asks first.
 

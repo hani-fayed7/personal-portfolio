@@ -10,7 +10,6 @@ const links = [
   { label: "Projects", href: "/#projects" },
   { label: "Experience", href: "/#experience" },
   { label: "Skills", href: "/#skills" },
-  { label: "Tests", href: "/#tests" },
   { label: "Contact", href: "/contact" },
 ];
 

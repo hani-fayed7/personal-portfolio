@@ -1,4 +1,4 @@
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { draftMode } from "next/headers";
 import { db } from "@/db/client";
@@ -11,8 +11,6 @@ import {
   projects,
   siteSettings,
   skills,
-  testChecks,
-  testRuns,
 } from "@/db/schema";
 import { publishedMediaIds } from "./media-ids";
 
@@ -97,23 +95,4 @@ export async function getPublishedMedia(id: string) {
   if (!allowed.has(id)) return null;
   const [row] = await db.select().from(media).where(eq(media.id, id));
   return row ?? null;
-}
-
-export type TestRun = typeof testRuns.$inferSelect & { checks: (typeof testChecks.$inferSelect)[] };
-
-export const TEST_RUNS_TAG = "test-runs";
-
-/** The most recent stored test run, or null when none has been published yet. */
-export async function getLatestTestRun(): Promise<TestRun | null> {
-  "use cache";
-  cacheLife("max");
-  cacheTag(TEST_RUNS_TAG);
-  const [run] = await db.select().from(testRuns).orderBy(desc(testRuns.startedAt)).limit(1);
-  if (!run) return null;
-  const checks = await db
-    .select()
-    .from(testChecks)
-    .where(eq(testChecks.runId, run.id))
-    .orderBy(asc(testChecks.position));
-  return { ...run, checks };
 }

@@ -18,7 +18,6 @@ const schema = z.object({
   SMTP_USER: optional,
   SMTP_PASSWORD: optional,
   MAIL_FROM: z.string().min(1),
-  TEST_RESULTS_SECRET: optional,
   SEED_ASSETS_DIR: optional,
 });
 

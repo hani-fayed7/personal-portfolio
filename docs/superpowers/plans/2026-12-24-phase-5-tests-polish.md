@@ -4,6 +4,8 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-23-portfolio-design.md` (Phases, Test results). Scope from `plan.md`, Phase 5.
 
+> **Changed on 2026-12-24:** tasks 2 to 5 (results endpoint, reporter, Tests section, its animation) were built and then removed at Hani's request. The site no longer stores or shows test runs.
+
 ## Constraints
 
 - Never a hard-coded pass. The site shows only stored runs, labelled local, CI or live. Viewing never starts a run. Missing results are said plainly; failures are shown honestly.

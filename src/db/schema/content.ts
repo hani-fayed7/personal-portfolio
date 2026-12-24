@@ -1,5 +1,4 @@
 import {
-  boolean,
   datetime,
   index,
   int,
@@ -78,42 +77,3 @@ export const contactRateLimits = mysqlTable("contact_rate_limits", {
   count: int("count").notNull(),
   windowStart: datetime("window_start", { mode: "date" }).notNull(),
 });
-
-export const testRuns = mysqlTable(
-  "test_runs",
-  {
-    id: varchar("id", { length: 36 }).primaryKey(),
-    environment: mysqlEnum("environment", ["local", "ci", "live"]).notNull(),
-    suite: mysqlEnum("suite", ["full", "live-check"]).notNull(),
-    status: mysqlEnum("status", ["passed", "failed", "flaky"]).notNull(),
-    browsers: varchar("browsers", { length: 120 }).notNull(),
-    startedAt: datetime("started_at", { mode: "date" }).notNull(),
-    durationMs: int("duration_ms").notNull(),
-    passed: int("passed").notNull(),
-    failed: int("failed").notNull(),
-    flaky: int("flaky").notNull(),
-    skipped: int("skipped").notNull(),
-    commitSha: varchar("commit_sha", { length: 40 }),
-    runUrl: varchar("run_url", { length: 500 }),
-    reportUrl: varchar("report_url", { length: 500 }),
-    isPublicLink: boolean("is_public_link").notNull().default(false),
-    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
-  },
-  (table) => [index("test_runs_started_idx").on(table.startedAt)],
-);
-
-export const testChecks = mysqlTable(
-  "test_checks",
-  {
-    id: varchar("id", { length: 36 }).primaryKey(),
-    runId: varchar("run_id", { length: 36 })
-      .notNull()
-      .references(() => testRuns.id, { onDelete: "cascade" }),
-    position: int("position").notNull(),
-    title: varchar("title", { length: 300 }).notNull(),
-    status: mysqlEnum("status", ["passed", "failed", "flaky", "skipped"]).notNull(),
-    browsers: varchar("browsers", { length: 120 }).notNull(),
-    durationMs: int("duration_ms").notNull(),
-  },
-  (table) => [index("test_checks_run_idx").on(table.runId)],
-);

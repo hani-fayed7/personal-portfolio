@@ -24,7 +24,7 @@ test.describe("Bug hunt across the whole page", () => {
       expect(await hunt.counter.evaluate((element) => getComputedStyle(element).position)).toBe("fixed");
 
       let sectionsWithBugs = 0;
-      for (const id of ["about", "experience", "skills", "projects", "tests"]) {
+      for (const id of ["about", "experience", "skills", "projects"]) {
         await home.section(id).evaluate((element) => element.scrollIntoView());
         await page.waitForTimeout(150);
         const bugs = await hunt.visibleBugs();
@@ -36,7 +36,7 @@ test.describe("Bug hunt across the whole page", () => {
         );
         expect(onSomething, `bugs drawn on text or controls in #${id}`).toBe(0);
       }
-      expect(sectionsWithBugs).toBeGreaterThanOrEqual(4);
+      expect(sectionsWithBugs).toBeGreaterThanOrEqual(3);
     });
 
     test("a caught bug counts, and stays caught after a reload", async ({ page }) => {

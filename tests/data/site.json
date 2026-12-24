@@ -59,14 +59,8 @@
       "label": "Skills",
       "section": "skills",
       "heading": "Skills"
-    },
-    {
-      "label": "Tests",
-      "section": "tests",
-      "heading": "Tests on this website"
     }
   ],
-  "noTestResults": "No test results have been published yet.",
   "notShown": [
     "Beirut, Lebanon",
     "in Beirut",

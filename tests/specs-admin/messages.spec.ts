@@ -5,7 +5,7 @@ import { ContactPage } from "../pages/ContactPage";
 import { MessagesPage } from "../pages/admin/MessagesPage";
 import { expectHoverFeedback } from "../support/hover";
 
-test.describe("Messages and test runs", () => {
+test.describe("Messages", () => {
   test("a message from the contact form can be read, marked and deleted", async ({ adminPage, browser }) => {
     const marker = randomUUID();
     const text = `Hello Hani, this is a test message. Ref ${marker}\nSecond line.`;
@@ -43,11 +43,5 @@ test.describe("Messages and test runs", () => {
     await messages.deleteMessage();
     await expect(adminPage).toHaveURL(/\/admin\/messages\?notice=deleted$/);
     await expect(messages.entry(marker)).toHaveCount(0);
-  });
-
-  test("the test runs page says when there are none yet", async ({ adminPage }) => {
-    await adminPage.goto("/admin/test-runs");
-
-    await expect(adminPage.getByRole("main")).toContainText("No test runs yet.");
   });
 });
