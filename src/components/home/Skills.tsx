@@ -54,14 +54,14 @@ export function Skills({ skills, certifications }: Props) {
                   data-skill-id={skill.id}
                   data-experience-ids={skill.experienceIds.join(" ")}
                   data-project-ids={skill.projectIds.join(" ")}
-                  className="flex min-h-12 items-center border-b border-grid text-base"
+                  className="flex min-h-12 min-w-0 items-center border-b border-grid text-base"
                 >
                   <button
                     type="button"
                     data-skill-button=""
                     data-skill-name={skill.name}
                     aria-pressed="false"
-                    className="flex min-h-12 flex-1 items-center gap-3 text-left transition-colors hover:text-accent aria-pressed:text-accent"
+                    className="flex min-h-12 min-w-0 flex-1 items-center gap-3 break-words py-1 text-left transition-colors hover:text-accent aria-pressed:text-accent"
                   >
                     {logos ? <SkillLogo skill={skill} /> : null}
                     {skill.name}
