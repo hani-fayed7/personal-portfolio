@@ -4,7 +4,7 @@ The source of [hanifayed.me](https://hanifayed.me): a portfolio for a QA enginee
 
 Built with Next.js 16, TypeScript, Tailwind CSS, MariaDB (Drizzle ORM), Better Auth and Playwright.
 
-> **Status:** phase 4b (creative pass). The live test results arrive in phase 5, the Hostinger launch in phase 6.
+> **Status:** phase 5 (tests section and polish). The Hostinger launch comes in phase 6.
 
 ## What you need
 
