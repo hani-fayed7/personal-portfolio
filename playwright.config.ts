@@ -18,7 +18,8 @@ export default defineConfig({
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   workers: isCI ? 2 : undefined,
-  reporter: [["list"], ["html", { open: "never" }]],
+  // results-reporter sends the run to the site only when TEST_RESULTS_URL is set.
+  reporter: [["list"], ["html", { open: "never" }], ["./tests/support/results-reporter.ts"]],
   use: {
     baseURL,
     trace: "retain-on-failure",
