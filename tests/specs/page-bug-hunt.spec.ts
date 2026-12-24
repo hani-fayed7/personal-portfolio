@@ -5,13 +5,15 @@ import { PageBugHunt } from "../pages/PageBugHunt";
 
 const TEXT_AND_CONTROLS = "h1, h2, h3, p, li, a, button, img, figure, input, textarea, label";
 
+// Below 1024 px the 3D hero (with its own three bugs) does not load, so the page has exactly 40.
 test.describe("Bug hunt across the whole page", () => {
+  test.use({ viewport: { width: 1000, height: 800 } });
   test.beforeEach(async ({ page }) => {
     await new Opening(page).markSeen();
   });
 
   test.describe("with reduced motion (still bugs)", () => {
-    test.use({ reducedMotion: "reduce", viewport: { width: 1280, height: 800 } });
+    test.use({ reducedMotion: "reduce", viewport: { width: 1000, height: 800 } });
 
     test("bugs live in every section, never on text or controls, behind a fixed counter", async ({ page }) => {
       const hunt = new PageBugHunt(page);
@@ -89,7 +91,7 @@ test.describe("Bug hunt across the whole page", () => {
     await home.goto();
     await expect(hunt.counter).toHaveText(/of 40/);
 
-    const empty = { x: 40, y: 500 }; // the left margin: never text
+    const empty = { x: 970, y: 300 }; // the empty right side of the opening
     await page.mouse.move(empty.x, empty.y);
     await expect.poll(() => hunt.lensWidthAt(empty)).toBeGreaterThan(40);
     expect(await hunt.lensWidthAt(empty)).toBeLessThan(70);

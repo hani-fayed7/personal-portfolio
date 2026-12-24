@@ -77,6 +77,8 @@ export default function PageBugHunt() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [found, setFound] = useState(0);
   const [total, setTotal] = useState(0);
+  // Bugs owned by other parts of the page (the 3D hero), announced with an event.
+  const [extra, setExtra] = useState({ total: 0, found: 0 });
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -298,6 +300,13 @@ export default function PageBugHunt() {
       if (reduce) draw();
     };
 
+    const readExtra = () => {
+      const announced = (window as unknown as { hfExtraBugs?: { total: number; found: number } }).hfExtraBugs;
+      if (announced) setExtra({ ...announced });
+    };
+    readExtra();
+    window.addEventListener("hf:extra-bugs", readExtra);
+
     readColors();
     measure();
     spawn();
@@ -323,6 +332,7 @@ export default function PageBugHunt() {
       window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("click", onClick);
+      window.removeEventListener("hf:extra-bugs", readExtra);
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", sync);
       delete html.dataset.lens;
@@ -342,7 +352,9 @@ export default function PageBugHunt() {
           <circle cx="12" cy="6.5" r="2.3" />
           <path d="M7.5 11 4 9M7.4 15H3.5M16.5 11 20 9M16.6 15h3.9" />
         </svg>
-        {total > 0 && found >= total ? `All ${total} bugs found. Nice catch.` : `${found} of ${total || "…"} bugs found`}
+        {total > 0 && found + extra.found >= total + extra.total
+          ? `All ${total + extra.total} bugs found. Nice catch.`
+          : `${found + extra.found} of ${total ? total + extra.total : "…"} bugs found`}
       </p>
     </>
   );
