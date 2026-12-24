@@ -70,17 +70,6 @@ html {
   }
 }
 
-/* Bug game: the cursor becomes the magnifier over the opening's empty space only. */
-section[data-magnifier="on"] {
-  cursor: none;
-}
-section[data-magnifier="on"] :is([data-check-target], p, h1) {
-  cursor: auto;
-}
-section[data-magnifier="on"] :is(a, button) {
-  cursor: pointer;
-}
-
 /* Skill highlighting: related jobs and projects stand out, the rest dim. */
 [data-experience-id],
 [data-project-id] {

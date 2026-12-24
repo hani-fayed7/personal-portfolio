@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 // The home opening's moment: thin corner brackets snap onto the role, name, intro
 // and buttons one by one, each gets [✓], then they fade. About 2 seconds, first
 // visit only, never in the way (aria-hidden, no pointer events), and skipped with
-// reduced motion. When it ends (or is skipped) it marks the page so the bug game starts.
+// reduced motion. When it ends (or is skipped) it marks the page (`data-opening-done`).
 
 const SEEN_KEY = "hf-opening-seen";
 const STEP = 0.34;

@@ -16,7 +16,7 @@ export function TiltCards() {
 
     const settle = (card: HTMLElement) => {
       card.style.transform = "";
-      card.style.transition = "transform 300ms ease-out";
+      card.style.transition = "transform 300ms ease-out, opacity 200ms ease";
     };
 
     const onMove = (event: PointerEvent) => {
@@ -32,7 +32,7 @@ export function TiltCards() {
         const box = card.getBoundingClientRect();
         const x = (event.clientX - box.left) / box.width - 0.5;
         const y = (event.clientY - box.top) / box.height - 0.5;
-        card.style.transition = "transform 80ms linear";
+        card.style.transition = "transform 80ms linear, opacity 200ms ease";
         card.style.transform = `perspective(900px) rotateX(${(-y * MAX_TILT * 2).toFixed(2)}deg) rotateY(${(x * MAX_TILT * 2).toFixed(2)}deg)`;
       });
     };
