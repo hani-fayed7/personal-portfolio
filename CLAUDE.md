@@ -4,11 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Hani Fayed's QA-engineer portfolio: Next.js 16 (App Router, Cache Components) + TypeScript 5.9 + Tailwind 4, MariaDB 11.8 via Drizzle, Better Auth for the single admin, Playwright + Vitest. Built in phases (see `docs/superpowers/specs/` for the design and `docs/superpowers/plans/` for each phase's plan).
 
+**Start with `HANDOVER.md`:** where the project stands, the next step, Hani's decisions and the traps on this computer. Hani wants it always up to date: revise it whenever a pull request merges, a decision is made, or work stops partway.
+
 ## Next.js 16 is not the Next.js you know
 
 From `AGENTS.md`: APIs and conventions differ from older versions. Read the bundled docs in `node_modules/next/dist/docs/` before using a Next API. Things that already bit this project:
 
-- `cacheComponents: true`: request-time data (`params` for paths not prerendered, `headers()`, `searchParams`) must sit inside `<Suspense>`, or the route errors at request time. That is why project pages render their content in a Suspense child.
+- `cacheComponents: true`: request-time data (`params` for paths not prerendered, `headers()`, `searchParams`) must sit inside `<Suspense>`, or the route errors at request time. Project pages use `export const instant = false` instead, so the title can morph from the project list.
 - A `notFound()` that runs after streaming starts returns **200** (with `noindex`). Real 404s for unknown projects therefore come from `src/proxy.ts`.
 - Middleware is `src/proxy.ts` (`export function proxy`, Node runtime).
 - `updateTag()` only works in Server Actions; `refresh()` re-renders the current route after an action.

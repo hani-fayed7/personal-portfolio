@@ -17,8 +17,9 @@ Related documents:
 | 2. Public site | All pages, both themes, phone layout, contact form | Done, merged (PR #2) |
 | 3. Admin dashboard | Editing all content, drafts, preview, publishing, files, messages | Done, merged (PR #3) |
 | 4. Animations | Home opening, magnifier and bugs, timeline, skills, transitions | Built, PR #4 open for your review |
-| 5. Polish | Security headers, link previews, error states, accessibility, performance, SEO | In review |
-| 6. Launch on Hostinger | Test deployment, live database and uploads, domain, nightly check | To do, only after you approve the local version |
+| 5. Polish | Security headers, link previews, error states, accessibility, performance, SEO | Done |
+| 5b. Redesign | New UI/UX, design and look | Waiting for your answers on what to change |
+| 6. Launch on Hostinger | Test deployment, live database and uploads, domain, nightly check | On hold until the redesign is done, and only after you approve the local version |
 
 ---
 
@@ -132,6 +133,12 @@ Each piece respects "reduce motion" on your device (a still version) and loads o
 - **Lighthouse (local, mobile):** home 100 / 100 / 100 / 100, contact 96 / 100 / 100 / 100, SauceDemo 99 / 100 / 100 / 100.
 - **CI speed:** not split. Runs take 6 to 10 minutes now, and splitting would change the required check.
 - **Still open:** the occasional WebKit hover failure (needs a failing trace).
+
+### Phase 5b: Redesign
+
+- You want to change the site's UI/UX, design and look before launch.
+- **First:** what bothers you today, what a visitor should remember, and sites you like. Then two or three directions to choose from, before any code.
+- Content, dashboard and tests stay. Tests for parts that change on purpose are updated.
 
 ### Phase 6: Launch on Hostinger (only after you approve the local version)
 
