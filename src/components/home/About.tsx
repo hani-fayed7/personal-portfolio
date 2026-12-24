@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { EducationData, LanguageData, SiteSettingsData } from "@/content/schemas";
 import { formatMonth } from "@/lib/format";
 import { Section } from "./Section";
+import { WordReveal } from "./WordReveal";
 
 type Props = {
   site: SiteSettingsData;
@@ -25,7 +26,7 @@ export function About({ site, education, languages }: Props) {
           </div>
         ) : null}
         <div className="md:col-span-7 md:col-start-6">
-          <p className="text-xl leading-relaxed md:text-2xl md:leading-relaxed">{site.about}</p>
+          <WordReveal text={site.about} className="text-xl leading-relaxed md:text-2xl md:leading-relaxed" />
           <dl className="mt-12 grid gap-8 sm:grid-cols-2">
             <div>
               <dt className="text-sm text-muted">Education</dt>

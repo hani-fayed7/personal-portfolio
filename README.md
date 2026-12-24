@@ -4,7 +4,7 @@ The source of [hanifayed.me](https://hanifayed.me): a portfolio for a QA enginee
 
 Built with Next.js 16, TypeScript, Tailwind CSS, MariaDB (Drizzle ORM), Better Auth and Playwright.
 
-> **Status:** phase 4 (animations). The live test results arrive in phase 5, the Hostinger launch in phase 6.
+> **Status:** phase 4b (creative pass). The live test results arrive in phase 5, the Hostinger launch in phase 6.
 
 ## What you need
 
@@ -103,7 +103,7 @@ The tests never touch the development or live database. Locally they use `portfo
 
 Sign in at <http://localhost:3000/admin>. From there you can:
 
-- edit Home and About (name, role, intro, About text, links, portrait)
+- edit Home and About (name, role, intro, About text, links, portrait, the logo at the top left and the browser tab's icon)
 - add, edit, reorder and delete experience, projects, skills, certifications, education and languages
 - link each skill to the jobs and projects where you used it, and to its website
 - save a **draft**, **preview** it on the real pages (only you see it), then **publish** or **unpublish**
@@ -123,8 +123,11 @@ Status words: *Draft only* (never published), *Published* (the site shows exactl
 
 ## Animations
 
-- **Home opening:** corner brackets check the role, name, intro and buttons once per visitor (`src/components/home/OpeningSequence.tsx`, Motion), then the bug game starts (`BugGame.tsx`, a canvas loaded only on the home page). With a mouse the cursor becomes a magnifier over empty space; clicking five bugs shows a message.
-- **Elsewhere:** the timeline draws as you scroll (`Timeline.tsx`); skills highlight where they were used (`SkillHighlighter.tsx`); project titles morph into their page and the theme spreads from its button (View Transitions); the SauceDemo squares fill in (`SuiteGrid.tsx`).
+- **Home opening:** corner brackets check the role, name, intro and buttons once per visitor (`src/components/home/OpeningSequence.tsx`, Motion). Beside the intro, a wireframe browser window turns toward the mouse (`BlueprintScene.tsx`, three.js, loaded only on wide screens with a mouse, when the browser is idle); phones get a still drawing (`BlueprintStill.tsx`).
+- **Bug hunt:** bugs crawl in the empty space of every public page, behind the 3D window too (`src/components/site/PageBugHunt.tsx`, a canvas). A counter in the corner counts the catches, and found bugs stay found for the visit.
+- **Magnifier cursor:** with a mouse the cursor is a small magnifier that enlarges the page under it (`magnifier-lens.ts`: a copy of the page in an aria-hidden, inert layer, lined up on the element under the mouse). Over a link or button it wraps around the control's border. The dashboard has the same cursor without the bugs. Text fields keep the normal cursor.
+- **Scrolling:** the header's coverage bar fills as you read (`CoverageBar.tsx`); the About text fills in word by word (`WordReveal.tsx`, CSS scroll-driven animation); the timeline draws itself (`Timeline.tsx`).
+- **Elsewhere:** skills highlight where they were used (`SkillHighlighter.tsx`); pages wipe in, project titles morph into their page and the theme spreads from its button (View Transitions); the featured project and certification cards tilt toward the mouse (`TiltCards.tsx`); the SauceDemo squares fill in (`SuiteGrid.tsx`).
 - **Reduced motion** gives a still version of everything. Decorative layers are hidden from screen readers.
 
 ## Public pages and caching

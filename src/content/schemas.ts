@@ -82,5 +82,10 @@ export const SiteSettingsData = z.object({
   cvMediaId: z.string().nullable(),
   portraitMediaId: z.string().nullable(),
   portraitAlt: text,
+  /** The letters at the top left of every page; a logo image, when there is one, replaces them. */
+  logoText: text.max(12, "Keep the logo text to 12 characters or fewer.").optional(),
+  logoMediaId: z.string().nullable().optional(),
+  /** The browser tab's icon; the default icon is used when there is none. */
+  faviconMediaId: z.string().nullable().optional(),
 });
 export type SiteSettingsData = z.infer<typeof SiteSettingsData>;
