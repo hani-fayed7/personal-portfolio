@@ -43,8 +43,7 @@ test.describe("Bug hunt across the whole page", () => {
       const hunt = new PageBugHunt(page);
       await new HomePage(page).goto();
       await expect(hunt.counter).toHaveText("0 of 40 bugs found");
-      await page.mouse.wheel(0, 900);
-      await page.waitForTimeout(200);
+      await hunt.scrollTo(900);
 
       const [bug] = await hunt.visibleBugs();
       await page.mouse.click(bug.x, bug.y);
@@ -65,8 +64,7 @@ test.describe("Bug hunt across the whole page", () => {
       const height = await page.evaluate(() => document.documentElement.scrollHeight);
       for (let sweep = 0; sweep < 3 && !(await hunt.counter.innerText()).startsWith("All"); sweep += 1) {
         for (let top = 0; top < height; top += 450) {
-          await page.evaluate((y) => window.scrollTo(0, y), top);
-          await page.waitForTimeout(120);
+          await hunt.scrollTo(top);
           for (const bug of await hunt.visibleBugs()) await page.mouse.click(bug.x, bug.y);
         }
       }
@@ -148,9 +146,8 @@ test.describe("Bug hunt across the whole page", () => {
     // Then words further down the page, below the sticky header.
     for (const text of ["Education", "Languages", "Featured project"]) {
       const target = page.getByText(text, { exact: true }).first();
-      await target.scrollIntoViewIfNeeded();
-      await page.mouse.wheel(0, -120);
-      await page.waitForTimeout(300);
+      // Near the middle of the window, clear of the sticky header.
+      await hunt.scrollTo(await target.evaluate((element) => element.getBoundingClientRect().top + window.scrollY - window.innerHeight / 2));
       const box = (await target.boundingBox())!;
       const point = { x: Math.round(box.x + 10), y: Math.round(box.y + box.height / 2) };
       await page.mouse.move(point.x, point.y, { steps: 3 });
@@ -193,8 +190,7 @@ test.describe("Bug hunt across the whole page", () => {
       await expect(hunt.counter).toHaveText("0 of 15 bugs found");
 
       for (let top = 0; top < 6000; top += 600) {
-        await page.evaluate((y) => window.scrollTo(0, y), top);
-        await page.waitForTimeout(120);
+        await hunt.scrollTo(top);
         const [bug] = await hunt.visibleBugs();
         if (bug) {
           await page.touchscreen.tap(bug.x, bug.y);
