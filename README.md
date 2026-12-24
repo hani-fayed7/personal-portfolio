@@ -103,7 +103,7 @@ The tests never touch the development or live database. Locally they use `portfo
 
 Sign in at <http://localhost:3000/admin>. From there you can:
 
-- edit Home and About (name, role, intro, About text, links, portrait)
+- edit Home and About (name, role, intro, About text, links, portrait, the logo at the top left and the browser tab's icon)
 - add, edit, reorder and delete experience, projects, skills, certifications, education and languages
 - link each skill to the jobs and projects where you used it, and to its website
 - save a **draft**, **preview** it on the real pages (only you see it), then **publish** or **unpublish**
@@ -124,7 +124,8 @@ Status words: *Draft only* (never published), *Published* (the site shows exactl
 ## Animations
 
 - **Home opening:** corner brackets check the role, name, intro and buttons once per visitor (`src/components/home/OpeningSequence.tsx`, Motion). Beside the intro, a wireframe browser window turns toward the mouse (`BlueprintScene.tsx`, three.js, loaded only on wide screens with a mouse, when the browser is idle); phones get a still drawing (`BlueprintStill.tsx`).
-- **Bug hunt:** bugs crawl in the empty space of every public page (`src/components/site/PageBugHunt.tsx`, a canvas). With a mouse the cursor becomes a small magnifier over empty space. Three more bugs crawl on the 3D window. A counter in the corner counts the catches, and found bugs stay found for the visit.
+- **Bug hunt:** bugs crawl in the empty space of every public page, behind the 3D window too (`src/components/site/PageBugHunt.tsx`, a canvas). A counter in the corner counts the catches, and found bugs stay found for the visit.
+- **Magnifier cursor:** with a mouse the cursor is a small magnifier that enlarges the page under it (`magnifier-lens.ts`: a copy of the page in an aria-hidden, inert layer, lined up on the element under the mouse). Over a link or button it wraps around the control's border. The dashboard has the same cursor without the bugs. Text fields keep the normal cursor.
 - **Scrolling:** the header's coverage bar fills as you read (`CoverageBar.tsx`); the About text fills in word by word (`WordReveal.tsx`, CSS scroll-driven animation); the timeline draws itself (`Timeline.tsx`).
 - **Elsewhere:** skills highlight where they were used (`SkillHighlighter.tsx`); pages wipe in, project titles morph into their page and the theme spreads from its button (View Transitions); the featured project and certification cards tilt toward the mouse (`TiltCards.tsx`); the SauceDemo squares fill in (`SuiteGrid.tsx`).
 - **Reduced motion** gives a still version of everything. Decorative layers are hidden from screen readers.

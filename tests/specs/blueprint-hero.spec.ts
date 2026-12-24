@@ -14,26 +14,23 @@ test.describe("3D blueprint hero", () => {
   test.describe("on a wide screen with a mouse", () => {
     test.use({ viewport: { width: 1440, height: 900 } });
 
-    test("the 3D window loads, hidden from screen readers, with three bugs to catch", async ({ page }) => {
+    test("the 3D window loads, hidden from screen readers, and never gets in the way of a click", async ({ page }) => {
       const webgl = await page.evaluate(() => Boolean(document.createElement("canvas").getContext("webgl2")));
       test.skip(!webgl, "This browser has no WebGL here (Firefox on the CI machine)");
-      const hunt = new PageBugHunt(page);
       await new HomePage(page).goto();
 
       await expect(page.locator(scene)).toHaveCount(1, { timeout: 8000 });
-      await expect(page.locator("[data-blueprint-scene]")).toHaveAttribute("aria-hidden", "true");
-      await expect(page.locator(still)).toBeHidden();
-      await expect(hunt.counter).toHaveText("0 of 43 bugs found");
-
-      // The scene publishes where its uncaught bugs are on screen (for automated checks).
       const host = page.locator("[data-blueprint-scene]");
-      await expect.poll(async () => JSON.parse((await host.getAttribute("data-bug-screen")) ?? "[]").length).toBe(3);
+      await expect(host).toHaveAttribute("aria-hidden", "true");
+      await expect(page.locator(still)).toBeHidden();
+      // No bugs of its own: the page has its usual 40, and bugs behind the window can be caught.
+      await expect(new PageBugHunt(page).counter).toHaveText("0 of 40 bugs found");
       const box = (await host.boundingBox())!;
-      const [bug] = JSON.parse((await host.getAttribute("data-bug-screen"))!) as { x: number; y: number }[];
-      await page.mouse.click(box.x + bug.x, box.y + bug.y);
-
-      await expect(hunt.counter).toHaveText("1 of 43 bugs found");
-      await expect.poll(async () => JSON.parse((await host.getAttribute("data-bug-screen")) ?? "[]").length).toBe(2);
+      const under = await page.evaluate(
+        ({ x, y }) => document.elementFromPoint(x, y)?.closest("[data-blueprint-scene]") ?? null,
+        { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+      );
+      expect(under).toBeNull();
     });
   });
 

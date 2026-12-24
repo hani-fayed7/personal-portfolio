@@ -12,41 +12,61 @@ export class PageBugHunt {
 
   /**
    * Centres (in window coordinates) of bugs drawn in view. Bugs not yet found are faint,
-   * found ones solid: `which` picks between them by how opaque their pixels are.
+   * found ones solid: `which` picks between them. Each bug is one connected shape (its
+   * strokes are at most a few pixels apart), so a found bug next to an unfound one is never
+   * mistaken for part of it.
    */
   async visibleBugs(which: "unfound" | "found" = "unfound"): Promise<{ x: number; y: number }[]> {
     return this.canvas.evaluate((canvas: HTMLCanvasElement, kind) => {
       const context = canvas.getContext("2d")!;
       const { width, height } = canvas;
       const data = context.getImageData(0, 0, width, height).data;
-      const [min, max] = kind === "unfound" ? [20, 140] : [180, 256];
       const scale = canvas.clientWidth / width;
-      const cell = Math.round(28 / scale);
-      const cells = new Map<string, { x: number; y: number; n: number }>();
-      for (let y = 0; y < height; y += 2) {
-        for (let x = 0; x < width; x += 2) {
-          const alpha = data[(y * width + x) * 4 + 3];
-          if (alpha < min || alpha >= max) continue;
-          const key = `${Math.floor(x / cell)},${Math.floor(y / cell)}`;
-          const entry = cells.get(key) ?? { x: 0, y: 0, n: 0 };
-          entry.x += x;
-          entry.y += y;
-          entry.n += 1;
-          cells.set(key, entry);
+      const step = 2;
+      const columns = Math.ceil(width / step);
+      const rows = Math.ceil(height / step);
+      const alpha = new Uint8Array(columns * rows);
+      for (let y = 0; y < rows; y += 1) {
+        for (let x = 0; x < columns; x += 1) alpha[y * columns + x] = data[(y * step * width + x * step) * 4 + 3];
+      }
+      const seen = new Uint8Array(columns * rows);
+      const reach = Math.ceil(6 / step); // strokes of one bug are never further apart than this
+      const bugs: { x: number; y: number }[] = [];
+      for (let start = 0; start < alpha.length; start += 1) {
+        if (seen[start] || alpha[start] < 20) continue;
+        const queue = [start];
+        seen[start] = 1;
+        let sumX = 0;
+        let sumY = 0;
+        let count = 0;
+        let strongest = 0;
+        while (queue.length) {
+          const cell = queue.pop()!;
+          const cx = cell % columns;
+          const cy = (cell - cx) / columns;
+          sumX += cx;
+          sumY += cy;
+          count += 1;
+          strongest = Math.max(strongest, alpha[cell]);
+          for (let dy = -reach; dy <= reach; dy += 1) {
+            for (let dx = -reach; dx <= reach; dx += 1) {
+              const nx = cx + dx;
+              const ny = cy + dy;
+              if (nx < 0 || ny < 0 || nx >= columns || ny >= rows) continue;
+              const next = ny * columns + nx;
+              if (!seen[next] && alpha[next] >= 20) {
+                seen[next] = 1;
+                queue.push(next);
+              }
+            }
+          }
         }
+        // Ignore tiny specks (anti-aliasing); a found bug has solid pixels, an unfound one none.
+        if (count <= 6) continue;
+        const found = strongest >= 180;
+        if ((kind === "found") === found) bugs.push({ x: (sumX / count) * step * scale, y: (sumY / count) * step * scale });
       }
-      const clusters: { x: number; y: number; n: number }[] = [];
-      for (const entry of cells.values()) {
-        const point = { x: entry.x / entry.n, y: entry.y / entry.n };
-        const near = clusters.find((other) => Math.hypot(other.x - point.x, other.y - point.y) * scale < 30);
-        if (near) {
-          near.x = (near.x * near.n + point.x * entry.n) / (near.n + entry.n);
-          near.y = (near.y * near.n + point.y * entry.n) / (near.n + entry.n);
-          near.n += entry.n;
-        } else clusters.push({ ...point, n: entry.n });
-      }
-      // Ignore tiny specks (anti-aliasing), keep bug-sized clusters.
-      return clusters.filter((cluster) => cluster.n > 6).map((cluster) => ({ x: cluster.x * scale, y: cluster.y * scale }));
+      return bugs;
     }, which);
   }
 
@@ -64,5 +84,29 @@ export class PageBugHunt {
 
   async snapshot(): Promise<string> {
     return this.canvas.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  }
+
+  /**
+   * For a failure message: every bug still not found, scrolled into view, with what is
+   * under it on the page and where the header ends.
+   */
+  async describeUnfound(): Promise<string> {
+    const lines: string[] = [];
+    const height = await this.page.evaluate(() => document.documentElement.scrollHeight);
+    for (let top = 0; top < height; top += 300) {
+      await this.page.evaluate((y) => window.scrollTo(0, y), top);
+      await this.page.waitForTimeout(150);
+      for (const bug of await this.visibleBugs()) {
+        lines.push(
+          await this.page.evaluate(({ x, y }) => {
+            const path: string[] = [];
+            for (let node = document.elementFromPoint(x, y); node && path.length < 4; node = node.parentElement) path.push(node.tagName.toLowerCase());
+            const header = document.querySelector("header")?.getBoundingClientRect();
+            return `bug at (${Math.round(x)}, ${Math.round(y)}) with the page scrolled to ${Math.round(scrollY)}: under it ${path.join(" < ")}; header ends at ${Math.round(header?.bottom ?? 0)}`;
+          }, bug),
+        );
+      }
+    }
+    return lines.join("\n");
   }
 }

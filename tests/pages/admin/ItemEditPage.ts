@@ -44,6 +44,8 @@ export class ItemEditPage extends AdminShell {
   }
 
   async fill(values: Record<string, string>) {
+    // Typing before React has taken over the form can mix the new text with the old.
+    await this.page.locator("form[data-ready]").first().waitFor();
     for (const [label, value] of Object.entries(values)) await this.field(label).fill(value);
   }
 

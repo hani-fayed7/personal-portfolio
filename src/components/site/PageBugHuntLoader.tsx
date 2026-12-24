@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 // Loaded in the browser only, after the page itself.
 const PageBugHunt = dynamic(() => import("./PageBugHunt"), { ssr: false });
 
-export function PageBugHuntLoader() {
-  return <PageBugHunt />;
+/** The bug hunt and its magnifier cursor; `bugs={false}` gives the cursor alone. */
+export function PageBugHuntLoader({ bugs = true }: { bugs?: boolean }) {
+  return <PageBugHunt bugs={bugs} />;
 }

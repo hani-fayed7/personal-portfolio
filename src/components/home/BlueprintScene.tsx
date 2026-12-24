@@ -4,10 +4,10 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 // The 3D hero: a wireframe "system under test", a browser window drawn in blueprint
-// lines with a test checklist on its screen, floating over a faint grid. It turns
-// slowly and tilts toward the pointer. Three bugs crawl on its screen; clicking one
-// catches it and adds to the page-wide counter. Desktop only (loaded after the page is ready),
-// paused off screen or in a hidden tab, drawn once (still) with reduced motion.
+// lines with a test checklist on its screen, floating over the page's own grid. It turns
+// slowly and tilts toward the pointer. It never takes clicks, so the page's bugs behind it
+// can still be caught. Desktop only (loaded after the page is ready), paused off screen
+// or in a hidden tab, drawn once (still) with reduced motion.
 
 function lines(points: number[][], material: THREE.LineBasicMaterial) {
   const geometry = new THREE.BufferGeometry().setFromPoints(points.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
@@ -33,48 +33,6 @@ function circle(cx: number, cy: number, r: number, z: number, steps = 18) {
   return points;
 }
 
-/** A bug drawn on a small 2D canvas, used as a sprite texture. */
-function bugTexture(color: string) {
-  const size = 64;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  const context = canvas.getContext("2d")!;
-  context.translate(size / 2, size / 2);
-  context.scale(2.4, 2.4);
-  context.strokeStyle = color;
-  context.fillStyle = color;
-  context.lineWidth = 1.5;
-  context.lineCap = "round";
-  context.beginPath();
-  context.ellipse(0, 2, 4.2, 5.6, 0, 0, Math.PI * 2);
-  context.stroke();
-  context.beginPath();
-  context.arc(0, -5.6, 2.3, 0, Math.PI * 2);
-  context.fill();
-  context.beginPath();
-  for (const side of [-1, 1]) {
-    context.moveTo(side * 3.8, -1);
-    context.lineTo(side * 7.4, -3.4);
-    context.moveTo(side * 4.2, 2);
-    context.lineTo(side * 8, 2);
-    context.moveTo(side * 3.8, 5);
-    context.lineTo(side * 7, 8);
-  }
-  context.stroke();
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
-
-const FOUND_KEY = "hf-bugs3d";
-const BUG_COUNT = 3;
-
-/** Tells the page-wide counter about the bugs on the 3D window. */
-function announce(found: number) {
-  (window as unknown as { hfExtraBugs: { total: number; found: number } }).hfExtraBugs = { total: BUG_COUNT, found };
-  window.dispatchEvent(new Event("hf:extra-bugs"));
-}
-
 export default function BlueprintScene() {
   const host = useRef<HTMLDivElement>(null);
 
@@ -84,7 +42,6 @@ export default function BlueprintScene() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const style = getComputedStyle(document.documentElement);
     const accent = () => new THREE.Color(style.getPropertyValue("--accent").trim() || "#0068c9");
-    const ink = () => new THREE.Color(style.getPropertyValue("--muted").trim() || "#566174");
 
     // Some browsers have WebGL turned off or unavailable. The 3D window is decoration, so
     // it is simply left out rather than letting the error take down the page.
@@ -104,7 +61,6 @@ export default function BlueprintScene() {
 
     const strong = new THREE.LineBasicMaterial({ color: accent() });
     const soft = new THREE.LineBasicMaterial({ color: accent(), transparent: true, opacity: 0.45 });
-    const faint = new THREE.LineBasicMaterial({ color: ink(), transparent: true, opacity: 0.18 });
 
     const device = new THREE.Group();
     // Window frame with depth, toolbar, three dots, an address bar.
@@ -133,35 +89,6 @@ export default function BlueprintScene() {
     }
     scene.add(device);
 
-    // Three bugs crawl on the screen of the window. Clicking one catches it.
-    const style2 = getComputedStyle(document.documentElement);
-    const inkTexture = bugTexture(style2.getPropertyValue("--ink").trim() || "#0a1220");
-    const foundTexture = bugTexture(style2.getPropertyValue("--accent").trim() || "#0068c9");
-    const saved = (() => {
-      try {
-        return new Set<number>(JSON.parse(sessionStorage.getItem(FOUND_KEY) ?? "[]"));
-      } catch {
-        return new Set<number>();
-      }
-    })();
-    const bounds = { left: x0 + 0.3, right: x0 + w - 0.3, top: y0 - 0.5, bottom: y0 - h + 0.25 };
-    const bugs = Array.from({ length: BUG_COUNT }, (_, index) => {
-      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: saved.has(index) ? foundTexture : inkTexture, transparent: true }));
-      sprite.scale.set(0.26, 0.26, 1);
-      sprite.position.set(bounds.left + (index + 0.5) * ((bounds.right - bounds.left) / BUG_COUNT), bounds.bottom + 0.4 + index * 0.45, 0.16);
-      device.add(sprite);
-      const angle = index * 2.1 + 0.4;
-      return { sprite, found: saved.has(index), vx: Math.cos(angle) * 0.25, vy: Math.sin(angle) * 0.25 };
-    });
-    announce(saved.size);
-
-    // A faint floor grid under it.
-    const grid = new THREE.GridHelper(12, 24, faint.color, faint.color);
-    (grid.material as THREE.Material).transparent = true;
-    (grid.material as THREE.Material).opacity = 0.14;
-    grid.position.y = -1.9;
-    scene.add(grid);
-
     const resize = () => {
       const { width, height } = element.getBoundingClientRect();
       renderer.setSize(width, height, false);
@@ -179,38 +106,7 @@ export default function BlueprintScene() {
     };
     let frame = 0;
     let visible = true;
-    let lastTime = performance.now();
-    let lastPublish = 0;
-    const projected = new THREE.Vector3();
-    // Where the uncaught bugs are on screen, relative to the scene (read by automated checks).
-    const publish = () => {
-      const box = element.getBoundingClientRect();
-      const points = bugs
-        .filter((bug) => !bug.found)
-        .map((bug) => {
-          bug.sprite.getWorldPosition(projected).project(camera);
-          return { x: Math.round(((projected.x + 1) / 2) * box.width), y: Math.round(((1 - projected.y) / 2) * box.height) };
-        });
-      element.dataset.bugScreen = JSON.stringify(points);
-    };
-    const crawl = (seconds: number) => {
-      for (const bug of bugs) {
-        if (bug.found) continue;
-        const p = bug.sprite.position;
-        p.x += bug.vx * seconds;
-        p.y += bug.vy * seconds;
-        if (p.x < bounds.left || p.x > bounds.right) bug.vx *= -1;
-        if (p.y < bounds.bottom || p.y > bounds.top) bug.vy *= -1;
-        bug.sprite.material.rotation = Math.atan2(bug.vy, bug.vx) - Math.PI / 2;
-      }
-    };
     const render = (time: number) => {
-      crawl(Math.min((time - lastTime) / 1000, 0.05));
-      lastTime = time;
-      if (time - lastPublish > 250) {
-        publish();
-        lastPublish = time;
-      }
       device.rotation.y += (target.x - 0.35 + Math.sin(time / 4000) * 0.12 - device.rotation.y) * 0.04;
       device.rotation.x += (target.y + 0.08 - device.rotation.x) * 0.04;
       device.position.y = Math.sin(time / 1600) * 0.06;
@@ -223,40 +119,7 @@ export default function BlueprintScene() {
     };
     device.rotation.set(0.08, -0.35, 0);
     renderer.render(scene, camera);
-    publish();
     sync();
-
-    // Catch a bug: find the sprite under the pointer.
-    const raycaster = new THREE.Raycaster();
-    const pointerNdc = new THREE.Vector2();
-    const bugAt = (event: PointerEvent | MouseEvent) => {
-      const box = renderer.domElement.getBoundingClientRect();
-      pointerNdc.set(((event.clientX - box.left) / box.width) * 2 - 1, -((event.clientY - box.top) / box.height) * 2 + 1);
-      raycaster.setFromCamera(pointerNdc, camera);
-      const hit = raycaster.intersectObjects(bugs.filter((bug) => !bug.found).map((bug) => bug.sprite))[0];
-      return hit ? bugs.find((bug) => bug.sprite === hit.object) : undefined;
-    };
-    const onCanvasMove = (event: PointerEvent) => {
-      renderer.domElement.style.cursor = bugAt(event) ? "pointer" : "";
-    };
-    const onCanvasClick = (event: MouseEvent) => {
-      const bug = bugAt(event);
-      if (!bug) return;
-      bug.found = true;
-      bug.sprite.material.map = foundTexture;
-      bug.sprite.material.needsUpdate = true;
-      const found = bugs.flatMap((item, index) => (item.found ? [index] : []));
-      try {
-        sessionStorage.setItem(FOUND_KEY, JSON.stringify(found));
-      } catch {
-        // Storage blocked: still counts for this page view.
-      }
-      announce(found.length);
-      renderer.render(scene, camera);
-      publish();
-    };
-    renderer.domElement.addEventListener("pointermove", onCanvasMove, { passive: true });
-    renderer.domElement.addEventListener("click", onCanvasClick);
 
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -285,18 +148,13 @@ export default function BlueprintScene() {
       theme.disconnect();
       window.removeEventListener("pointermove", onPointer);
       document.removeEventListener("visibilitychange", sync);
-      renderer.domElement.removeEventListener("pointermove", onCanvasMove);
-      renderer.domElement.removeEventListener("click", onCanvasClick);
       scene.traverse((object) => {
         if (object instanceof THREE.LineSegments) object.geometry.dispose();
-        if (object instanceof THREE.Sprite) object.material.dispose();
       });
-      inkTexture.dispose();
-      foundTexture.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     };
   }, []);
 
-  return <div ref={host} data-blueprint-scene="" aria-hidden="true" data-bug-avoid="" className="pointer-events-auto h-full w-full" />;
+  return <div ref={host} data-blueprint-scene="" aria-hidden="true" className="pointer-events-none h-full w-full" />;
 }

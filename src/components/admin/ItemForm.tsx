@@ -47,6 +47,11 @@ export function ItemForm({ action, fields, values: saved, options }: Props) {
   useEffect(() => {
     form.current?.reset();
   }, [savedKey]);
+  // Marks the form as ready once React has taken it over (automated checks wait for this
+  // before typing, so typing never races the page starting up).
+  useEffect(() => {
+    form.current?.setAttribute("data-ready", "");
+  }, []);
   // After a failed save, show what was typed (React clears a form once it is submitted).
   const values: Record<string, unknown> =
     state.status === "invalid"

@@ -125,9 +125,9 @@ html[data-theme-switch]::view-transition-new(root) {
   }
 }
 
-/* Page-wide bug hunt: the cursor becomes the magnifier over empty space. */
+/* Page-wide bug hunt: with a mouse the cursor is the magnifier (text fields keep their own cursor). */
 html[data-lens="on"],
-html[data-lens="on"] body {
+html[data-lens="on"] * {
   cursor: none;
 }
 
