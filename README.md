@@ -4,7 +4,7 @@ The source of [hanifayed.me](https://hanifayed.me): a portfolio for a QA enginee
 
 Built with Next.js 16, TypeScript, Tailwind CSS, MariaDB (Drizzle ORM), Better Auth and Playwright.
 
-> **Status:** phase 3 (admin dashboard). Animations arrive in phase 4, the live test results in phase 5.
+> **Status:** phase 4 (animations). The live test results arrive in phase 5, the Hostinger launch in phase 6.
 
 ## What you need
 
@@ -120,6 +120,12 @@ Status words: *Draft only* (never published), *Published* (the site shows exactl
 - Forgot the password? Use "Forgot your password?" on the login page. Locally the email appears in Mailpit.
 - Logins are limited to 5 attempts a minute per IP address.
 - Every admin page and action checks the session on the server.
+
+## Animations
+
+- **Home opening:** corner brackets check the role, name, intro and buttons once per visitor (`src/components/home/OpeningSequence.tsx`, Motion), then the bug game starts (`BugGame.tsx`, a canvas loaded only on the home page). With a mouse the cursor becomes a magnifier over empty space; clicking five bugs shows a message.
+- **Elsewhere:** the timeline draws as you scroll (`Timeline.tsx`); skills highlight where they were used (`SkillHighlighter.tsx`); project titles morph into their page and the theme spreads from its button (View Transitions); the SauceDemo squares fill in (`SuiteGrid.tsx`).
+- **Reduced motion** gives a still version of everything. Decorative layers are hidden from screen readers.
 
 ## Public pages and caching
 

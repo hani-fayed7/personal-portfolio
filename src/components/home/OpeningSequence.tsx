@@ -94,7 +94,7 @@ export function OpeningSequence() {
           <Bracket corner="br" />
           <motion.span
             data-check-mark=""
-            className="absolute -top-6 left-0 font-mono text-xs text-accent"
+            className="absolute -top-6 right-0 font-mono text-xs text-accent"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: index * STEP + 0.18, duration: 0.12 }}
