@@ -1,11 +1,13 @@
 import type { SiteSettingsData } from "@/content/schemas";
+import { BugGameLoader } from "./BugGameLoader";
 import { OpeningSequence } from "./OpeningSequence";
 
 export function Opening({ site }: { site: SiteSettingsData }) {
   const [first, ...rest] = site.name.split(" ");
   return (
     <section aria-labelledby="opening-name" className="blueprint-grid relative">
-      <div className="mx-auto max-w-6xl px-5 pb-20 pt-16 md:px-10 md:pb-28 md:pt-24">
+      <BugGameLoader />
+      <div className="relative z-10 mx-auto max-w-6xl px-5 pb-20 pt-16 md:px-10 md:pb-28 md:pt-24">
         <p data-check-target="role" className="w-fit text-lg text-ink-2 md:text-xl">
           {site.role}
         </p>
