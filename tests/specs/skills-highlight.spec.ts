@@ -17,6 +17,7 @@ test.describe("Skill highlighting", () => {
     await new Opening(page).markSeen();
     home = new HomePage(page);
     await home.goto();
+    await home.skillsReady();
   });
 
   test("hovering a skill marks the jobs and projects where it was used and dims the rest", async ({ page }) => {

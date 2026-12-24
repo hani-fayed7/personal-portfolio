@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ViewTransition } from "react";
 import type { ProjectData } from "@/content/schemas";
 import { button } from "@/components/ui/styles";
 import { Section } from "./Section";
@@ -24,7 +25,9 @@ function FeaturedProject({ project }: { project: Project }) {
       </p>
       <h3 className="mt-5 text-3xl font-bold tracking-tight md:text-4xl">
         <Link href={`/projects/${project.slug}`} className="transition-colors hover:text-accent">
-          {project.title}
+          <ViewTransition name={`project-${project.slug}`} share="morph" default="none">
+            <span className="inline-block">{project.title}</span>
+          </ViewTransition>
         </Link>
       </h3>
       <p className="mt-4 max-w-3xl text-lg text-ink-2">{project.summary}</p>
@@ -63,7 +66,9 @@ export function ProjectsSection({ projects }: { projects: Project[] }) {
             <article className="max-w-3xl">
               <h3 className="text-3xl font-bold tracking-tight md:text-4xl">
                 <Link href={`/projects/${project.slug}`} className="transition-colors hover:text-accent">
-                  {project.title}
+                  <ViewTransition name={`project-${project.slug}`} share="morph" default="none">
+                    <span className="inline-block">{project.title}</span>
+                  </ViewTransition>
                 </Link>
               </h3>
               <p className="mt-4 text-lg text-ink-2">{project.summary}</p>

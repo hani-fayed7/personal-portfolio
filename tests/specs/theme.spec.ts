@@ -7,7 +7,7 @@ test.describe("Light and dark themes", () => {
     const home = new HomePage(page);
     await home.goto();
 
-    expect(await home.header.theme()).toBe("light");
+    await expect.poll(() => home.header.theme()).toBe("light");
     await expect(home.header.themeButton).toHaveAccessibleName("Switch to dark theme");
   });
 
@@ -16,11 +16,11 @@ test.describe("Light and dark themes", () => {
     await home.goto();
 
     await home.header.themeButton.click();
-    expect(await home.header.theme()).toBe("dark");
+    await expect.poll(() => home.header.theme()).toBe("dark");
     await expect(home.header.themeButton).toHaveAccessibleName("Switch to light theme");
 
     await home.header.themeButton.click();
-    expect(await home.header.theme()).toBe("light");
+    await expect.poll(() => home.header.theme()).toBe("light");
   });
 
   test("the chosen theme is remembered on the next visit", async ({ page }) => {
@@ -30,7 +30,7 @@ test.describe("Light and dark themes", () => {
 
     await page.reload();
 
-    expect(await home.header.theme()).toBe("dark");
+    await expect.poll(() => home.header.theme()).toBe("dark");
     await expect(home.header.themeButton).toHaveAccessibleName("Switch to light theme");
   });
 });

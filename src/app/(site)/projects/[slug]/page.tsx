@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { ViewTransition } from "react";
 import { SuiteGrid } from "@/components/project/SuiteGrid";
 import { getProjectBySlug, getProjects } from "@/content/public";
 import { button } from "@/components/ui/styles";
@@ -31,16 +31,11 @@ function Block({ id, title, children }: { id: string; title: string; children: R
 }
 
 // Projects published after the build aren't prerendered, so their address is
-// request-time data: the content streams in inside Suspense.
-export default function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
-  return (
-    <Suspense fallback={<div className="mx-auto w-full max-w-6xl flex-1 px-5 pt-16 md:px-10" aria-busy="true" />}>
-      <ProjectContent params={params} />
-    </Suspense>
-  );
-}
+// request-time data. The page waits for it (no fallback), which keeps the title
+// morph from the project list working: the page renders in the same step as the click.
+export const instant = false;
 
-async function ProjectContent({ params }: { params: PageProps<"/projects/[slug]">["params"] }) {
+export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
   const project = await getProjectBySlug((await params).slug);
   if (!project) notFound();
 
@@ -52,7 +47,9 @@ async function ProjectContent({ params }: { params: PageProps<"/projects/[slug]"
       <Link href="/#projects" className="text-ink-2 underline-offset-4 hover:underline">
         All projects
       </Link>
-      <h1 className="mt-8 max-w-4xl text-5xl font-bold leading-[0.95] tracking-tight md:text-7xl">{project.title}</h1>
+      <ViewTransition name={`project-${project.slug}`} share="morph" default="none">
+        <h1 className="mt-8 max-w-4xl text-5xl font-bold leading-[0.95] tracking-tight md:text-7xl">{project.title}</h1>
+      </ViewTransition>
       <p className="mt-8 max-w-3xl text-xl leading-snug text-ink-2 md:text-2xl">{project.summary}</p>
       <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
         <p className="font-mono text-sm text-muted">{project.tools.join(", ")}</p>

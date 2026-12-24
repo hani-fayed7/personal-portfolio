@@ -39,6 +39,11 @@ export class HomePage {
     return this.section("skills").locator("[data-skill-id]").filter({ hasText: new RegExp(`^\\s*${name}\\s*$`) });
   }
 
+  /** Resolves once the skill highlighting is listening (the page is interactive). */
+  async skillsReady() {
+    await this.page.locator("[data-skill-summary][data-ready=true]").waitFor({ state: "attached" });
+  }
+
   /** The button that highlights where a skill was used. */
   skillButton(name: string) {
     return this.section("skills").getByRole("button", { name, exact: true });

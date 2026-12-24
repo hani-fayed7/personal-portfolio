@@ -98,3 +98,40 @@ html[data-highlighting] [data-highlight="match"] h3 {
     transition: none;
   }
 }
+
+/* Theme switch: the new theme is revealed as a circle (see ThemeToggle), so the root
+   cross-fade is turned off for that transition only. */
+html[data-theme-switch]::view-transition-old(root),
+html[data-theme-switch]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Page transitions (a project title morphing into its page) respect reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* The contact form's check mark draws itself in. */
+@keyframes draw-check {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.draw-check path {
+  stroke-dasharray: 24;
+  animation: draw-check 450ms 120ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .draw-check path {
+    animation: none;
+  }
+}

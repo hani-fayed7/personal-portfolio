@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // Hovering, focusing or tapping a skill marks the jobs and projects where it was used
 // (data-highlight="match") and dims the rest ("dim"), and says so in a polite live line.
@@ -18,6 +18,7 @@ export function describeUse(skill: string, jobs: string[], projects: string[]): 
 
 export function SkillHighlighter() {
   const [summary, setSummary] = useState("");
+  const line = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     let pinned: HTMLElement | null = null;
@@ -104,6 +105,8 @@ export function SkillHighlighter() {
     document.addEventListener("focusout", onFocusOut);
     document.addEventListener("click", onClick);
     document.addEventListener("keydown", onKey);
+    // Marks the page as interactive here (used by tests to know listeners are attached).
+    if (line.current) line.current.dataset.ready = "true";
     return () => {
       document.removeEventListener("mouseover", onOver);
       document.removeEventListener("mouseout", onOut);
@@ -116,7 +119,7 @@ export function SkillHighlighter() {
   }, []);
 
   return (
-    <p data-skill-summary="" aria-live="polite" className="mt-6 min-h-6 text-base text-ink-2">
+    <p ref={line} data-skill-summary="" aria-live="polite" className="mt-6 min-h-6 text-base text-ink-2">
       {summary}
     </p>
   );
