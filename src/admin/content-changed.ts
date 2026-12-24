@@ -15,12 +15,12 @@ export const SETTLE_MS = 3000;
  * Call after anything that changes public content (Server Actions only). The site shows the
  * change straight away, and again from fresh data a moment later (see SETTLE_MS).
  */
-export function publicContentChanged() {
-  updateTag(CONTENT_TAG);
+export function publicContentChanged(tag: string = CONTENT_TAG) {
+  updateTag(tag);
   forgetProjectSlugs();
   after(async () => {
     await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
-    revalidateTag(CONTENT_TAG, { expire: 0 });
+    revalidateTag(tag, { expire: 0 });
     forgetProjectSlugs();
   });
 }

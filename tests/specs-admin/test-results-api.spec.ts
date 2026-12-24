@@ -1,6 +1,7 @@
 import run from "../data/test-run.json";
 import { expect, test } from "../fixtures";
-import { deleteTestRun, testRunChecks } from "../support/database";
+import { TestRunsPage } from "../pages/admin/TestRunsPage";
+import { testRunChecks } from "../support/database";
 
 // The endpoint the Playwright reporter posts each run to. It is the only way results get
 // onto the site, so it must accept only the real secret and only a well-formed run.
@@ -40,7 +41,7 @@ test.describe("Test results endpoint", () => {
       await adminPage.goto("/admin/test-runs");
       await expect(adminPage.getByRole("main").getByRole("row").nth(1)).toContainText("Failed");
     } finally {
-      await deleteTestRun(id);
+      await new TestRunsPage(adminPage).deleteRun("24 Dec 2026, 10:00 UTC");
     }
   });
 });

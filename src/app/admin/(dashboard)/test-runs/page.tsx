@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { listTestRuns } from "@/admin/queries";
+import { deleteTestRun } from "@/admin/test-run-actions";
+import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
 import { requireAdmin } from "@/lib/admin-guard";
 import { formatDateTime } from "@/lib/format-date";
 
@@ -30,7 +32,10 @@ export default async function TestRunsPage() {
                 <th scope="col" className="py-2 pr-4 font-medium">Started</th>
                 <th scope="col" className="py-2 pr-4 font-medium">Passed / failed / skipped</th>
                 <th scope="col" className="py-2 pr-4 font-medium">Time</th>
-                <th scope="col" className="py-2 font-medium">Run</th>
+                <th scope="col" className="py-2 pr-4 font-medium">Run</th>
+                <th scope="col" className="py-2 font-medium">
+                  <span className="sr-only">Delete</span>
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-grid">
@@ -45,7 +50,7 @@ export default async function TestRunsPage() {
                     {run.passed} / {run.failed} / {run.skipped}
                   </td>
                   <td className="py-2 pr-4 font-mono">{Math.round(run.durationMs / 1000)} s</td>
-                  <td className="py-2">
+                  <td className="py-2 pr-4">
                     {run.runUrl ? (
                       <a href={run.runUrl} className="text-accent underline underline-offset-4">
                         Open
@@ -53,6 +58,13 @@ export default async function TestRunsPage() {
                     ) : (
                       "—"
                     )}
+                  </td>
+                  <td className="py-2">
+                    <ConfirmDelete
+                      action={deleteTestRun.bind(null, run.id)}
+                      what={`the run from ${formatDateTime(run.startedAt)}`}
+                      note="The site then shows the run before it. This can't be undone."
+                    />
                   </td>
                 </tr>
               ))}
