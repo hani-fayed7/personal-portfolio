@@ -8,7 +8,7 @@ export function Experience({ jobs }: { jobs: (ExperienceData & { id: string })[]
     <Section id="experience" title="Experience">
       <Timeline className="relative">
         {jobs.map((job) => (
-          <li key={job.id} data-job="" data-experience-id={job.id} className="grid gap-2 md:grid-cols-[13rem_1fr] md:gap-10">
+          <li key={job.id} data-job="" data-experience-id={job.id} data-experience-name={job.company} className="grid gap-2 md:grid-cols-[13rem_1fr] md:gap-10">
             <p className="pt-1 font-mono text-sm text-muted">{formatRange(job.startDate, job.endDate)}</p>
             <div data-job-track="" className="relative border-l border-grid pb-14 pl-7 md:pl-10">
               <span
