@@ -12,8 +12,8 @@ import { useEffect, useRef, useState } from "react";
 // never in React state. Paused in hidden tabs; still with reduced motion. Decorative:
 // hidden from screen readers.
 
-const LENS_RADIUS = 38;
-const LENS_ZOOM = 2;
+const LENS_RADIUS = 26;
+const LENS_ZOOM = 1.8;
 const HIT_RADIUS = 22;
 const ZONE_PADDING = 14;
 /** Anything a bug must stay off, and where clicks belong to the page, not the game. */
@@ -182,7 +182,8 @@ export default function PageBugHunt() {
       const header = document.querySelector("header")?.getBoundingClientRect();
       const headerBottom = header && header.bottom > 0 ? header.bottom : 0;
       context.clearRect(0, 0, window.innerWidth, height);
-      const visible = bugs.filter((bug) => bug.y > top + headerBottom - 20 && bug.y < top + height + 20);
+      // Never under the header: a click there belongs to the header, so such a bug could not be caught.
+      const visible = bugs.filter((bug) => bug.y > top + headerBottom + 12 && bug.y < top + height + 20);
       for (const bug of visible) drawBug(context, bug.x, bug.y - top, bug, bug.found ? colors.accent : colors.ink, bug.found ? 0.9 : 0.22);
       if (pointer.lens) {
         const { x, y } = pointer;
@@ -200,11 +201,11 @@ export default function PageBugHunt() {
         context.restore();
         context.save();
         context.strokeStyle = colors.ink;
-        context.lineWidth = 2;
+        context.lineWidth = 1.6;
         context.beginPath();
         context.arc(x, y, LENS_RADIUS, 0, Math.PI * 2);
         context.stroke();
-        context.lineWidth = 4;
+        context.lineWidth = 3;
         context.lineCap = "round";
         context.beginPath();
         context.moveTo(x + LENS_RADIUS * 0.72, y + LENS_RADIUS * 0.72);
@@ -266,8 +267,25 @@ export default function PageBugHunt() {
       draw();
       setFound((value) => value + 1);
     };
+    // Text can move after the bugs are placed (fonts loading, content appearing). A bug
+    // that ends up under text could be seen but not caught, so move it to a free spot.
+    const relocateCovered = () => {
+      for (const bug of bugs) {
+        if (!blocked(bug.x, bug.y)) continue;
+        for (let attempt = 0; attempt < 80; attempt += 1) {
+          const x = 16 + random() * (pageWidth - 32);
+          const y = bug.y + (random() - 0.5) * 600;
+          if (y > 16 && y < pageHeight - 16 && !blocked(x, y)) {
+            bug.x = x;
+            bug.y = y;
+            break;
+          }
+        }
+      }
+    };
     const onResize = () => {
       measure();
+      relocateCovered();
       draw();
     };
     // When the page scrolls under a still mouse, check again what is under the lens,
@@ -291,6 +309,7 @@ export default function PageBugHunt() {
     theme.observe(html, { attributes: true, attributeFilter: ["data-theme"] });
     const layout = new ResizeObserver(onResize);
     layout.observe(main);
+    void document.fonts?.ready.then(onResize);
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     document.addEventListener("pointerleave", onLeave);
