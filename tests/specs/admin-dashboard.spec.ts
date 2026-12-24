@@ -99,6 +99,22 @@ test.describe("Dashboard theme", () => {
   });
 });
 
+test.describe("Dashboard and the public site", () => {
+  // Preloading a public page from the dashboard can build it at the very moment something is
+  // published, and store the old content. The site is opened only when asked.
+  test("the dashboard doesn't preload the public site", async ({ adminPage }) => {
+    const preloads: string[] = [];
+    adminPage.on("request", (request) => {
+      const url = new URL(request.url());
+      if (!url.pathname.startsWith("/admin") && !url.pathname.startsWith("/_next") && !url.pathname.startsWith("/api") && request.resourceType() !== "document" && !/\.(ico|png|jpe?g|webp|svg|css|js|woff2?)$/.test(url.pathname)) preloads.push(url.pathname + url.search);
+    });
+    await adminPage.goto("/admin");
+    await expect(adminPage.getByRole("link", { name: "View site" })).toBeVisible();
+    await adminPage.waitForTimeout(1500);
+    expect(preloads).toEqual([]);
+  });
+});
+
 test.describe("Dashboard cursor", () => {
   test("the magnifier cursor works here too, without any bugs", async ({ adminPage }) => {
     await adminPage.goto("/admin");

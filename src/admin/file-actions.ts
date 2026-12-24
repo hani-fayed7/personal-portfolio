@@ -1,14 +1,13 @@
 "use server";
 
 import { eq } from "drizzle-orm";
-import { refresh, updateTag } from "next/cache";
+import { refresh } from "next/cache";
 import { db } from "@/db/client";
 import { certifications, media, projects, siteSettings, skills } from "@/db/schema";
-import { CONTENT_TAG } from "@/content/public";
+import { publicContentChanged } from "./content-changed";
 import { SiteSettingsData, type ProjectData } from "@/content/schemas";
 import { requireAdmin } from "@/lib/admin-guard";
 import { checkUpload, extensionFor } from "@/lib/file-type";
-import { forgetProjectSlugs } from "@/lib/project-slugs";
 import { deleteUploadFile, saveUpload } from "@/lib/uploads";
 import type { EditState } from "./actions";
 import { readForm } from "./form-data";
@@ -23,10 +22,6 @@ async function readFile(form: FormData, name: string) {
   return { bytes: new Uint8Array(await file.arrayBuffer()), fileName: file.name };
 }
 
-function contentChanged() {
-  updateTag(CONTENT_TAG);
-  forgetProjectSlugs();
-}
 
 async function siteRow() {
   const [row] = await db.select().from(siteSettings).where(eq(siteSettings.id, "site"));
@@ -58,7 +53,7 @@ export async function saveSite(_previous: EditState, form: FormData): Promise<Ed
     .update(siteSettings)
     .set({ draft: site, ...(publish ? { published: site, publishedAt: new Date() } : {}) })
     .where(eq(siteSettings.id, "site"));
-  if (publish) contentChanged();
+  if (publish) publicContentChanged();
   refresh();
   return { status: "saved", message: publish ? "Published." : "Draft saved." };
 }
@@ -67,7 +62,7 @@ export async function publishSite() {
   await requireAdmin();
   const row = await siteRow();
   await db.update(siteSettings).set({ published: row.draft, publishedAt: new Date() }).where(eq(siteSettings.id, "site"));
-  contentChanged();
+  publicContentChanged();
   refresh();
 }
 
@@ -169,7 +164,7 @@ export async function uploadCv(_previous: UploadState, form: FormData): Promise<
     })
     .where(eq(siteSettings.id, "site"));
   for (const id of old) await removeIfUnused(id);
-  contentChanged();
+  publicContentChanged();
   refresh();
   return { status: "done", message: "New CV uploaded. It's live now." };
 }
@@ -186,7 +181,7 @@ export async function removeCv() {
     })
     .where(eq(siteSettings.id, "site"));
   for (const id of old) await removeIfUnused(id);
-  contentChanged();
+  publicContentChanged();
   refresh();
 }
 

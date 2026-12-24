@@ -52,7 +52,8 @@ export function AdminNav({ unread }: { unread: number }) {
         </ul>
       </nav>
       <div className="flex flex-wrap gap-2">
-        <Link href="/" className={button.secondary}>
+        {/* No preloading: building a public page from here could overlap a publish (see content-changed.ts). */}
+        <Link href="/" prefetch={false} className={button.secondary}>
           View site
         </Link>
         <SignOutButton />
