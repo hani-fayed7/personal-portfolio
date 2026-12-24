@@ -10,6 +10,9 @@ if (!process.env.SEED_ASSETS_DIR) process.env.SEED_ASSETS_DIR = resolve("tests/d
 
 const port = Number(process.env.TEST_PORT ?? 3100);
 const baseURL = process.env.BASE_URL ?? `http://localhost:${port}`;
+// The same build again, started with a database address where nothing listens.
+const downPort = port + 1;
+const downURL = `http://localhost:${downPort}`;
 const isCI = Boolean(process.env.CI);
 
 export default defineConfig({
@@ -40,6 +43,12 @@ export default defineConfig({
       dependencies: ["chromium", "firefox", "webkit"],
     },
     {
+      // The site with its database unreachable: cached pages, clear messages elsewhere.
+      name: "database-down",
+      testDir: "./tests/specs-db-down",
+      use: { ...devices["Desktop Chrome"], baseURL: downURL },
+    },
+    {
       // Last: a password reset signs out every session the other projects use.
       name: "password-reset",
       testDir: "./tests/specs-last",
@@ -49,11 +58,25 @@ export default defineConfig({
   ],
   webServer: process.env.BASE_URL
     ? undefined
-    : {
-        command: "node scripts/test-server.mjs",
-        url: baseURL,
-        reuseExistingServer: !isCI,
-        timeout: 360_000,
-        env: { ...(process.env as Record<string, string>), PORT: String(port) },
-      },
+    : [
+        {
+          command: "node scripts/test-server.mjs",
+          url: baseURL,
+          reuseExistingServer: !isCI,
+          timeout: 360_000,
+          env: { ...(process.env as Record<string, string>), PORT: String(port) },
+        },
+        {
+          command: "node scripts/start-db-down.mjs",
+          url: downURL,
+          reuseExistingServer: !isCI,
+          timeout: 420_000,
+          env: {
+            ...(process.env as Record<string, string>),
+            PORT: String(downPort),
+            WAIT_FOR_URL: baseURL,
+            DATABASE_URL: "mysql://nobody:nothing@127.0.0.1:1/portfolio_test",
+          },
+        },
+      ],
 });
