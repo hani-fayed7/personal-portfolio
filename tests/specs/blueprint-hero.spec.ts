@@ -15,6 +15,8 @@ test.describe("3D blueprint hero", () => {
     test.use({ viewport: { width: 1440, height: 900 } });
 
     test("the 3D window loads, hidden from screen readers, with three bugs to catch", async ({ page }) => {
+      const webgl = await page.evaluate(() => Boolean(document.createElement("canvas").getContext("webgl2")));
+      test.skip(!webgl, "This browser has no WebGL here (Firefox on the CI machine)");
       const hunt = new PageBugHunt(page);
       await new HomePage(page).goto();
 
@@ -32,6 +34,30 @@ test.describe("3D blueprint hero", () => {
 
       await expect(hunt.counter).toHaveText("1 of 43 bugs found");
       await expect.poll(async () => JSON.parse((await host.getAttribute("data-bug-screen")) ?? "[]").length).toBe(2);
+    });
+  });
+
+  test.describe("in a browser without WebGL", () => {
+    test.use({ viewport: { width: 1440, height: 900 } });
+
+    test("the page still works and the 3D window is simply left out", async ({ page }) => {
+      await page.addInitScript(() => {
+        const original = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+          if (type.startsWith("webgl") || type === "experimental-webgl") return null;
+          return (original as (...args: unknown[]) => RenderingContext | null).call(this, type, ...rest);
+        } as typeof original;
+      });
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      const home = new HomePage(page);
+      await home.goto();
+      await page.waitForTimeout(2500);
+
+      await expect(home.sectionHeading("projects")).toHaveText("Projects");
+      await expect(page.locator(scene)).toHaveCount(0);
+      await expect(new PageBugHunt(page).counter).toHaveText("0 of 40 bugs found");
+      expect(errors).toEqual([]);
     });
   });
 

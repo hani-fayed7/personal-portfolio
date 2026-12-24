@@ -86,7 +86,14 @@ export default function BlueprintScene() {
     const accent = () => new THREE.Color(style.getPropertyValue("--accent").trim() || "#0068c9");
     const ink = () => new THREE.Color(style.getPropertyValue("--muted").trim() || "#566174");
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
+    // Some browsers have WebGL turned off or unavailable. The 3D window is decoration, so
+    // it is simply left out rather than letting the error take down the page.
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
+    } catch {
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     element.appendChild(renderer.domElement);
     renderer.domElement.setAttribute("aria-hidden", "true");
