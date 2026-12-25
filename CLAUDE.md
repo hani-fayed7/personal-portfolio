@@ -10,7 +10,7 @@ Hani Fayed's QA-engineer portfolio: Next.js 16 (App Router, Cache Components) + 
 
 From `AGENTS.md`: APIs and conventions differ from older versions. Read the bundled docs in `node_modules/next/dist/docs/` before using a Next API. Things that already bit this project:
 
-- `cacheComponents: true`: request-time data (`params` for paths not prerendered, `headers()`, `searchParams`) must sit inside `<Suspense>`, or the route errors at request time. Project pages use `export const instant = false` instead, so the title can morph from the project list.
+- `cacheComponents: true`: request-time data (`params` for paths not prerendered, `headers()`, `searchParams`) must sit inside `<Suspense>`, or the route errors at request time. Project pages use `export const instant = false` instead, so they appear in one step.
 - A `notFound()` that runs after streaming starts returns **200** (with `noindex`). Real 404s for unknown projects therefore come from `src/proxy.ts`.
 - Middleware is `src/proxy.ts` (`export function proxy`, Node runtime).
 - `updateTag()` only works in Server Actions; `refresh()` re-renders the current route after an action.
@@ -28,6 +28,7 @@ npm run db:seed        # load CV content + files from SEED_ASSETS_DIR; refuses i
 npm run admin:create   # one-time admin (info@hanifayed.me); prompts for a password, or reads ADMIN_PASSWORD
 npm run db:generate    # new migration after editing src/db/schema
 npm run db:migrate
+npm run journey:pictures   # still pictures of the 3D objects, from the running dev site
 npm run lint
 npx next typegen && npx tsc --noEmit   # type check (route types come from typegen)
 npm run test:unit      # Vitest: tests/unit
@@ -54,6 +55,10 @@ Playwright starts `scripts/test-server.mjs`, which empties the `portfolio_test` 
 
 **Dashboard.** `src/admin/registry.ts` describes each list-type content (table, schema, form fields, list title, public path). The generic list, add and edit pages under `src/app/admin/(dashboard)/[type]/` and the actions in `src/admin/actions.ts` work from it. Home and About (`site-fields.ts`), files (`file-actions.ts`) and messages (`message-actions.ts`) have their own actions. Every admin page and every action starts with `requireAdmin()` (`src/lib/admin-guard.ts`); `proxy.ts` only does a fast session-cookie check. Edit forms use `useActionState`; on a failed save the action returns the submitted values, because React clears a form after submission.
 
+**Home page: the journey.** `src/app/(site)/page.tsx` turns published content into stops (`makeJourney` in `src/components/journey/content.ts`) and renders `Journey.tsx`. All text is server-rendered HTML (`Stops.tsx`); the 3D world (`engine.ts`, three.js, a dynamic import) is drawn behind it from the scroll position and never moves the scrollbar itself. `fly.ts` is the camera's path, `line.ts` the blue line, `models.ts` one builder per object, `kit.ts` shared shapes and materials. Three layouts: wide (`(min-width: 900px) and (min-height: 560px)`, the same rule in `Journey.tsx` and `journey.css`), narrow, and `data-view="still"` with pictures from `public/journey` (reduced motion, no WebGL, failed download, lost graphics card, or too slow per `pace.ts`). The header reaches the journey through `guide.ts`. The project and job sheet (`DetailSheet.tsx`, `use-sheet.ts`) adds a history step, so Back closes it. Jobs and projects have an optional `object` field (`stopObjects` in `src/content/schemas.ts`); after adding or changing an object run `npm run journey:pictures`. The approved look is the Git tag `fly-approved`: don't change it without asking Hani.
+
+**Site layouts.** `(site)/layout.tsx` has the header, preview bar and magnifier; `(site)/(pages)/layout.tsx` adds the footer for every page but the home page. `<main>` comes from `Main.tsx`, never around the footer. A page wipe (`PageWipe`) only starts when it is the outermost new element. Shared site styles are in `src/components/site/site.css`.
+
 **Files.** Uploads are saved under `UPLOADS_DIR` with random names (`src/lib/uploads.ts`) and recorded in `media`. The type is checked from the first bytes (`src/lib/file-type.ts`; 5 MB limit). `/media/[id]` serves only files that published content uses, `/admin/media/[id]` serves any file to the admin, and `/cv` serves the current CV. A replaced CV goes live at once; a new portrait, logo image, site icon or project image is part of the draft. The site icon is served by `src/app/favicon.ico/route.ts` (the default is `public/default-icon.ico`).
 
 **Security headers** are set in `next.config.ts`. No nonces (pages are prerendered), so scripts and styles need `'unsafe-inline'`; nothing else may load from other origins. Zod runs with `jitless` so it never probes for `eval`. Share-card fonts live in `src/assets/fonts` and are traced into the standalone build.
@@ -63,7 +68,7 @@ Playwright starts `scripts/test-server.mjs`, which empties the `portfolio_test` 
 ## Tests
 
 - Page Object Model in `tests/pages` (dashboard objects in `tests/pages/admin`), data in `tests/data/*.json`, shared fixtures in `tests/fixtures.ts`. The `adminPage` fixture signs in through the auth API.
-- Playwright projects: `chromium` (without 3D: the home page then shows its still version), `firefox`, `webkit` (`tests/specs`, parallel; public pages and read-only admin checks), `chromium-3d` (only tests tagged `@3d`, one at a time, because a 3D page without a graphics card takes every processor core), then `admin-edits` (`tests/specs-admin`, Chromium, one worker; each test creates and deletes its own items), then `password-reset` (`tests/specs-last`, last, because a reset signs out every session). `database-down` (`tests/specs-db-down`) runs against a second server on port 3101 (`scripts/start-db-down.mjs`, same build, unreachable `DATABASE_URL`).
+- Playwright projects: `chromium` (without 3D: the home page then shows its still version), `firefox`, `webkit` (`tests/specs`, parallel; public pages and read-only admin checks), `chromium-3d` (only tests tagged `@3d`, one at a time and after the browser projects, because a 3D page without a graphics card takes every processor core; `--no-deps` runs it alone), then `admin-edits` (`tests/specs-admin`, Chromium, one worker; each test creates and deletes its own items), then `password-reset` (`tests/specs-last`, last, because a reset signs out every session). `database-down` (`tests/specs-db-down`) runs against a second server on port 3101 (`scripts/start-db-down.mjs`, same build, unreachable `DATABASE_URL`).
 - The fixtures give each test its own `X-Forwarded-For`, so login and contact rate limits don't leak between tests.
 - Next adds its own `role="alert"` route announcer to every page: scope alert and status locators to `getByRole("main")`.
 - Wait for a Server Action's response (a POST carrying a `next-action` header) when an earlier confirmation could still be on screen.
