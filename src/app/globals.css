@@ -52,39 +52,12 @@ body {
   outline-offset: 3px;
 }
 
-/* The faint measuring grid behind the home opening. */
-.blueprint-grid {
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 32px 32px;
-  background-position: -1px -1px;
-}
-
 html {
   scroll-behavior: smooth;
 }
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-}
-
-/* Skill highlighting: related jobs and projects stand out, the rest dim. */
-[data-experience-id],
-[data-project-id] {
-  transition: opacity 200ms ease;
-}
-html[data-highlighting] [data-highlight="dim"] {
-  opacity: 0.3;
-}
-html[data-highlighting] [data-highlight="match"] h3 {
-  color: var(--accent);
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-experience-id],
-  [data-project-id] {
-    transition: none;
   }
 }
 
@@ -96,7 +69,7 @@ html[data-theme-switch]::view-transition-new(root) {
   mix-blend-mode: normal;
 }
 
-/* Page transitions (a project title morphing into its page) respect reduced motion. */
+/* Page transitions respect reduced motion. */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(*),
   ::view-transition-new(*),
@@ -129,29 +102,6 @@ html[data-theme-switch]::view-transition-new(root) {
 html[data-lens="on"],
 html[data-lens="on"] * {
   cursor: none;
-}
-
-/* About text: words fill from muted to ink as the paragraph scrolls up through the window.
-   Both colours pass contrast on their own, so every in-between state does too. */
-@keyframes word-fill {
-  from {
-    color: var(--muted);
-  }
-  to {
-    color: var(--ink);
-  }
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .word-reveal {
-      view-timeline-name: --word-reveal;
-    }
-    .word-reveal [data-word] {
-      animation: word-fill linear both;
-      animation-timeline: --word-reveal;
-      animation-range: cover calc(10% + var(--i) / var(--words) * 35%) cover calc(18% + var(--i) / var(--words) * 35%);
-    }
-  }
 }
 
 /* Page wipe: the old page fades quickly, the new one is uncovered from left to right
