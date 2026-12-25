@@ -4,7 +4,7 @@ For the agent that takes over this project from the previous one. Read it first,
 
 **Keep this file current.** Hani asked for it to always be up to date. Update "Where things stand" and "Next step" whenever a pull request merges, a decision is made, or work stops partway. Replace old text instead of adding a log; Git keeps the history. This repository is public: no secrets, no phone number, no location, no personal email address in here.
 
-Last updated: 2026-12-24.
+Last updated: 2026-12-25.
 
 ## Where things stand
 
@@ -12,6 +12,16 @@ Last updated: 2026-12-24.
 - The current branch is `redesign`, started from `main`. So far it holds only this handover and the plan update; it has no pull request yet.
 - Phase 6 (launch on Hostinger) is **on hold** at Hani's request until the redesign below is done. Nothing is deployed; the site only runs on Hani's computer.
 - The repository is public. Hani asked whether it has to be; the answer given was no, with a recommendation to keep it public (a private repository on a free account loses the protection on `main`). Hani has not decided to change it.
+
+## Asked on 2026-12-25: a free test copy on GitHub
+
+Hani wants the site on GitHub for free, deployed by GitHub Actions on every push or merge to `main`, for testing only.
+
+- GitHub Pages is switched on with "GitHub Actions" as its source. Nothing is published yet. The address will be <https://hani-fayed7.github.io/personal-portfolio/>.
+- Pages serves plain files only, so the dashboard, login and contact form can't run there. Hani was told this and asked to choose: a public-pages-only copy on Pages (recommended), or the full site on a free host elsewhere. **Not answered yet.**
+- Published content in the development database is the same as the starting content in `src/db/seed/cv-content.ts`, so a workflow can build the copy from the seed. The real photos and CV are not in the repository.
+- Things to solve for Pages: the site lives under `/personal-portfolio`, `/media`, `/cv` and `/favicon.ico` are server routes, images go through Next's optimiser, and server actions and `src/proxy.ts` rule out a plain static export.
+- Free GitHub accounts can only use Pages while the repository is public.
 
 ## Next step: redesign the site
 
