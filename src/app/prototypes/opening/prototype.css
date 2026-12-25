@@ -1,0 +1,617 @@
+/* The picker: copied from the prototype skill, not part of the design. */
+.proto-picker {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.82);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+    0 8px 24px rgba(0, 0, 0, 0.24),
+    0 2px 6px rgba(0, 0, 0, 0.12);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 13px;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.proto-picker-highlight {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* The slide is enabled only after first paint (data-ready), so load doesn't animate. */
+.proto-picker[data-ready] .proto-picker-highlight {
+  transition:
+    transform 250ms cubic-bezier(0.23, 1, 0.32, 1),
+    width 250ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-picker[data-ready] .proto-picker-highlight { transition: none; }
+}
+
+.proto-picker-item {
+  position: relative; /* sits above the highlight */
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.55);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    color 150ms ease-out,
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .proto-picker-item:hover {
+    color: rgba(255, 255, 255, 0.85);
+  }
+}
+
+.proto-picker-item:active {
+  transform: scale(0.97);
+}
+
+.proto-picker-item:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.4);
+  outline-offset: 2px;
+}
+
+.proto-picker-item[data-active] {
+  color: #fff;
+}
+
+.proto-picker-divider {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.proto-picker-replay {
+  padding: 0 10px;
+  font-size: 14px;
+}
+
+.proto-picker[data-position="top"] {
+  bottom: auto;
+  top: 24px;
+}
+
+/* ---- Shared by the three versions ------------------------------------------------ */
+
+:root {
+  --proto-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --proto-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.proto-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: max(calc(100svh - 72px), 37rem);
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: -1px -1px;
+}
+.proto-bar {
+  position: relative;
+}
+.proto-press {
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+/* Outlines of where each part belongs. */
+.proto-ghost {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: transparent;
+  transition: opacity 400ms var(--proto-out);
+}
+.proto-ghost * {
+  color: transparent !important;
+}
+.proto-ghost [data-part^="letter"] {
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.proto-ghost :is([data-part^="button-"]:not([data-part$="label"]), [data-part="theme"], [data-part^="menu"], [data-part="logo"], [data-part="role"], [data-part^="word"]) {
+  background: none !important;
+  border: 0 !important;
+  outline: 1px dashed color-mix(in srgb, var(--accent) 38%, transparent);
+  outline-offset: -1px;
+  border-radius: 3px;
+}
+
+/* The checks. */
+.proto-runner {
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  padding: 14px;
+  box-shadow:
+    0 1px 2px rgb(10 18 32 / 0.05),
+    0 12px 32px -12px rgb(10 18 32 / 0.18);
+}
+.proto-run {
+  min-width: 9.75rem;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--paper);
+  font-size: 15px;
+  font-weight: 600;
+  transition:
+    transform 140ms var(--proto-out),
+    background-color 150ms ease;
+}
+.proto-run[data-phase="fixed"] {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 28%, transparent);
+}
+.proto-run:disabled {
+  background: color-mix(in srgb, var(--accent) 60%, var(--paper));
+}
+.proto-run:not(:disabled):active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .proto-run:not(:disabled, [data-phase="fixed"]):hover {
+    background: color-mix(in srgb, var(--accent) 86%, var(--ink));
+  }
+  .proto-run[data-phase="fixed"]:hover {
+    background: var(--grid);
+  }
+}
+.proto-checks {
+  margin-top: 12px;
+  border-top: 1px solid var(--grid);
+  font-size: 14px;
+  line-height: 1.3;
+}
+.proto-checks li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 33px;
+  border-bottom: 1px solid var(--grid);
+  color: var(--ink-2);
+}
+.proto-checks li[data-state="waiting"] {
+  color: var(--muted);
+}
+.proto-mark {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--muted);
+}
+.proto-mark path {
+  stroke-dasharray: 24;
+  animation: proto-draw 220ms var(--proto-out) both;
+}
+[data-state="fail"] > .proto-mark {
+  color: var(--fail);
+}
+[data-state="pass"] > .proto-mark {
+  color: var(--pass);
+}
+@keyframes proto-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.proto-got {
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--fail);
+  white-space: nowrap;
+}
+.proto-fix {
+  display: grid;
+  align-items: center;
+  justify-items: end;
+  min-height: 28px;
+  margin-right: -6px;
+  padding: 0 6px;
+  border-radius: 6px;
+}
+.proto-fix > * {
+  grid-area: 1 / 1;
+}
+.proto-fix-word {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  opacity: 0;
+}
+.proto-fix:focus-visible > .proto-got {
+  opacity: 0;
+}
+.proto-fix:focus-visible > .proto-fix-word {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .proto-checks li:hover .proto-fix > .proto-got {
+    opacity: 0;
+  }
+  .proto-checks li:hover .proto-fix > .proto-fix-word {
+    opacity: 1;
+  }
+}
+.proto-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.proto-skip {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Where the panel sits: a card at the top right, a strip under the header on phones. */
+.proto-card {
+  position: absolute;
+  z-index: 20;
+  top: 5.75rem;
+  right: max(2.5rem, calc((100% - 72rem) / 2 + 2.5rem));
+  width: 21.5rem;
+}
+@media (max-width: 1023px) {
+  .proto-card {
+    position: relative;
+    inset: auto;
+    top: auto;
+    right: auto;
+    width: auto;
+    margin: 0 20px;
+  }
+  .proto-checks {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .proto-mark path {
+    animation: none;
+  }
+}
+
+/* ---- Collapse -------------------------------------------------------------------- */
+
+.proto-collapse .proto-page {
+  position: relative;
+  z-index: 10;
+}
+.proto-collapse .proto-ghost {
+  opacity: 0;
+}
+.proto-collapse[data-broken] .proto-ghost {
+  opacity: 1;
+}
+.proto-collapse [data-loose="yes"] {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  will-change: transform;
+}
+.proto-collapse[data-holding],
+.proto-collapse[data-holding] * {
+  cursor: grabbing !important;
+}
+.proto-window,
+.proto-window-ghost {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .proto-window,
+  .proto-window-ghost {
+    display: block;
+    position: absolute;
+    right: max(2.5rem, calc((100% - 72rem) / 2 + 2.5rem));
+    bottom: 3rem;
+    width: 21.5rem;
+    aspect-ratio: 360 / 236;
+  }
+  .proto-window {
+    z-index: 11;
+  }
+  .proto-window-ghost {
+    opacity: 0;
+    border-radius: 3px;
+    outline: 1px dashed color-mix(in srgb, var(--accent) 38%, transparent);
+    transition: opacity 400ms var(--proto-out);
+  }
+  .proto-collapse[data-broken] .proto-window-ghost {
+    opacity: 1;
+  }
+}
+
+/* ---- Inspector ------------------------------------------------------------------- */
+
+.proto-track {
+  height: calc(260svh);
+  overflow-anchor: none;
+}
+.proto-track[data-done] {
+  height: auto;
+}
+.proto-inspector {
+  position: sticky;
+  top: 0;
+  height: max(calc(100svh - 72px), 37rem);
+}
+.proto-track[data-done] .proto-inspector {
+  position: relative;
+}
+.proto-table {
+  position: absolute;
+  inset: 0 22rem 0 0;
+  perspective: 1700px;
+  perspective-origin: 50% 40%;
+}
+.proto-sheet {
+  --tilt: 0;
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: 50% 46%;
+  background-color: color-mix(in srgb, var(--paper) calc(var(--tilt) * 100%), transparent);
+  outline: 1px solid color-mix(in srgb, var(--accent) calc(var(--tilt) * 45%), transparent);
+  box-shadow: 0 60px 90px -50px rgb(10 18 32 / calc(var(--tilt) * 0.35));
+}
+.proto-sheet .proto-page {
+  position: relative;
+}
+.proto-sheet .proto-page,
+.proto-sheet .proto-page * {
+  transform-style: preserve-3d;
+}
+.proto-rulers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+.proto-sheet .proto-ghost {
+  opacity: var(--tilt);
+  transition: none;
+}
+.proto-sheet [data-part="line-0"] {
+  transform-origin: 0 100%;
+}
+.proto-sheet .proto-page [data-part="button-0"],
+.proto-sheet .proto-page [data-part="button-1"] {
+  white-space: nowrap;
+}
+.proto-scan {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+.proto-scan::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 90px;
+  background: linear-gradient(to top, color-mix(in srgb, var(--accent) 16%, transparent), transparent);
+}
+.proto-ruler {
+  position: absolute;
+  inset: 0 auto auto 0;
+  color: var(--fail);
+  opacity: 0;
+  pointer-events: none;
+}
+.proto-ruler[data-ok="true"] {
+  color: var(--pass);
+}
+.proto-ruler-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 0;
+  border-top: 1.5px solid currentColor;
+  transform-origin: 0 0;
+}
+.proto-ruler-bar::before,
+.proto-ruler-bar::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  height: 11px;
+  border-left: 1.5px solid currentColor;
+}
+.proto-ruler-bar::before {
+  left: 0;
+}
+.proto-ruler-bar::after {
+  right: 0;
+}
+.proto-ruler-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: currentColor;
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.proto-ruler-label::first-line {
+  color: var(--paper);
+}
+.proto-dock {
+  position: absolute;
+  z-index: 20;
+  inset: 0 0 0 auto;
+  width: 22rem;
+  padding: 20px;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--paper);
+}
+.proto-dock .proto-checks li {
+  min-height: 42px;
+}
+@media (max-width: 1023px) {
+  .proto-inspector {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+  }
+  .proto-table {
+    position: relative;
+    inset: auto;
+    flex: 1;
+  }
+  .proto-dock {
+    position: relative;
+    inset: auto;
+    width: auto;
+    padding: 12px 20px;
+    border-width: 0 0 1px;
+  }
+}
+
+/* ---- Infested -------------------------------------------------------------------- */
+
+.proto-infested .proto-page {
+  position: relative;
+  z-index: 10;
+}
+.proto-infested .proto-page [data-part] {
+  position: relative;
+}
+.proto-infested[data-on-bug],
+.proto-infested[data-on-bug] * {
+  cursor: pointer !important;
+}
+.proto-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.proto-scene {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .proto-scene {
+    display: block;
+    position: absolute;
+    z-index: 5;
+    right: max(1rem, calc((100% - 72rem) / 2));
+    top: 25.5rem;
+    bottom: 0;
+    width: 27rem;
+  }
+}
+.proto-broken {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 15;
+  border: 1.5px solid var(--fail);
+  border-radius: 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms var(--proto-out);
+}
+.proto-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms var(--proto-out);
+}
+.proto-cursor[data-on] {
+  opacity: 1;
+}
+.proto-cursor svg {
+  position: absolute;
+  left: -2px;
+  top: -1px;
+  transition: transform 110ms var(--proto-out);
+  transform-origin: 0 0;
+}
+.proto-cursor[data-press] svg {
+  transform: scale(0.84);
+}
+.proto-cursor-ring {
+  position: absolute;
+  left: -26px;
+  top: -26px;
+  width: 52px;
+  height: 52px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.4);
+}
+.proto-cursor[data-press] .proto-cursor-ring {
+  opacity: 0.9;
+  transform: scale(1);
+  transition:
+    transform 150ms var(--proto-out),
+    opacity 60ms linear;
+}
+.proto-cursor-name {
+  position: absolute;
+  left: 20px;
+  top: 22px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--paper);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+}

@@ -25,7 +25,13 @@ Hani's answer to what is wrong today (2026-12-25): the site looks static, basic 
 
 Direction suggested to Hani, **not approved yet**: one story, "this site shipped with bugs". Each bug is breaking something real on the page; catching it (or pressing the button) repairs that element and turns its check green. The checks measure the page live in the visitor's browser, so nothing shown is made up. One button that changes from "Run tests" to "Fix everything". The HTML stays correct and only transforms make it look broken; there is always a way to skip; reduced motion shows the finished site.
 
-Suggested next action: Hani runs `/emil:prototype` (only the user can start that skill) for the opening screen, with three versions: Collapse (everything has fallen), Inspector (slightly wrong, with measurements), Infested (bugs cause the damage). Tools: Motion and three.js, which are already installed; matter-js only if the falling version is chosen.
+**Prototypes built, waiting for Hani's choice** (2026-12-25). Three working versions of the opening at <http://localhost:3000/prototypes/opening> (keys 1, 2, 3, arrows, R to replay), in `src/app/prototypes/opening/`:
+
+- *Collapse*: everything falls into a heap; pieces can be dragged back; matter-js physics.
+- *Inspector*: eight small mistakes; scrolling (or the button) tips the page into 3D and corrects them one by one, with rulers.
+- *Infested*: six 3D beetles (three.js, `bug-model.ts`) each break one thing; catching one repairs it; "Fix everything" sends a self-moving "Test runner" cursor.
+
+Shared by all: `shared.tsx` (the page, the live checks, the Run tests button). The checks measure the real elements. The page returns 404 in production and nothing in the real site imports it. matter-js is a development dependency, only for Collapse: remove it if that version isn't chosen. After the choice: `/emil:prototype keep <name>` or `riff <name>` (only Hani can start that skill), build the winner into the site, then delete the prototype folder. The real site's magnifier cursor and page-wide bug hunt are not in the prototypes; decide what happens to them. `/emil:choreograph` is the suggested next skill.
 
 How to go on:
 
