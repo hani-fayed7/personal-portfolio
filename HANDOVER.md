@@ -27,7 +27,9 @@ Direction suggested to Hani, **not approved yet**: one story, "this site shipped
 
 **First round of prototypes** (Collapse, Inspector, Infested; commit `67b38ec`). Hani's answer: likes all three and wants them mixed. Fallen pieces are fun to play with, but nobody can tell where each one belongs; the inspector's rulers are very nice; bugs that keep breaking things are a good idea, but they were far too big. Hani also wants a **completely new look**: new interface, brand and colours, nothing kept from today's.
 
-**Second round, waiting for Hani's choice** (2026-12-25). One mixed behaviour in three new looks, at <http://localhost:3000/prototypes/opening> (keys 1, 2, 3, arrows, R to replay), in `src/app/prototypes/opening/`:
+**Hani's answer to the second round** (2026-12-25): does not like the colours or the brand look of any of the three, so new ones are needed. Scrolling must also fix things, not only the button: Hani wants one full journey down the whole site, with a good experience. An Impeccable critique of the prototypes (`/impeccable:impeccable critique`) was started the same day; its findings feed the next round. That plugin wants a `PRODUCT.md` (who the site is for, what it must achieve) before a new look: write it with Hani, and keep private details out.
+
+**Second round** (2026-12-25), looks rejected; Hani has not commented on the behaviour yet, apart from the scrolling. One mixed behaviour in three new looks, at <http://localhost:3000/prototypes/opening> (keys 1, 2, 3, arrows, R to replay), in `src/app/prototypes/opening/`:
 
 - *Crash test* (`CrashTest.tsx`): signal yellow and black, extra-wide Archivo, crash-test markers on letters and on their places, two test balls to throw.
 - *Specimen* (`Specimen.tsx`): a museum drawer. Sage and deep green, Young Serif with Hanken Grotesk; six kinds of beetle, and caught ones stay on show in a tray.
