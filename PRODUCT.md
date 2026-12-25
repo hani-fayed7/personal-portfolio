@@ -39,7 +39,7 @@ What Hani says sets them apart, all true and usable:
 - Voice: plain English, sentence case. No "results-driven" or "passionate".
 - The magnifier cursor stays: small, enlarging the page under it, and becoming the border of any button it is over.
 - Bugs that visitors can catch stay. So do pixel rulers, picking pieces up, and the page tipping into 3D.
-- Binding wishes for the new look (2026-12-25): light and calm; precise and modern; broken but readable on arrival; creative, but not too much. Rejected: yellow and black, sage green with a serif, indigo with rainbow colours, and the earlier blue "Blueprint" look.
+- Binding wishes for the new look (2026-12-25): light and calm; precise and modern; broken but readable on arrival; creative, but not too much. Colours and fonts are those of the original website (Hani, 2026-12-25): blue `#0068C9`, Space Grotesk and Space Mono. Rejected: yellow and black, sage green with a serif, indigo with rainbow colours, and pale grey with orange ("Taken apart").
 
 ## Evidence on Hand
 

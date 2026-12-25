@@ -23,8 +23,6 @@ Hani's answer to what is wrong today (2026-12-25): the site looks static, basic 
 - Show automated tests as animation: failing while things are broken, passing once fixed.
 - Perhaps a button to run the tests and another to fix the bugs.
 
-Direction suggested to Hani, **not approved yet**: one story, "this site shipped with bugs". Each bug is breaking something real on the page; catching it (or pressing the button) repairs that element and turns its check green. The checks measure the page live in the visitor's browser, so nothing shown is made up. One button that changes from "Run tests" to "Fix everything". The HTML stays correct and only transforms make it look broken; there is always a way to skip; reduced motion shows the finished site.
-
 **First round of prototypes** (Collapse, Inspector, Infested; commit `67b38ec`). Hani's answer: likes all three and wants them mixed. Fallen pieces are fun to play with, but nobody can tell where each one belongs; the inspector's rulers are very nice; bugs that keep breaking things are a good idea, but they were far too big. Hani also wants a **completely new look**: new interface, brand and colours, nothing kept from today's.
 
 **Hani's answer to the second round** (2026-12-25): rejected the colours and the brand look of all three. Then, in answers to direct questions:
@@ -37,27 +35,30 @@ Direction suggested to Hani, **not approved yet**: one story, "this site shipped
 
 `PRODUCT.md` holds these facts. The Impeccable critique scored the prototypes 23 of 40, with 31 findings, saved in `.impeccable/critique/` on this computer only. The ones to carry over: an early Skip is ignored while the 3D loads; a reload breaks the page again; phones have no menu, no checks, a page that is too wide, and pieces that block swiping; keyboard focus is lost after Run tests, Fix and Skip.
 
-**In progress:** choosing the look from sketches before anything is built (Impeccable `concept-seed`, seed reference `seed:5ca7a14324085eb6`, plugin data sharing switched off by Hani). Candidates: *Eye test* (optician's chart and glass lenses, magenta), *Taken apart* (exploded view, white 3D parts on cool grey, orange only for what is not right yet) and *The usual*. The sketches are in `.impeccable/mocks/decision/` on this computer only. Next: build the scroll journey as a prototype in the chosen look.
+**Third round: "Taken apart", rejected** (Hani, 2026-12-25: "I didn't like it"; no details yet on what). Picked from three sketches, then built as a scroll journey in `src/app/prototypes/journey/` (on this computer only, never committed; <http://localhost:3000/prototypes/journey>): white plates on pale grey, orange for what is out of place, a 3D model of the page as the progress sign. Work on it stopped partway through the fixes from a design review. The parts that work and could be reused: `Part.tsx` and `engine.ts` (pieces that follow the scroll and click into place), `measure.ts` and `checks.ts` (live measuring), `bugs.ts` (3D bugs with real buttons).
 
-**Second round** (2026-12-25), looks rejected; Hani has not commented on the behaviour yet, apart from the scrolling. One mixed behaviour in three new looks, at <http://localhost:3000/prototypes/opening> (keys 1, 2, 3, arrows, R to replay), in `src/app/prototypes/opening/`:
+**What Hani wants now** (2026-12-25), and it replaces the earlier wish for new colours:
 
-- *Crash test* (`CrashTest.tsx`): signal yellow and black, extra-wide Archivo, crash-test markers on letters and on their places, two test balls to throw.
-- *Specimen* (`Specimen.tsx`): a museum drawer. Sage and deep green, Young Serif with Hanken Grotesk; six kinds of beetle, and caught ones stay on show in a tray.
-- *Test card* (`TestCard.tsx`): a TV test pattern. Indigo and colour bars, the name as solid 3D letters (Unbounded), Figtree for text.
+- **The colours and fonts of the original website**: Space Grotesk and Space Mono, blue `#0068C9` (dark theme `#5AB0FF`), tokens in `src/app/globals.css`.
+- The interface redesigned completely, as a **journey through scrolling, animation and 3D**.
+- The magnifier mouse pointer stays, with the way it turns into a button's border.
+- As a prototype, not in the real website.
+- Sites Hani named as inspiration: <https://two26.studio/>, <https://pixa-teq.com/>, <https://kiabai.me/>.
 
-The behaviour, the same in all three (`engine.ts` for movement, `mix.tsx` for the page parts, checks and buttons): small bugs gnaw letters loose until the page falls down. A piece in the hand lights up its place and a ruler counts the distance; let go nearby, or just click it, and it goes home. Until they are caught, bugs go for pieces that were put back. "Run tests" shows six live checks, each can be fixed alone, and "Fix everything" sends a cursor after the bugs, then tips the page into 3D and measures every piece into place. Scrolling on or Skip leaves a repaired page. Reduced motion gets the finished page, with working checks.
+Three looks invented here were built and rejected, so do not build a fourth from imagination: start from real sites, and agree on the direction first. Not known yet: whether the broken-then-fixed story stays. The older round in `src/app/prototypes/opening/` is rejected too. Both routes return 404 in production, and nothing in the real site imports them.
 
-The page returns 404 in production and nothing in the real site imports it. matter-js is a development dependency: make it a normal one when a look is built in. Checked in Chromium only, not Firefox or Safari. Not decided yet: a dark theme for the new look, and what happens to today's magnifier cursor and page-wide bug hunt.
-
-**Hani asked whether the chosen version goes across the whole site.** Yes: the prototypes show only the opening (plus an About section with a crooked photo that straightens on scroll). The chosen look then goes across the whole site, each section with its own broken-then-fixed idea.
+**Hani asked whether the chosen version goes across the whole site.** Yes, once a version is chosen.
 
 How to go on:
 
-1. Hani picks a look, or asks for changes. Only Hani can start `/emil:prototype keep <name>` or `riff <name>`; a plain message is enough too.
+1. The research is done (2026-12-25). It recommends **"Follow the bug"**: one white 3D world on the blueprint grid; one thick blue line that the camera follows; a small 3D bug that runs ahead along it and is caught at Contact. Text stays normal HTML. No broken layout, no space theme (PixaTeq has it), no intro to click through. Values to start from: about 12 screens tall; normal browser scrolling; the camera stands still for 70% of the way between two stops and moves in the middle 30%, easing to its place in about 0.5 s; reduced motion and phones get a simple vertical page. Ideas taken: the line that draws itself (Two26), one companion object and one object per stop (PixaTeq), pressing an object to open a project (Kia Bai), the stops (about.senbuzy.com, whose code is open).
+   **Hani chose Fly** (2026-12-25: "really awesome and great") and does not want later changes to spoil it. Two notes from Hani are already in the prototype: the line starts from the tail of the "y" in Fayed and runs back under the name like a signature, with the same height, depth and flat front as the letter where they meet (`line.ts`), and there is no "Turn motion off" button (the computer's own reduced-motion setting still gives the still page). Hani also asked how to show automation tests and things that are buggy and then fixed; suggested, not yet agreed: keep Fly as it is, build it into the real site first, then add those as a separate layer (one small fault on some of the 3D objects that is found, measured and fixed on arrival, and one automation run at the SauceDemo stop, clearly a demonstration). The text never breaks.
+   The approved version is saved in Git with the tag `fly-approved`; `git show fly-approved` always leads back to it. The prototype: `src/app/prototypes/follow-the-bug/`, <http://localhost:3000/prototypes/follow-the-bug>, keys 1 to 3 or the arrows to switch, R to replay. The versions: **Fly** (the camera flies along the line, objects fit together on arrival, text cards scroll past), **Map** (the whole route first, then zoom from stop to stop, text in a fixed column) and **Side** (a cut-open landscape sliding sideways, text written on the ground). All use the published content, the original colours, fonts and magnifier. `engine.ts` runs all three, `views/` holds what differs, `models.ts` the object per stop. Below 900 px wide, the 3D stays in the top half and the text scrolls under it. Reduced motion gives a still page with pictures. Checked: every button, Chromium, Firefox and WebKit, axe in both themes, 60 frames a second on this computer. Not checked: a real phone, a slow computer. Its `lens.ts` is a copy of `magnifier-lens.ts` that can also enlarge the 3D scene.
+   **Probable bug in the real site, found on the way:** the magnifier's lens copies an open `<dialog>`, and that copy takes the Escape key, so Escape should fail to close the dashboard's delete dialog after the mouse has moved. Shown on a bare page in all three browsers, not yet tried in the dashboard. The fix is in the prototype's `lens.ts` (`plain()`): copy dialogs as plain boxes.
 2. Write the redesign plan in `docs/superpowers/plans/`, with the new look and one idea per section, and get it approved before writing product code.
 3. Build it on the `redesign` branch (Phase 5b in `plan.md`), update the tests, then delete the prototype folder. `/emil:choreograph` is the suggested skill for the moving parts.
 4. Content lives in the database and is separate from the look, so nothing has to be entered again. Keep the dashboard working.
-5. The chosen look replaces the visual rules in `CLAUDE.md` (direction "D · Blueprint", fonts, colours). The content rules stay.
+5. The colours and fonts in `CLAUDE.md` stay; its layout rules change with the redesign. The content rules stay.
 
 What is known about Hani's taste, from earlier feedback:
 
