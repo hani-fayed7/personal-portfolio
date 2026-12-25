@@ -19,7 +19,7 @@ Related documents:
 | 4. Animations | Home opening, magnifier and bugs, timeline, skills, transitions | Done, merged (PR #4) |
 | 4b. Creative pass | Bug hunt on the whole page, magnifier cursor, 3D window, page transitions, logo and icon in the dashboard | Done, merged (PR #5) |
 | 5. Polish | Security headers, link previews, error states, accessibility, performance, SEO | Done, merged (PR #6) |
-| 5b. Redesign | New UI/UX, design and look | Three rounds of new looks rejected. Now: original colours and fonts, new interface as a scroll journey with animation and 3D |
+| 5b. Redesign | New UI/UX, design and look | Hani chose "Fly", a 3D scroll journey (Git tag `fly-approved`). [Plan](docs/superpowers/plans/2026-12-25-phase-5b-fly.md) approved, being built |
 | 6. Launch on Hostinger | Test deployment, live database and uploads, domain, nightly check | On hold until the redesign is done, and only after you approve the local version |
 
 ---
