@@ -1,16 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import Collapse from "./Collapse";
-import Infested from "./Infested";
-import Inspector from "./Inspector";
-import type { SiteText } from "./shared";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import CrashTest from "./CrashTest";
+import type { SiteText } from "./mix";
+import Specimen from "./Specimen";
+import TestCard from "./TestCard";
 import "./prototype.css";
 
 const variants = [
-  { name: "Collapse", Variant: Collapse },
-  { name: "Inspector", Variant: Inspector },
-  { name: "Infested", Variant: Infested },
+  { name: "Crash test", Variant: CrashTest },
+  { name: "Specimen", Variant: Specimen },
+  { name: "Test card", Variant: TestCard },
 ];
 
 function requested() {
@@ -18,7 +18,7 @@ function requested() {
   return value >= 1 && value <= variants.length ? value - 1 : 0;
 }
 
-export default function Harness({ site, children }: { site: SiteText; children: ReactNode }) {
+export default function Harness({ site }: { site: SiteText }) {
   const [current, setCurrent] = useState(requested);
   const [run, setRun] = useState(0);
   const picker = useRef<HTMLElement>(null);
@@ -76,7 +76,6 @@ export default function Harness({ site, children }: { site: SiteText; children: 
     <>
       <main key={`${current}-${run}`}>
         <Variant site={site} />
-        {children}
       </main>
       <nav ref={picker} className="proto-picker" aria-label="Prototype variants">
         <span ref={highlight} className="proto-picker-highlight" aria-hidden="true" />

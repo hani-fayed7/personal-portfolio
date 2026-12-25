@@ -7,7 +7,6 @@ export type BugModel = {
   group: THREE.Group;
   /** Moves the legs: `phase` grows with the distance walked, `reach` is how far they swing. */
   walk: (phase: number, reach: number) => void;
-  recolor: (dark: boolean) => void;
   dispose: () => void;
 };
 
@@ -26,11 +25,13 @@ function softShadow() {
   return shadowTexture;
 }
 
-export function makeBug(): BugModel {
+export type BugLook = { shell: string; skin: string; eyes: string; metal?: number };
+
+export function makeBug(look: BugLook): BugModel {
   const group = new THREE.Group();
-  const shell = new THREE.MeshPhysicalMaterial({ roughness: 0.32, metalness: 0.25, clearcoat: 1, clearcoatRoughness: 0.25 });
-  const skin = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.1 });
-  const glow = new THREE.MeshStandardMaterial({ roughness: 0.3 });
+  const shell = new THREE.MeshPhysicalMaterial({ color: look.shell, roughness: 0.3, metalness: look.metal ?? 0.25, clearcoat: 1, clearcoatRoughness: 0.25 });
+  const skin = new THREE.MeshStandardMaterial({ color: look.skin, roughness: 0.55, metalness: 0.1 });
+  const glow = new THREE.MeshStandardMaterial({ color: look.eyes, roughness: 0.3 });
   const ball = new THREE.SphereGeometry(1, 28, 20);
   const add = (material: THREE.Material, x: number, y: number, z: number, sx: number, sy: number, sz: number, turn = 0) => {
     const mesh = new THREE.Mesh(ball, material);
@@ -66,7 +67,7 @@ export function makeBug(): BugModel {
       legs.push({ pivot, side, offset: (index + (side > 0 ? 1 : 0)) % 2 ? Math.PI : 0, rest: side * [0.55, 0.05, -0.55][index] });
     });
   }
-  const shadowMaterial = new THREE.MeshBasicMaterial({ map: softShadow(), transparent: true, depthWrite: false });
+  const shadowMaterial = new THREE.MeshBasicMaterial({ map: softShadow(), transparent: true, depthWrite: false, opacity: 0.7 });
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(82, 104), shadowMaterial);
   shadow.position.set(5, -9, -5);
   shadow.renderOrder = -1;
@@ -81,12 +82,6 @@ export function makeBug(): BugModel {
         leg.pivot.rotation.z = leg.rest + leg.side * swing * reach;
         leg.pivot.rotation.y = -leg.side * Math.max(0, Math.cos(phase + leg.offset)) * reach * 0.5;
       }
-    },
-    recolor(dark) {
-      shell.color.set(dark ? "#3f8fd8" : "#123a6e");
-      skin.color.set(dark ? "#7f93ad" : "#0a1220");
-      glow.color.set(dark ? "#e6ecf5" : "#5ab0ff");
-      shadowMaterial.opacity = dark ? 0.9 : 0.7;
     },
     dispose() {
       ball.dispose();

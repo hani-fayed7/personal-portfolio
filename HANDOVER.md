@@ -9,7 +9,7 @@ Last updated: 2026-12-25.
 ## Where things stand
 
 - Phases 1 to 5 are merged into `main` (pull requests 1 to 6). The last full run was clean here and in CI.
-- The current branch is `redesign`, started from `main`. So far it holds only this handover and the plan update; it has no pull request yet.
+- The current branch is `redesign`, started from `main`. So far it holds the prototypes, this handover and the plan update; it has no pull request yet.
 - Phase 6 (launch on Hostinger) is **on hold** at Hani's request until the redesign below is done. Nothing is deployed; the site only runs on Hani's computer.
 - The repository is public. Hani asked whether it has to be; the answer given was no, with a recommendation to keep it public (a private repository on a free account loses the protection on `main`). Hani has not decided to change it.
 
@@ -25,27 +25,34 @@ Hani's answer to what is wrong today (2026-12-25): the site looks static, basic 
 
 Direction suggested to Hani, **not approved yet**: one story, "this site shipped with bugs". Each bug is breaking something real on the page; catching it (or pressing the button) repairs that element and turns its check green. The checks measure the page live in the visitor's browser, so nothing shown is made up. One button that changes from "Run tests" to "Fix everything". The HTML stays correct and only transforms make it look broken; there is always a way to skip; reduced motion shows the finished site.
 
-**Prototypes built, waiting for Hani's choice** (2026-12-25). Three working versions of the opening at <http://localhost:3000/prototypes/opening> (keys 1, 2, 3, arrows, R to replay), in `src/app/prototypes/opening/`:
+**First round of prototypes** (Collapse, Inspector, Infested; commit `67b38ec`). Hani's answer: likes all three and wants them mixed. Fallen pieces are fun to play with, but nobody can tell where each one belongs; the inspector's rulers are very nice; bugs that keep breaking things are a good idea, but they were far too big. Hani also wants a **completely new look**: new interface, brand and colours, nothing kept from today's.
 
-- *Collapse*: everything falls into a heap; pieces can be dragged back; matter-js physics.
-- *Inspector*: eight small mistakes; scrolling (or the button) tips the page into 3D and corrects them one by one, with rulers.
-- *Infested*: six 3D beetles (three.js, `bug-model.ts`) each break one thing; catching one repairs it; "Fix everything" sends a self-moving "Test runner" cursor.
+**Second round, waiting for Hani's choice** (2026-12-25). One mixed behaviour in three new looks, at <http://localhost:3000/prototypes/opening> (keys 1, 2, 3, arrows, R to replay), in `src/app/prototypes/opening/`:
 
-Shared by all: `shared.tsx` (the page, the live checks, the Run tests button). The checks measure the real elements. The page returns 404 in production and nothing in the real site imports it. matter-js is a development dependency, only for Collapse: remove it if that version isn't chosen. After the choice: `/emil:prototype keep <name>` or `riff <name>` (only Hani can start that skill), build the winner into the site, then delete the prototype folder. The real site's magnifier cursor and page-wide bug hunt are not in the prototypes; decide what happens to them. `/emil:choreograph` is the suggested next skill.
+- *Crash test* (`CrashTest.tsx`): signal yellow and black, extra-wide Archivo, crash-test markers on letters and on their places, two test balls to throw.
+- *Specimen* (`Specimen.tsx`): a museum drawer. Sage and deep green, Young Serif with Hanken Grotesk; six kinds of beetle, and caught ones stay on show in a tray.
+- *Test card* (`TestCard.tsx`): a TV test pattern. Indigo and colour bars, the name as solid 3D letters (Unbounded), Figtree for text.
+
+The behaviour, the same in all three (`engine.ts` for movement, `mix.tsx` for the page parts, checks and buttons): small bugs gnaw letters loose until the page falls down. A piece in the hand lights up its place and a ruler counts the distance; let go nearby, or just click it, and it goes home. Until they are caught, bugs go for pieces that were put back. "Run tests" shows six live checks, each can be fixed alone, and "Fix everything" sends a cursor after the bugs, then tips the page into 3D and measures every piece into place. Scrolling on or Skip leaves a repaired page. Reduced motion gets the finished page, with working checks.
+
+The page returns 404 in production and nothing in the real site imports it. matter-js is a development dependency: make it a normal one when a look is built in. Checked in Chromium only, not Firefox or Safari. Not decided yet: a dark theme for the new look, and what happens to today's magnifier cursor and page-wide bug hunt.
+
+**Hani asked whether the chosen version goes across the whole site.** Yes: the prototypes show only the opening (plus an About section with a crooked photo that straightens on scroll). The chosen look then goes across the whole site, each section with its own broken-then-fixed idea.
 
 How to go on:
 
-1. Hani picks a version of the opening from the prototypes, or changes the direction.
-2. Show two or three directions with visuals, recommend one, and let Hani choose. Don't write product code before they approve a design.
-3. Work on the `redesign` branch. The redesign is Phase 5b in `plan.md`; once Hani approves a direction, write its plan in `docs/superpowers/plans/`.
+1. Hani picks a look, or asks for changes. Only Hani can start `/emil:prototype keep <name>` or `riff <name>`; a plain message is enough too.
+2. Write the redesign plan in `docs/superpowers/plans/`, with the new look and one idea per section, and get it approved before writing product code.
+3. Build it on the `redesign` branch (Phase 5b in `plan.md`), update the tests, then delete the prototype folder. `/emil:choreograph` is the suggested skill for the moving parts.
 4. Content lives in the database and is separate from the look, so nothing has to be entered again. Keep the dashboard working.
-5. The visual rules in `CLAUDE.md` (direction "D · Blueprint", fonts, colours) may be replaced by whatever Hani approves. The content rules stay.
+5. The chosen look replaces the visual rules in `CLAUDE.md` (direction "D · Blueprint", fonts, colours). The content rules stay.
 
 What is known about Hani's taste, from earlier feedback:
 
 - Likes movement and interaction: asked for research into animated and 3D sites (awwwards.com, app.envato.com, motionsites.ai, omar-fayed.me) and chose the most animated option.
 - Likes the bug hunt. It started in the opening only; Hani asked for it across the whole page.
 - Wanted the magnifier cursor small, always on, enlarging everything, wrapping around buttons, and on the dashboard too.
+- Wants small bugs, and pieces that show where they belong.
 - Removes explanatory hint text and clutter. Chose "Projects" over "Work".
 - May want an interactive or animated idea about tests later. Not real-time, and it must not look like real results.
 
