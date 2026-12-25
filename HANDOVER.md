@@ -9,7 +9,7 @@ Last updated: 2026-12-25.
 ## Where things stand
 
 - Phases 1 to 5 are merged into `main` (pull requests 1 to 6).
-- **Phase 5b, the redesign, is built on the branch `redesign`.** An independent review found six problems, all fixed. Hani asked on 2026-12-25 to open the pull request; **merging still needs Hani's own word**. It follows `docs/superpowers/plans/2026-12-25-phase-5b-fly.md`, which Hani approved. Tasks 1 to 6 and 8 are done. Of task 7, removing the prototypes is left.
+- **Phase 5b, the redesign, is built on the branch `redesign`.** An independent review found six problems, all fixed. It is open as pull request 7 (2026-12-25); **merging still needs Hani's own word**. It follows `docs/superpowers/plans/2026-12-25-phase-5b-fly.md`, which Hani approved. Tasks 1 to 6 and 8 are done. Of task 7, removing the prototypes is left.
 - Phase 6 (launch on Hostinger) is **on hold** at Hani's request until the redesign is merged. Nothing is deployed; the site only runs on Hani's computer.
 - The repository is public. Hani asked whether it has to be; the answer given was no, with a recommendation to keep it public (a private repository on a free account loses the protection on `main`). Hani has not decided to change it.
 
