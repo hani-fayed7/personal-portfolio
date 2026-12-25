@@ -33,6 +33,7 @@ export function Journey({ journey }: { journey: JourneyData }) {
   const root = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const running = useRef<Running | null>(null);
+  const chosen = useRef<{ open: number | null; picked: string | null }>({ open: null, picked: null });
   const narrow = !useMedia(WIDE, true);
   const reduced = useMedia(REDUCED, false);
   const [failed, setFailed] = useState(false);
@@ -65,7 +66,7 @@ export function Journey({ journey }: { journey: JourneyData }) {
   useEffect(() => {
     if (!moving) return;
     const element = root.current!;
-    let ended = false;
+    const stop = new AbortController();
     let timer = 0;
     const canvas = document.createElement("canvas");
     canvas.className = "journey-scene";
@@ -78,9 +79,9 @@ export function Journey({ journey }: { journey: JourneyData }) {
       timer = window.setTimeout(() => setMessage(""), 1900);
     };
     void Promise.all([import("./engine"), import("./space-grotesk-shapes.json"), document.fonts.ready])
-      .then(([{ startJourney }, font]) => {
-        if (ended) return;
-        running.current = startJourney(element, canvas, journey, font.default, narrow, {
+      .then(async ([{ startJourney }, font]) => {
+        if (stop.signal.aborted) return;
+        const world = await startJourney(element, canvas, journey, font.default, narrow, stop.signal, {
           stop: (index) => setArea(stops[index].area),
           ready() {
             element.dataset.ready = "";
@@ -93,11 +94,16 @@ export function Journey({ journey }: { journey: JourneyData }) {
           },
           lost: fail,
         });
+        if (stop.signal.aborted) world.destroy();
+        else running.current = world;
+        // What was opened or pressed while the world was being built.
+        world.setOpen(chosen.current.open !== null);
+        world.pick(chosen.current.picked);
       })
       // No 3D on this computer: the still version has all the same content.
-      .catch(() => !ended && fail());
+      .catch(() => !stop.signal.aborted && fail());
     return () => {
-      ended = true;
+      stop.abort();
       window.clearTimeout(timer);
       running.current?.destroy();
       running.current = null;
@@ -126,10 +132,12 @@ export function Journey({ journey }: { journey: JourneyData }) {
   }, [goTo]);
 
   useEffect(() => {
+    chosen.current.open = open;
     if (open !== null) opened.current = open;
     running.current?.setOpen(open !== null);
   }, [open]);
   useEffect(() => {
+    chosen.current.picked = picked;
     running.current?.pick(picked);
   }, [picked]);
 

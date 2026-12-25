@@ -92,12 +92,32 @@ export const makeRenderer = (canvas?: HTMLCanvasElement) => {
   return renderer;
 };
 
-export function startJourney(root: HTMLElement, canvas: HTMLCanvasElement, journey: Journey, font: FontData, narrow: boolean, events: Events): Running {
+/** Lets the browser handle a click, a key or a scroll before the next piece of work. */
+const breathe = () => new Promise<void>((done) => setTimeout(done));
+
+/**
+ * Builds the world piece by piece, so the page answers in the meantime, and then runs it.
+ * When `signal` stops it halfway, everything made so far is cleaned up.
+ */
+export async function startJourney(root: HTMLElement, canvas: HTMLCanvasElement, journey: Journey, font: FontData, narrow: boolean, signal: AbortSignal, events: Events): Promise<Running> {
   const { stops } = journey;
   const last = stops.length - 1;
   const renderer = makeRenderer(canvas);
-  let palette = readPalette();
   const kit = makeKit();
+  const clear = () => {
+    kit.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss();
+  };
+  const pause = async () => {
+    await breathe();
+    if (signal.aborted || renderer.getContext().isContextLost()) {
+      clear();
+      throw new Error("The 3D world was stopped before it was ready.");
+    }
+  };
+  const builtIn = document.documentElement.dataset.theme;
+  let palette = readPalette();
   kit.recolour(palette);
   const scene = new THREE.Scene();
   const background = new THREE.Color(palette.paper);
@@ -107,12 +127,14 @@ export function startJourney(root: HTMLElement, canvas: HTMLCanvasElement, journ
   let light = lights(scene, palette, SHADOW);
   const { letters, width, tail } = makeLetters(kit, stops[0].title, font, LETTER.size, LETTER.depth);
   const layout = lay(stops.length, tail);
+  await pause();
 
   const floor = gridFloor(kit, palette);
   scene.add(floor.floor, floor.shade);
 
   // The objects.
-  const models = stops.map((stop, index) => {
+  const models: { model: Model; parts: { holder: THREE.Object3D; middle: THREE.Vector3 }[]; inner: THREE.Group; target?: Map<string, THREE.Object3D> }[] = [];
+  for (const [index, stop] of stops.entries()) {
     const model: Model = builders[stop.kind](kit, stop, palette);
     const place = layout.places[index];
     model.group.position.copy(place.position);
@@ -122,8 +144,9 @@ export function startJourney(root: HTMLElement, canvas: HTMLCanvasElement, journ
     if (model.group.children.length) inner.add(...model.group.children.slice());
     model.group.add(inner);
     scene.add(model.group);
-    return { model, parts, inner, target: stop.kind === "skills" ? model.targets : undefined };
-  });
+    models.push({ model, parts, inner, target: stop.kind === "skills" ? model.targets : undefined });
+    await pause();
+  }
   // The name.
   const sign = new THREE.Group();
   sign.add(...letters);
@@ -143,12 +166,16 @@ export function startJourney(root: HTMLElement, canvas: HTMLCanvasElement, journ
   });
   const segments = Math.min(1800, Math.round(total * 5));
   const section = (at: number) => sectionAt(at, marks, total);
+  await pause();
   const route = new THREE.Mesh(kit.keep(makeLine(curve, segments, section, 0.6)), kit.route);
+  await pause();
   const line = new THREE.Mesh(kit.keep(makeLine(curve, segments, section)), kit.blue);
   line.castShadow = true;
   route.receiveShadow = true;
   const tip = new THREE.Mesh(kit.keep(new THREE.SphereGeometry(1, 20, 14)), kit.blue);
   scene.add(route, line, tip);
+
+  await pause();
 
   // The bug.
   const look = () => ({ shell: palette.ink, skin: palette.ink, eyes: palette.accent });
@@ -160,6 +187,19 @@ export function startJourney(root: HTMLElement, canvas: HTMLCanvasElement, journ
   const note = root.querySelector<HTMLElement>("[data-bug-note]");
 
   const camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 0.3, 700);
+
+  // The graphics card prepares the materials and pictures now, not all in the first frame.
+  await renderer.compileAsync(scene, camera);
+  await pause();
+  const pictures = new Set<THREE.Texture>();
+  scene.traverse((object) => {
+    const material = (object as THREE.Mesh).material as THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[] | undefined;
+    for (const each of material ? [material].flat() : []) if (each.map?.image) pictures.add(each.map);
+  });
+  for (const picture of pictures) {
+    renderer.initTexture(picture);
+    await pause();
+  }
   const shot: Shot = { eye: new THREE.Vector3(), look: new THREE.Vector3(), shift: [0, 0], fog: [10, 100] };
 
   const sections = [...root.querySelectorAll<HTMLElement>("[data-stop]")];
@@ -423,7 +463,7 @@ export function startJourney(root: HTMLElement, canvas: HTMLCanvasElement, journ
     before = performance.now();
     frame = requestAnimationFrame(draw);
   };
-  const theme = new MutationObserver(() => {
+  const repaint = () => {
     palette = readPalette();
     kit.recolour(palette);
     background.set(palette.paper);
@@ -435,14 +475,15 @@ export function startJourney(root: HTMLElement, canvas: HTMLCanvasElement, journ
     light.sun.dispose();
     light = lights(scene, palette, SHADOW);
     light.sun.castShadow = shadows;
-  });
+  };
+  const theme = new MutationObserver(repaint);
   theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   const sizes = new ResizeObserver(measure);
   sizes.observe(root);
   sizes.observe(canvas);
   document.addEventListener("visibilitychange", onVisible);
   canvas.addEventListener("webglcontextlost", onLost);
-  renderer.compile(scene, camera);
+  if (document.documentElement.dataset.theme !== builtIn) repaint();
   onVisible();
   events.ready();
 
@@ -462,10 +503,8 @@ export function startJourney(root: HTMLElement, canvas: HTMLCanvasElement, journ
       document.removeEventListener("visibilitychange", onVisible);
       canvas.removeEventListener("webglcontextlost", onLost);
       bug.dispose();
-      kit.dispose();
       light.sun.dispose();
-      renderer.dispose();
-      renderer.forceContextLoss();
+      clear();
     },
   };
 }
