@@ -115,16 +115,15 @@ test.describe("Dashboard and the public site", () => {
 });
 
 test.describe("Dashboard cursor", () => {
-  test("the magnifier cursor works here too, without any bugs", async ({ adminPage }) => {
+  test("the magnifier cursor works here too", async ({ adminPage }) => {
     await adminPage.goto("/admin");
     await new AdminShell(adminPage).heading.waitFor();
     // The cursor loads after the page (its canvas is the sign); then move over the empty
     // margin left of the dashboard.
-    await expect(adminPage.locator("canvas[data-page-bugs]")).toBeAttached();
+    await expect(adminPage.locator("canvas[data-magnifier-ring]")).toBeAttached();
     await adminPage.mouse.move(12, 600, { steps: 3 });
 
     await expect(adminPage.locator("[data-magnifier-lens]")).toBeVisible();
-    await expect(adminPage.locator("[data-bug-counter]")).toHaveCount(0);
     expect(await adminPage.evaluate(() => getComputedStyle(document.body).cursor)).toBe("none");
   });
 
@@ -155,7 +154,7 @@ test.describe("Dashboard cursor", () => {
     await adminPage.goto("/admin/preview?path=%2F&from=%2Fadmin");
     const bar = new PreviewBar(adminPage);
     await expect(bar.exit).toBeVisible();
-    await expect(adminPage.locator("canvas[data-page-bugs]")).toBeAttached();
+    await expect(adminPage.locator("canvas[data-magnifier-ring]")).toBeAttached();
 
     const box = (await bar.exit.boundingBox())!;
     await adminPage.mouse.move(box.x + box.width / 2, box.y + box.height + 60);

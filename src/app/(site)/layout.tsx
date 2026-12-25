@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { PageBugHuntLoader } from "@/components/site/PageBugHuntLoader";
+import { MagnifierLoader } from "@/components/site/MagnifierLoader";
 import { PreviewBar } from "@/components/site/PreviewBar";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteBrand } from "@/components/site/SiteBrand";
@@ -17,7 +17,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         {children}
       </main>
       <SiteFooter />
-      <PageBugHuntLoader />
+      <MagnifierLoader />
       <TiltCards />
     </>
   );

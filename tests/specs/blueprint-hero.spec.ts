@@ -1,7 +1,6 @@
 import { expect, test } from "../fixtures";
 import { HomePage } from "../pages/HomePage";
 import { Opening } from "../pages/Opening";
-import { PageBugHunt } from "../pages/PageBugHunt";
 
 const scene = '[data-blueprint-scene] canvas';
 const still = "[data-blueprint-still]";
@@ -23,8 +22,6 @@ test.describe("3D blueprint hero", () => {
       const host = page.locator("[data-blueprint-scene]");
       await expect(host).toHaveAttribute("aria-hidden", "true");
       await expect(page.locator(still)).toBeHidden();
-      // No bugs of its own: the page has its usual 40, and bugs behind the window can be caught.
-      await expect(new PageBugHunt(page).counter).toHaveText("0 of 40 bugs found");
       const box = (await host.boundingBox())!;
       const under = await page.evaluate(
         ({ x, y }) => document.elementFromPoint(x, y)?.closest("[data-blueprint-scene]") ?? null,
@@ -53,7 +50,6 @@ test.describe("3D blueprint hero", () => {
 
       await expect(home.sectionHeading("projects")).toHaveText("Projects");
       await expect(page.locator(scene)).toHaveCount(0);
-      await expect(new PageBugHunt(page).counter).toHaveText("0 of 40 bugs found");
       expect(errors).toEqual([]);
     });
   });

@@ -100,6 +100,29 @@ test.describe("Editing content", () => {
     await expect(list.row(name)).toHaveCount(0);
   });
 
+  test("Escape closes the delete question, also after the magnifier has been over the page", async ({ adminPage }) => {
+    const name = `Testcert ${marker()}`;
+    const list = new ContentListPage(adminPage, "certifications");
+    const edit = new ItemEditPage(adminPage);
+    await list.goto();
+    await list.addButton().click();
+    await edit.fill({ Name: name });
+    await edit.saveDraft.click();
+    await expect(edit.status()).toHaveText("Draft only");
+
+    // Over empty space the pointer is a magnifier holding a copy of the page.
+    await adminPage.mouse.move(700, 500);
+    await adminPage.mouse.move(720, 520, { steps: 5 });
+    await expect(adminPage.locator("[data-magnifier-lens]")).toHaveCSS("display", "block");
+    await edit.delete.click();
+    await expect(edit.confirmDialog).toBeVisible();
+    await adminPage.keyboard.press("Escape");
+    await expect(edit.confirmDialog).toBeHidden();
+
+    await edit.deleteItem();
+    await expect(list.notice).toHaveText("Deleted.");
+  });
+
   test("items are reordered by dragging, with the mouse or the keyboard, and the order is kept", async ({ adminPage }) => {
     const names = [`Testcert A ${marker()}`, `Testcert B ${marker()}`, `Testcert C ${marker()}`];
     const [first, second, third] = names;
