@@ -7,6 +7,12 @@ const text = z.string().trim();
 const required = text.min(1, "Fill in this field.");
 const url = z.url("Enter a full web address, starting with https://");
 
+/** The 3D object that stands at a job or project on the home page. */
+export const stopObjects = ["payment", "apps", "migration", "login", "meeting", "cart", "application", "robot", "general"] as const;
+export type StopObject = (typeof stopObjects)[number];
+/** Empty or missing means nothing was chosen. */
+const object = z.enum(["", ...stopObjects]).optional();
+
 export const ExperienceData = z
   .object({
     company: required,
@@ -15,6 +21,7 @@ export const ExperienceData = z
     startDate: month,
     endDate: month.nullable(),
     bullets: z.array(required),
+    object,
   })
   .refine((job) => job.endDate === null || job.endDate >= job.startDate, {
     message: "The end date is before the start date.",
@@ -36,6 +43,7 @@ export const ProjectData = z.object({
   highlights: z.array(required),
   links: z.array(z.object({ label: required, url })),
   images: z.array(ProjectImage),
+  object,
 });
 export type ProjectData = z.infer<typeof ProjectData>;
 

@@ -7,6 +7,7 @@ import {
   ProjectData,
   skillGroups,
   SkillData,
+  stopObjects,
 } from "@/content/schemas";
 import { builtInLogoNames } from "@/components/icons/brand-marks";
 import { certifications, education, experiences, languages, projects, skills } from "@/db/schema";
@@ -19,7 +20,7 @@ export type Field =
   | { name: string; label: string; kind: "month"; hint?: string; optional?: boolean }
   | { name: string; label: string; kind: "lines"; hint: string }
   | { name: string; label: string; kind: "links"; hint: string }
-  | { name: string; label: string; kind: "select"; options: { value: string; label: string }[] }
+  | { name: string; label: string; kind: "select"; options: { value: string; label: string }[]; hint?: string }
   | { name: string; label: string; kind: "checkbox"; hint?: string }
   | { name: string; label: string; kind: "skill-links" };
 
@@ -42,6 +43,30 @@ type Definition = {
   publicPath: (data: Record<string, unknown>) => string;
 };
 
+const objectField: Field = {
+  name: "object",
+  label: "3D object",
+  kind: "select",
+  hint: "What stands at this stop on the home page.",
+  options: [
+    { value: "", label: "Choose for me" },
+    ...stopObjects.map((value) => ({
+      value,
+      label: {
+        payment: "Card payment",
+        apps: "Phone apps and a portal",
+        migration: "Data moving between systems",
+        login: "Sign-in form and a lock",
+        meeting: "Meeting room",
+        cart: "Shopping cart",
+        application: "Application form and a bag",
+        robot: "Rescue robot",
+        general: "General",
+      }[value],
+    })),
+  ],
+};
+
 export const contentTypes = {
   experience: {
     label: "Experience",
@@ -59,7 +84,8 @@ export const contentTypes = {
       },
       { name: "startDate", label: "Started", kind: "month" },
       { name: "endDate", label: "Ended", kind: "month", optional: true, hint: "Leave empty if you still work here." },
-      { name: "bullets", label: "What you did", kind: "lines", hint: "One point per line." },
+      { name: "bullets", label: "What you did", kind: "lines", hint: "One point per line. The first three show on the home page, the rest when someone opens the job." },
+      objectField,
     ],
     title: (data) => `${data.role}, ${data.company}`,
     publicPath: () => "/#experience",
@@ -95,7 +121,8 @@ export const contentTypes = {
         kind: "links",
         hint: "One per line: label | web address. A GitHub link becomes the \"Code on GitHub\" button.",
       },
-      { name: "featured", label: "Featured", kind: "checkbox", hint: "Shown first on the home page, in a highlighted panel." },
+      { name: "featured", label: "Featured", kind: "checkbox", hint: "Comes before the other projects on the home page." },
+      objectField,
     ],
     title: (data) => String(data.title),
     publicPath: (data) => `/projects/${data.slug}`,

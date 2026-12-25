@@ -207,4 +207,22 @@ test.describe("Editing content", () => {
     await expect(adminPage.getByRole("checkbox", { name: "QA Automation Engineer, PixaTeq" })).not.toBeChecked();
     await edit.deleteItem();
   });
+
+  test("a job keeps the 3D object chosen for it", async ({ adminPage }) => {
+    const company = `Testco ${marker()}`;
+    const list = new ContentListPage(adminPage, "experience");
+    const edit = new ItemEditPage(adminPage);
+    await list.goto();
+    await list.addButton().click();
+    await edit.fill({ Role: "Tester", Company: company, Started: "2020-01", "What you did": "Tested things." });
+    await expect(edit.field("3D object")).toHaveValue("");
+    await edit.field("3D object").selectOption("Rescue robot");
+    await edit.publishItem();
+
+    await adminPage.reload();
+    await expect(edit.field("3D object")).toHaveValue("robot");
+
+    await edit.deleteItem();
+    await expect(list.notice).toHaveText("Deleted.");
+  });
 });

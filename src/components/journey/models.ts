@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { FontLoader, type FontData } from "three/examples/jsm/loaders/FontLoader.js";
 import { TextGeometry } from "three/examples/jsm/geometries/TextGeometry.js";
 import { brandMarks, jamLayers } from "@/components/icons/brand-marks";
-import type { Stop, StopKind } from "./content";
+import type { Stop, StopKind, StopSkill } from "./content";
 import type { Kit, Palette } from "./kit";
 
 // One object per stop, drawn in code. Each stands on the ground at y = 0, faces +z and is about
@@ -233,11 +233,33 @@ const meeting: Build = (kit) => {
   });
 };
 
+/** Uploaded logos, kept once loaded. */
+const uploaded = new Map<string, Promise<HTMLImageElement | null>>();
+export function loadLogo(src: string) {
+  const known = uploaded.get(src);
+  if (known) return known;
+  const loading = new Promise<HTMLImageElement | null>((done) => {
+    const image = new Image();
+    image.onload = () => done(image);
+    image.onerror = () => done(null);
+    image.src = src;
+  });
+  uploaded.set(src, loading);
+  return loading;
+}
+
 /** A tool's logo on a white tile, or its first letters when there is no logo. */
-function drawLogo(context: CanvasRenderingContext2D, name: string, palette: Palette) {
+function drawLogo(context: CanvasRenderingContext2D, skill: StopSkill, palette: Palette, image: HTMLImageElement | null) {
   const size = context.canvas.width;
   context.fillStyle = palette.body;
   context.fillRect(0, 0, size, size);
+  if (image) {
+    const fit = (size * 0.56) / Math.max(image.naturalWidth || 1, image.naturalHeight || 1);
+    const [w, h] = [(image.naturalWidth || 1) * fit, (image.naturalHeight || 1) * fit];
+    context.drawImage(image, (size - w) / 2, (size - h) / 2, w, h);
+    return;
+  }
+  const name = skill.logo ?? "";
   const mark = brandMarks[name];
   const layers = name === "Jam" ? jamLayers : mark ? [{ d: mark.d, cutout: false }] : [];
   const span = name === "Jam" ? 64 : mark ? Number(mark.viewBox.split(" ")[2]) : 1;
@@ -254,7 +276,7 @@ function drawLogo(context: CanvasRenderingContext2D, name: string, palette: Pale
     context.font = `700 ${size * 0.34}px sans-serif`;
     context.textAlign = "center";
     context.textBaseline = "middle";
-    context.fillText(name.slice(0, 2), size / 2, size / 2);
+    context.fillText(skill.name.slice(0, 2), size / 2, size / 2);
   }
 }
 
@@ -269,14 +291,24 @@ const skills: Build = (kit, stop, palette) => {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 256;
     const context = canvas.getContext("2d")!;
-    drawLogo(context, skill.logo, palette);
+    let colors = palette;
+    let image: HTMLImageElement | null = null;
+    const paint = () => drawLogo(context, skill, colors, image);
+    paint();
     const texture = kit.keep(new THREE.CanvasTexture(canvas));
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = 8;
     painters.push((next) => {
-      drawLogo(context, skill.logo, next);
+      colors = next;
+      paint();
       texture.needsUpdate = true;
     });
+    if (skill.image)
+      void loadLogo(skill.image).then((loaded) => {
+        image = loaded;
+        paint();
+        texture.needsUpdate = true;
+      });
     const face = new THREE.Mesh(kit.keep(new THREE.PlaneGeometry(0.76, 0.76)), kit.keep(new THREE.MeshStandardMaterial({ map: texture, roughness: 0.8 })));
     face.receiveShadow = true;
     face.position.z = 0.172;

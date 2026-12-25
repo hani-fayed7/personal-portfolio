@@ -5,7 +5,7 @@ import { makeBug } from "./bug-model";
 import type { Journey } from "./content";
 import { makeLine, SIDES } from "./line";
 import { makeKit, readPalette, type Kit, type Palette } from "./kit";
-import { builders, makeLetters, type Model } from "./models";
+import { builders, loadLogo, makeLetters, type Model } from "./models";
 import { assemble, FIELD_OF_VIEW, lay, LETTER, sectionAt, SHADOW, shoot, type Shot } from "./fly";
 
 // Turns the scroll position into a place on the journey, and draws the world from there.
@@ -467,6 +467,7 @@ export function startJourney(root: HTMLElement, canvas: HTMLCanvasElement, journ
 
 /** One still picture of every object, for the version without motion. */
 export async function takePictures(journey: Journey): Promise<(string | null)[]> {
+  await Promise.all(journey.stops.flatMap((stop) => stop.skills ?? []).map((skill) => skill.image && loadLogo(skill.image)));
   const renderer = makeRenderer();
   renderer.setSize(720, 540, false);
   const palette = readPalette();
@@ -489,6 +490,8 @@ export async function takePictures(journey: Journey): Promise<(string | null)[]>
     }
     const model = builders[stop.kind](kit, stop, palette);
     scene.add(model.group);
+    // Lets an uploaded logo that has just loaded reach its tile.
+    await Promise.resolve();
     model.tick?.(4, 1);
     (model.group.userData.place as ((caught: number, time: number) => void) | undefined)?.(0, 0);
     renderer.render(scene, camera);
