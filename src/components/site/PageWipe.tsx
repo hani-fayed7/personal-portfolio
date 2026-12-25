@@ -2,8 +2,8 @@ import { ViewTransition } from "react";
 
 /**
  * Wipes a page in from the left when you arrive from another page (see `.wipe` in
- * globals.css). It sits in each page, not the layout: layouts stay mounted, so they
- * never enter or exit. `default="none"` keeps it still for refreshes and Suspense reveals.
+ * globals.css). It only starts when it is the outermost new thing, so it sits in each page
+ * and in the layout they share. `default="none"` keeps it still for refreshes and Suspense reveals.
  */
 export function PageWipe({ children }: { children: React.ReactNode }) {
   return (

@@ -26,11 +26,6 @@
       "slug": "we-rescue-robot"
     }
   ],
-  "skillGroups": [
-    "Programming languages",
-    "Tools",
-    "Ways of testing"
-  ],
   "certifications": [
     "Docker Foundations Professional Certificate",
     "API Testing Foundations",
@@ -46,19 +41,24 @@
   ],
   "nav": [
     {
-      "label": "Projects",
-      "section": "projects",
-      "heading": "Projects"
+      "label": "About",
+      "section": "about",
+      "heading": "About me"
     },
     {
       "label": "Experience",
       "section": "experience",
-      "heading": "Experience"
+      "heading": "Cube Holdings"
     },
     {
       "label": "Skills",
       "section": "skills",
       "heading": "Skills"
+    },
+    {
+      "label": "Projects",
+      "section": "projects",
+      "heading": "SauceDemo Test Automation"
     }
   ],
   "notShown": [

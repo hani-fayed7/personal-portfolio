@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "../fixtures";
-import { CertificationsCarousel } from "../pages/CertificationsCarousel";
 import { HomePage } from "../pages/HomePage";
 import { ContentListPage } from "../pages/admin/ContentListPage";
 import { ItemEditPage } from "../pages/admin/ItemEditPage";
@@ -24,10 +23,13 @@ test.describe("Certification images and links", () => {
     await edit.publishItem();
 
     const visitor = await browser.newPage();
-    await new HomePage(visitor).goto();
-    const slide = new CertificationsCarousel(visitor).slide(name);
-    await expect(slide.getByRole("img")).toHaveAttribute("alt", `${name} certificate`);
-    await expect(slide.getByRole("link", { name: `View the ${name} certificate` })).toHaveAttribute("href", "https://example.com/cert");
+    const home = new HomePage(visitor);
+    await home.goto();
+    const item = home.stopFor("Certifications and training").getByRole("listitem").filter({ hasText: name });
+    await expect(item).toContainText("Test Academy");
+    const picture = await item.getByRole("link", { name }).getAttribute("href");
+    expect((await visitor.request.get(picture!)).headers()["content-type"]).toBe("image/jpeg");
+    await expect(item.getByRole("link", { name: "Check it online" })).toHaveAttribute("href", "https://example.com/cert");
 
     await edit.deleteItem();
     await visitor.close();

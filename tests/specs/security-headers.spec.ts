@@ -1,7 +1,6 @@
 import projects from "../data/projects.json";
 import { expect, test } from "../fixtures";
 import { HomePage } from "../pages/HomePage";
-import { Opening } from "../pages/Opening";
 
 // Browsers enforce these headers; a page that breaks under its own policy would show it as a
 // "securitypolicyviolation" event, which these checks collect.
@@ -28,7 +27,6 @@ test.describe("Security headers", () => {
 
   for (const path of pages) {
     test(`${path} works under its own policy`, async ({ page }) => {
-      await new Opening(page).markSeen();
       await page.addInitScript(() => {
         const store = window as unknown as { violations: string[] };
         store.violations = [];
@@ -59,11 +57,10 @@ test.describe("Security headers", () => {
     }
   });
 
-  test("the 3D window still draws under the policy", async ({ page, browserName }) => {
-    test.skip(browserName !== "chromium", "Checked once, in Chromium");
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await new Opening(page).markSeen();
-    await new HomePage(page).goto();
-    await expect(page.locator("[data-blueprint-scene] canvas")).toHaveCount(1, { timeout: 8000 });
+  test("the 3D world still draws under the policy", { tag: "@3d" }, async ({ page }) => {
+    const home = new HomePage(page);
+    await home.goto();
+    await home.ready();
+    await expect(home.scene).toHaveCount(1);
   });
 });

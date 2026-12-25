@@ -208,7 +208,7 @@ test.describe("Editing content", () => {
     await edit.deleteItem();
   });
 
-  test("a job keeps the 3D object chosen for it", async ({ adminPage }) => {
+  test("the 3D object chosen for a job stands on the home page", async ({ adminPage, browser }) => {
     const company = `Testco ${marker()}`;
     const list = new ContentListPage(adminPage, "experience");
     const edit = new ItemEditPage(adminPage);
@@ -216,11 +216,20 @@ test.describe("Editing content", () => {
     await list.addButton().click();
     await edit.fill({ Role: "Tester", Company: company, Started: "2020-01", "What you did": "Tested things." });
     await expect(edit.field("3D object")).toHaveValue("");
-    await edit.field("3D object").selectOption("Rescue robot");
+    await edit.choose("3D object", "Rescue robot");
     await edit.publishItem();
 
     await adminPage.reload();
     await expect(edit.field("3D object")).toHaveValue("robot");
+    const visitor = await browser.newPage();
+    const home = new HomePage(visitor);
+    await home.goto();
+    await expect(home.stopFor(company)).toHaveAttribute("data-kind", "robot");
+    await edit.choose("3D object", "Meeting room");
+    await edit.publishItem();
+    await home.goto();
+    await expect(home.stopFor(company)).toHaveAttribute("data-kind", "meeting");
+    await visitor.close();
 
     await edit.deleteItem();
     await expect(list.notice).toHaveText("Deleted.");

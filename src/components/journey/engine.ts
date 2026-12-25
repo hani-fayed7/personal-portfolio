@@ -5,7 +5,8 @@ import { makeBug } from "./bug-model";
 import type { Journey } from "./content";
 import { makeLine, SIDES } from "./line";
 import { makeKit, readPalette, type Kit, type Palette } from "./kit";
-import { builders, loadLogo, makeLetters, type Model } from "./models";
+import { builders, makeLetters, type Model } from "./models";
+import { makePace } from "./pace";
 import { assemble, FIELD_OF_VIEW, lay, LETTER, sectionAt, SHADOW, shoot, type Shot } from "./fly";
 
 // Turns the scroll position into a place on the journey, and draws the world from there.
@@ -17,6 +18,8 @@ export type Events = {
   stop: (index: number) => void;
   bug: (state: "ran" | "caught") => void;
   ready: () => void;
+  /** The browser took the graphics card away, or the world can't be drawn any more. */
+  lost: () => void;
 };
 export type Running = {
   goTo: (index: number) => void;
@@ -28,7 +31,7 @@ export type Running = {
   destroy: () => void;
 };
 
-function lights(scene: THREE.Scene, palette: Palette, half: number) {
+export function lights(scene: THREE.Scene, palette: Palette, half: number) {
   const dark = document.documentElement.dataset.theme === "dark";
   const sky = new THREE.HemisphereLight("#ffffff", dark ? "#1b2638" : "#c9d8ea", dark ? 1.4 : 1.75);
   const sun = new THREE.DirectionalLight("#ffffff", dark ? 1.9 : 1.75);
@@ -45,7 +48,7 @@ function lights(scene: THREE.Scene, palette: Palette, half: number) {
   return { sky, sun, front };
 }
 
-function gridFloor(kit: Kit, palette: Palette) {
+export function gridFloor(kit: Kit, palette: Palette) {
   // Blueprint paper: a fine line every unit and a stronger one every four.
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 512;
@@ -82,7 +85,7 @@ function gridFloor(kit: Kit, palette: Palette) {
   return { floor, shade, repaint: (colors: Palette) => { paint(colors); texture.needsUpdate = true; } };
 }
 
-const makeRenderer = (canvas?: HTMLCanvasElement) => {
+export const makeRenderer = (canvas?: HTMLCanvasElement) => {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -187,8 +190,9 @@ export function startJourney(root: HTMLElement, canvas: HTMLCanvasElement, journ
     for (let index = 1; index < anchors.length; index += 1) anchors[index] = Math.max(anchors[index], anchors[index - 1] + 1);
     anchors[last] = Math.min(anchors[last], end);
   };
-  let quality = Math.min(window.devicePixelRatio || 1, 1.75);
-  renderer.setPixelRatio(quality);
+  const sharp = Math.min(window.devicePixelRatio || 1, 1.75);
+  const pace = makePace(sharp);
+  renderer.setPixelRatio(sharp);
 
   /** Where the page is on the journey: 2.5 is halfway between the third and fourth stop. */
   const position = () => {
@@ -230,8 +234,7 @@ export function startJourney(root: HTMLElement, canvas: HTMLCanvasElement, journ
   let frame = 0;
   let before = performance.now();
   let clock = 0;
-  let slow = 0;
-  let counted = 0;
+  let shadows = true;
 
   const draw = (now: number) => {
     frame = requestAnimationFrame(draw);
@@ -239,15 +242,13 @@ export function startJourney(root: HTMLElement, canvas: HTMLCanvasElement, journ
     before = now;
     const delta = Math.min(gap / 1000, 0.05);
     clock += delta;
-    // A slow computer gets fewer pixels instead of a slow page.
-    if (counted < 90 && clock > 1.5) {
-      counted += 1;
-      if (gap > 24) slow += 1;
-      if (counted === 90 && slow > 45 && quality > 1) {
-        quality = 1;
-        renderer.setPixelRatio(1);
-        renderer.setSize(size.width, size.height, false);
-      }
+    // A slow computer gets a simpler picture instead of a slow page.
+    const level = pace(gap);
+    if (level && !level.pixels) return events.lost();
+    if (level) {
+      shadows = level.shadows;
+      light.sun.castShadow = shadows;
+      renderer.setPixelRatio(level.pixels);
     }
     const follow = (value: number, goal: number, speed: number) => goal + (value - goal) * Math.exp(-speed * delta);
 
@@ -415,6 +416,7 @@ export function startJourney(root: HTMLElement, canvas: HTMLCanvasElement, journ
     events.bug("ran");
   };
 
+  const onLost = () => events.lost();
   const onVisible = () => {
     cancelAnimationFrame(frame);
     if (document.visibilityState !== "visible") return;
@@ -432,12 +434,14 @@ export function startJourney(root: HTMLElement, canvas: HTMLCanvasElement, journ
     scene.remove(light.sky, light.sun, light.sun.target, light.front);
     light.sun.dispose();
     light = lights(scene, palette, SHADOW);
+    light.sun.castShadow = shadows;
   });
   theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   const sizes = new ResizeObserver(measure);
   sizes.observe(root);
   sizes.observe(canvas);
   document.addEventListener("visibilitychange", onVisible);
+  canvas.addEventListener("webglcontextlost", onLost);
   renderer.compile(scene, camera);
   onVisible();
   events.ready();
@@ -456,6 +460,7 @@ export function startJourney(root: HTMLElement, canvas: HTMLCanvasElement, journ
       theme.disconnect();
       sizes.disconnect();
       document.removeEventListener("visibilitychange", onVisible);
+      canvas.removeEventListener("webglcontextlost", onLost);
       bug.dispose();
       kit.dispose();
       light.sun.dispose();
@@ -463,47 +468,4 @@ export function startJourney(root: HTMLElement, canvas: HTMLCanvasElement, journ
       renderer.forceContextLoss();
     },
   };
-}
-
-/** One still picture of every object, for the version without motion. */
-export async function takePictures(journey: Journey): Promise<(string | null)[]> {
-  await Promise.all(journey.stops.flatMap((stop) => stop.skills ?? []).map((skill) => skill.image && loadLogo(skill.image)));
-  const renderer = makeRenderer();
-  renderer.setSize(720, 540, false);
-  const palette = readPalette();
-  const kit = makeKit();
-  kit.recolour(palette);
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(palette.paper);
-  const { sun } = lights(scene, palette, 6);
-  sun.position.set(-6, 14, 8);
-  const { floor, shade } = gridFloor(kit, palette);
-  scene.add(floor, shade);
-  const camera = new THREE.PerspectiveCamera(30, 4 / 3, 0.1, 100);
-  camera.position.set(-3.4, 4.2, 10.4);
-  camera.lookAt(0, 1.4, 0);
-  const pictures: (string | null)[] = [];
-  for (const stop of journey.stops) {
-    if (stop.kind === "opening" || stop.kind === "about") {
-      pictures.push(null);
-      continue;
-    }
-    const model = builders[stop.kind](kit, stop, palette);
-    scene.add(model.group);
-    // Lets an uploaded logo that has just loaded reach its tile.
-    await Promise.resolve();
-    model.tick?.(4, 1);
-    (model.group.userData.place as ((caught: number, time: number) => void) | undefined)?.(0, 0);
-    renderer.render(scene, camera);
-    const file = await new Promise<Blob | null>((done) => {
-      renderer.domElement.toBlob(done, "image/webp", 0.9);
-    });
-    pictures.push(file ? URL.createObjectURL(file) : null);
-    scene.remove(model.group);
-  }
-  kit.dispose();
-  sun.dispose();
-  renderer.dispose();
-  renderer.forceContextLoss();
-  return pictures;
 }

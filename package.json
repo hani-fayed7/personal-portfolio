@@ -17,7 +17,8 @@
     "admin:create": "node --env-file-if-exists=.env.local --import tsx scripts/create-admin.ts",
     "start:standalone": "node scripts/start-standalone.mjs",
     "db:reset-test": "node --env-file-if-exists=.env.test --import tsx scripts/reset-test-db.ts",
-    "test:server": "node scripts/test-server.mjs"
+    "test:server": "node scripts/test-server.mjs",
+    "journey:pictures": "tsx scripts/journey-pictures.mts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.7.31",

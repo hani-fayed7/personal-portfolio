@@ -1,113 +1,66 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { CoverageBar } from "./CoverageBar";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { currentArea, followGuide, subscribeToArea } from "@/components/journey/guide";
 import { ThemeToggle } from "./ThemeToggle";
-import { button } from "@/components/ui/styles";
+import "./site.css";
 
 const links = [
-  { label: "Projects", href: "/#projects" },
-  { label: "Experience", href: "/#experience" },
-  { label: "Skills", href: "/#skills" },
-  { label: "Contact", href: "/contact" },
-];
+  { label: "About", area: "about" },
+  { label: "Experience", area: "experience" },
+  { label: "Skills", area: "skills" },
+  { label: "Projects", area: "projects" },
+] as const;
 
-/** `brand` is the logo (see SiteBrand); plain "HF" when none is given. */
+/** The header of every page. On the home page its links move along the journey. `brand` is the logo (see SiteBrand). */
 export function SiteHeader({ brand }: { brand?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
-  const [hidden, setHidden] = useState(false);
-  const [focused, setFocused] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
-
-  // Hide while scrolling down, show again on the way up (and always near the top).
-  useEffect(() => {
-    let last = window.scrollY;
-    let frame = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const y = window.scrollY;
-        if (y < 80) setHidden(false);
-        else if (y > last + 4) setHidden(true);
-        else if (y < last - 4) setHidden(false);
-        last = y;
-      });
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(frame);
-    };
-  }, []);
-
-  const tucked = hidden && !open && !focused;
+  const area = useSyncExternalStore(subscribeToArea, currentArea, () => null);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        menuButton.current?.focus();
-      }
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      menuButton.current?.focus();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
   return (
-    <header
-      onFocus={() => setFocused(true)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
-      }}
-      className={`sticky top-0 z-30 border-b border-grid bg-paper transition-transform duration-200 ease-out motion-reduce:transition-none ${tucked ? "-translate-y-full" : "translate-y-0"}`}
-    >
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-30 focus:bg-paper focus:px-3 focus:py-2"
-      >
+    <header className="site-header">
+      <a href="#main" className="site-skip">
         Skip to content
       </a>
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-4 md:px-10">
-        <Link href="/" className="font-mono text-lg font-bold">
-          {brand ?? <span aria-hidden="true">HF</span>}
-          <span className="sr-only">Hani Fayed, home</span>
-        </Link>
-        <div className="flex items-center gap-2 md:gap-8">
-          <nav
-            id="main-nav"
-            aria-label="Main"
-            className={`${open ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col border-b border-grid bg-paper px-5 pb-6 md:static md:flex md:flex-row md:border-0 md:bg-transparent md:p-0`}
+      <Link href="/" className="site-logo" onClick={(event) => followGuide(event, "top")}>
+        {brand ?? <span aria-hidden="true">HF</span>}
+        <span className="sr-only">Hani Fayed, home</span>
+      </Link>
+      <nav id="main-nav" aria-label="Main" data-open={open ? "" : undefined}>
+        {links.map((link) => (
+          <Link
+            key={link.area}
+            href={`/#${link.area}`}
+            aria-current={area === link.area ? "true" : undefined}
+            onClick={(event) => {
+              setOpen(false);
+              followGuide(event, link.area);
+            }}
           >
-            <ul className="flex flex-col md:flex-row md:gap-7">
-              {links.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    onClick={() => setOpen(false)}
-                    className="block py-3 text-xl hover:text-accent md:py-2 md:text-base"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <ThemeToggle />
-          <button
-            ref={menuButton}
-            type="button"
-            aria-expanded={open}
-            aria-controls="main-nav"
-            onClick={() => setOpen((value) => !value)}
-            className={`${button.secondary} md:hidden`}
-          >
-            Menu
-          </button>
-        </div>
-      </div>
-      <CoverageBar />
+            {link.label}
+          </Link>
+        ))}
+      </nav>
+      <ThemeToggle />
+      <Link href="/contact" className="site-button" onClick={(event) => followGuide(event, "contact")}>
+        Contact me
+      </Link>
+      <button ref={menuButton} type="button" className="site-menu-button" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen((now) => !now)}>
+        Menu
+      </button>
     </header>
   );
 }

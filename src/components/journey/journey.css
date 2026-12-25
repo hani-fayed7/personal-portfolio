@@ -1,0 +1,460 @@
+/* The home page's journey. The 3D is drawn by engine.ts; here is the text around it. The header
+   and the buttons are in site.css.
+   Three layouts: wide windows (text beside the objects), small windows (the world on top, the
+   text scrolling under it) and the still version. "Wide" is the same rule as WIDE in Journey.tsx. */
+
+.journey {
+  position: relative;
+  /* The world starts at the very top, behind the header. */
+  margin-top: calc(-1 * var(--head));
+  background: var(--paper);
+  font-size: 17px;
+  line-height: 1.55;
+}
+.journey h1,
+.journey h2,
+.journey-sheet h2,
+.journey-sheet h3 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.journey :is(h1, h2):focus-visible {
+  outline: none;
+}
+.journey h2,
+.journey-sheet h2 {
+  font-size: clamp(28px, 3vw, 44px);
+  line-height: 1.08;
+}
+.journey p,
+.journey li,
+.journey dd,
+.journey-sheet p,
+.journey-sheet li {
+  text-wrap: pretty;
+}
+
+.journey-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 20px;
+}
+.journey-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  padding-top: 12px;
+}
+.journey-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.journey-links a,
+.journey-certificate a,
+.journey-used a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 5px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .journey-links a:hover,
+  .journey-certificate a:hover,
+  .journey-used a:hover {
+    color: var(--accent);
+  }
+}
+
+/* Text inside a stop */
+.journey-meta {
+  padding-top: 10px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+.journey-body {
+  padding-top: 16px;
+  color: var(--ink-2);
+}
+.journey-role {
+  font-size: clamp(26px, 2.6vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.journey-hint {
+  padding-top: 18px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.journey-points {
+  display: grid;
+  gap: 8px;
+}
+.journey-points li {
+  position: relative;
+  padding-left: 20px;
+}
+.journey-points li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.68em;
+  width: 10px;
+  height: 2px;
+  background: var(--accent);
+}
+.journey dl {
+  display: grid;
+  gap: 12px;
+  padding-top: 16px;
+}
+.journey dt {
+  color: var(--ink);
+  font-weight: 700;
+}
+.journey-used {
+  min-height: 3.1em;
+  padding-top: 10px;
+  color: var(--ink-2);
+}
+.journey-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.journey-skills button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 11px;
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 15px;
+  transition:
+    border-color 150ms ease-out,
+    color 150ms ease-out;
+}
+.journey-skills button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* The world, and what floats over it */
+.journey-stage {
+  position: relative;
+}
+.journey-stage section {
+  position: relative;
+}
+.journey-scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 400ms ease-out;
+}
+.journey[data-ready] .journey-scene {
+  opacity: 1;
+}
+.journey-over {
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+}
+.journey-over > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.journey-over > [data-away] {
+  visibility: hidden;
+}
+.journey-bug {
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  border-radius: 50%;
+}
+.journey-spot {
+  border-radius: 14px;
+}
+.journey-note {
+  translate: -50% -50%;
+  padding: 7px 14px;
+  white-space: nowrap;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease-out;
+}
+.journey-note[data-shown] {
+  opacity: 1;
+}
+
+/* The name as text, where the 3D letters will stand, until they do. */
+.journey[data-view="fly"] h1 {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  color: var(--accent);
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.journey[data-view="fly"][data-ready] h1 {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+/* Wide windows: the world stays behind, the text scrolls past in front of it. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .journey[data-view="fly"] .journey-host {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+  .journey[data-view="fly"] section {
+    display: flex;
+    align-items: center;
+    min-height: 95svh;
+    padding: 0 var(--edge);
+  }
+  .journey[data-view="fly"] section[data-stop="0"] {
+    min-height: 100svh;
+    margin-top: -100svh;
+    align-items: flex-end;
+    padding-bottom: 96px;
+  }
+  .journey[data-view="fly"] section:last-of-type {
+    min-height: 100svh;
+  }
+  .journey[data-view="fly"] .journey-panel {
+    width: min(470px, 42vw);
+  }
+  .journey[data-view="fly"] section:not([data-stop="0"]) .journey-panel {
+    padding: 30px 32px 32px;
+    border-radius: 18px;
+    background: var(--paper);
+    box-shadow: 0 0 0 1px var(--grid), 0 18px 40px -18px rgb(10 42 85 / 0.22);
+  }
+  .journey[data-view="fly"] section:nth-of-type(odd):not([data-stop="0"]) .journey-panel {
+    margin-left: auto;
+  }
+  .journey[data-view="fly"] section[data-stop="0"] .journey-panel {
+    width: 100%;
+    max-width: 540px;
+  }
+  .journey[data-view="fly"] h1 {
+    /* Follows the camera: `shoot` in fly.ts moves back in narrower windows and looks lower in wider ones. */
+    --name: min(25.2svh, 15.75vw);
+    top: calc(35.9svh - 0.45 * var(--name) - clamp(0px, 10vw - 16svh, 5svh));
+    font-size: var(--name);
+  }
+}
+.journey[data-open] .journey-panel {
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+
+/* Short laptop windows: tighter text, so every stop still fits. */
+@media (min-width: 900px) and (max-height: 760px) {
+  .journey {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .journey .site-button {
+    min-height: 42px;
+    font-size: 15px;
+  }
+  .journey-actions {
+    padding-top: 14px;
+  }
+  .journey-body {
+    padding-top: 12px;
+  }
+  .journey-hint {
+    padding-top: 12px;
+  }
+  .journey-skills button {
+    min-height: 32px;
+    font-size: 14px;
+  }
+}
+@media (min-width: 900px) and (min-height: 560px) and (max-height: 760px) {
+  .journey[data-view="fly"] section[data-stop="0"] {
+    padding-bottom: 32px;
+  }
+}
+
+/* Small windows: the world stays at the top and the text scrolls under it. */
+@media not all and (min-width: 900px) and (min-height: 560px) {
+  .journey[data-view="fly"] .journey-host {
+    position: sticky;
+    z-index: 5;
+    top: 0;
+    height: 47svh;
+    border-bottom: 1px solid var(--grid);
+    background: var(--paper);
+  }
+  .journey[data-view="fly"] section {
+    min-height: 53svh;
+    padding: 26px var(--edge) 64px;
+    scroll-margin-top: calc(47svh + 8px);
+  }
+  .journey[data-view="fly"] section[data-kind="contact"] {
+    min-height: 62svh;
+    padding-bottom: 110px;
+  }
+  .journey[data-view="fly"] h1 {
+    z-index: 6;
+    --name: min(11.7svh, 18.4vw);
+    top: calc(-22.8svh - 0.45 * var(--name));
+    font-size: var(--name);
+  }
+}
+
+/* No motion: the same content as a normal page, with a still picture of each object. */
+.journey[data-view="still"] .journey-stage {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: calc(var(--head) + 24px) var(--edge) 120px;
+}
+.journey[data-view="still"] section {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  align-items: center;
+  gap: 24px 56px;
+  padding: 44px 0;
+  scroll-margin-top: var(--head);
+}
+.journey[data-view="still"] section .journey-panel {
+  order: -1;
+}
+.journey[data-view="still"] section[data-stop="0"] {
+  grid-template-columns: 1fr;
+}
+.journey[data-view="still"] h1 {
+  padding-bottom: 14px;
+  color: var(--accent);
+  font-size: clamp(56px, 11vw, 148px);
+  line-height: 0.95;
+}
+.journey[data-view="still"] section[data-stop="0"] .journey-body {
+  max-width: 60ch;
+}
+.journey-still img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 18px;
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+:root:not([data-theme="dark"]) .journey-still [data-for="dark"],
+:root[data-theme="dark"] .journey-still [data-for="light"] {
+  display: none;
+}
+
+/* A project or job in full */
+.journey-sheet {
+  position: fixed;
+  top: 0;
+  left: auto;
+  right: 0;
+  width: min(62vw, 960px);
+  max-width: none;
+  height: 100svh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--grid), -24px 0 60px -30px rgb(10 42 85 / 0.35);
+  transform: translateX(102%);
+  transition: transform 240ms var(--out);
+}
+.journey-sheet[data-shown] {
+  transform: none;
+  transition-duration: 420ms;
+}
+.journey-sheet::backdrop {
+  background: transparent;
+}
+.journey-sheet article {
+  max-width: 720px;
+  padding: 28px clamp(20px, 5vw, 64px) 96px;
+}
+.journey-close {
+  position: sticky;
+  top: 20px;
+  margin-bottom: 36px;
+}
+.journey-part {
+  padding-top: 36px;
+}
+.journey-sheet h3 {
+  padding-bottom: 10px;
+  font-size: 22px;
+}
+.journey-part :is(p, li) {
+  color: var(--ink-2);
+}
+.journey-lead {
+  padding-top: 20px;
+  font-size: 20px;
+  line-height: 1.5;
+}
+.journey-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  padding-top: 28px;
+}
+.journey-photos img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+@media (max-width: 899px) {
+  .journey {
+    font-size: 16px;
+  }
+  .journey-skills button {
+    min-height: 44px;
+  }
+  .journey-sheet {
+    width: 100%;
+  }
+  .journey[data-view="still"] section {
+    grid-template-columns: 1fr;
+  }
+  .journey-actions .site-button {
+    max-width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey *,
+  .journey-sheet {
+    transition: none !important;
+  }
+}

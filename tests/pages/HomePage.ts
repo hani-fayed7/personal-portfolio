@@ -1,61 +1,79 @@
 import type { Locator, Page } from "@playwright/test";
 import { SiteHeader } from "./SiteHeader";
 
+/** The home page: a journey of stops along the blue line, each one a section of normal text. */
 export class HomePage {
   readonly header: SiteHeader;
-  readonly opening: Locator;
+  readonly root: Locator;
   readonly name: Locator;
+  readonly opening: Locator;
   readonly intro: Locator;
-  readonly viewProjects: Locator;
   readonly downloadCv: Locator;
+  readonly contact: Locator;
+  readonly contactForm: Locator;
+  readonly stops: Locator;
+  /** The 3D world. */
+  readonly scene: Locator;
+  /** Where the tool that was pressed was used. */
+  readonly skillUse: Locator;
+  readonly bugNote: Locator;
 
   constructor(private readonly page: Page) {
     this.header = new SiteHeader(page);
-    this.opening = page.getByRole("region", { name: "Hani Fayed" });
+    this.root = page.locator(".journey");
     this.name = page.getByRole("heading", { level: 1 });
-    this.intro = page.getByTestId("intro");
-    this.viewProjects = page.getByRole("link", { name: "View my projects" });
-    this.downloadCv = page.getByRole("link", { name: "Download CV" });
+    this.opening = page.locator("section#top");
+    this.intro = this.opening.locator("[data-intro]");
+    this.downloadCv = this.opening.getByRole("link", { name: "Download my CV" });
+    this.contact = page.locator("section#contact");
+    this.contactForm = this.contact.getByRole("link", { name: "Send a message" });
+    this.stops = this.root.locator("[data-stop]");
+    this.scene = this.root.locator("canvas");
+    this.skillUse = this.section("skills").getByRole("status");
+    this.bugNote = this.root.locator("[data-bug-note]");
   }
 
-  async goto() {
-    await this.page.goto("/");
+  async goto(hash = "") {
+    await this.page.goto(`/${hash}`);
+  }
+
+  /** Waits until the 3D world stands. */
+  async ready() {
+    await this.page.locator(".journey[data-ready]").waitFor({ timeout: 20_000 });
   }
 
   section(id: string) {
     return this.page.locator(`section#${id}`);
   }
 
-  sectionHeading(id: string) {
+  heading(id: string) {
     return this.section(id).getByRole("heading", { level: 2 });
   }
 
-  jobs() {
-    return this.section("experience").getByRole("listitem").filter({ has: this.page.getByRole("heading", { level: 3 }) });
+  stopFor(title: string) {
+    return this.stops.filter({ has: this.page.getByRole("heading", { level: 2, name: title, exact: true }) });
+  }
+
+  projectLink(title: string) {
+    return this.stopFor(title).getByRole("link", { name: "Open the project" });
   }
 
   /** A skill by its exact name (so "Git" doesn't also match "GitHub"). */
   skill(name: string) {
-    return this.section("skills").locator("[data-skill-id]").filter({ hasText: new RegExp(`^\\s*${name}\\s*$`) });
+    return this.section("skills").getByRole("button", { name, exact: true });
   }
 
-  /** Resolves once the skill highlighting is listening (the page is interactive). */
-  async skillsReady() {
-    await this.page.locator("[data-skill-summary][data-ready=true]").waitFor({ state: "attached" });
+  /** The bug, wherever it is. It can only be pressed while it is in view. */
+  get bug() {
+    return this.page.getByRole("button", { name: "Catch the bug" });
   }
 
-  /** A skill's name: a link to the tool's website, or a button when it has none. Both highlight where it was used. */
-  skillButton(name: string) {
-    const skills = this.section("skills");
-    return skills.getByRole("link", { name, exact: true }).or(skills.getByRole("button", { name, exact: true }));
+  /** The invisible buttons over the 3D objects in view. */
+  get objects() {
+    return this.root.locator("[data-spot]:not([data-away])");
   }
 
-  /** The line that says where the highlighted skill was used (announced politely). */
-  get skillSummary() {
-    return this.page.locator("[data-skill-summary]");
-  }
-
-  projectLink(title: string) {
-    return this.section("projects").getByRole("link", { name: title });
+  async sidewaysScroll() {
+    return this.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   }
 }
