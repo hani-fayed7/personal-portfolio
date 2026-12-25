@@ -10,6 +10,8 @@ import type {
   StopObject,
 } from "@/content/schemas";
 import { formatRange } from "@/lib/format";
+import { fitName } from "./name";
+import font from "./space-grotesk-shapes.json";
 
 // The stops along the line, made from the published content. Nothing here is invented.
 
@@ -42,8 +44,10 @@ export type Stop = {
   text?: string;
   points?: string[];
   /** Opens the rest beside the 3D world. A project also has its own page. */
-  more?: { label: string; href?: string; detail: Detail };
+  more?: { id: string; label: string; href?: string; detail: Detail };
   image?: string;
+  /** Says what the image shows, for people who can't see it. */
+  imageAlt?: string;
   skills?: StopSkill[];
   certificates?: StopCertificate[];
   facts?: { term: string; value: string }[];
@@ -51,6 +55,8 @@ export type Stop = {
 
 export type Journey = {
   name: string;
+  /** The size of the name's letters: 1, or less for a name that would not fit. */
+  fit: number;
   role: string;
   email: string;
   linkedin: string;
@@ -103,6 +109,7 @@ export function makeJourney(data: {
       title: "About me",
       text: site.about,
       image: media(site.portraitMediaId) ?? undefined,
+      imageAlt: (site.portraitMediaId && site.portraitAlt) || undefined,
       facts: [
         ...education.map((item) => ({ term: item.school, value: item.degree })),
         ...(languages.length ? [{ term: "Languages", value: languages.map((item) => `${item.name} (${item.level.toLowerCase()})`).join(", ") }] : []),
@@ -120,6 +127,7 @@ export function makeJourney(data: {
         more:
           job.bullets.length > 3
             ? {
+                id: job.id,
                 label: `Read all ${job.bullets.length} points`,
                 detail: {
                   title: job.company,
@@ -167,6 +175,7 @@ export function makeJourney(data: {
       title: project.title,
       text: project.summary,
       more: {
+        id: project.id,
         label: "Open the project",
         href: `/projects/${project.slug}`,
         detail: {
@@ -195,6 +204,7 @@ export function makeJourney(data: {
   }
   return {
     name: site.name,
+    fit: fitName(site.name, font),
     role: site.role,
     email: site.email,
     linkedin: site.linkedinUrl,

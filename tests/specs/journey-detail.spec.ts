@@ -76,6 +76,67 @@ test.describe("Opening a project or job", () => {
     await expect(sheet.title).toHaveText(title);
   });
 
+  test("pressing an empty part of the sheet keeps it open", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await home.projectLink(title).click();
+    await expect(sheet.root).toHaveAttribute("data-shown", "");
+    await sheet.pressEmptyArea();
+    // Closing would go back a step, which takes a moment.
+    await page.waitForTimeout(500);
+    await expect(sheet.title).toBeVisible();
+  });
+
+  test("a drag that starts in the sheet and ends beside it keeps it open", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await home.projectLink(title).click();
+    await expect(sheet.root).toHaveAttribute("data-shown", "");
+    const box = (await sheet.root.boundingBox())!;
+    await page.mouse.move(box.x + box.width - 60, 300);
+    await page.mouse.down();
+    await page.mouse.move(100, 300, { steps: 4 });
+    await page.mouse.up();
+    await page.waitForTimeout(500);
+    await expect(sheet.title).toBeVisible();
+  });
+
+  test("going back two pages at once leaves a page that can be used", async ({ page }) => {
+    await page.goto("/contact");
+    await home.header.homeLink.click();
+    await expect(home.root).toHaveAttribute("data-view", "still");
+    await home.projectLink(title).click();
+    await expect(sheet.root).toBeVisible();
+    await page.evaluate(() => window.history.go(-2));
+    await expect(page).toHaveURL(/\/contact$/);
+    await page.getByLabel("Name").click({ timeout: 5000 });
+    await expect(page.getByLabel("Name")).toBeFocused();
+    // Next keeps the home page, hidden; its dialog must not stay open there.
+    await expect(page.locator("dialog.journey-sheet")).not.toHaveAttribute("open");
+  });
+
+  test("a reload keeps the sheet open", async ({ page }) => {
+    await home.projectLink(title).click();
+    await expect(sheet.root).toBeVisible();
+    await page.reload();
+    await expect(sheet.title).toHaveText(title);
+  });
+
+  test("a reload after the open item was removed shows the page, and others still open", async ({ page }) => {
+    await home.projectLink(title).click();
+    await expect(sheet.root).toBeVisible();
+    // As if the item was unpublished meanwhile: the step in the history points at nothing.
+    await page.evaluate(() => {
+      const state = { ...window.history.state };
+      state.journeySheet = typeof state.journeySheet === "number" ? 1 : "gone";
+      window.history.replaceState(state, "");
+    });
+    await page.reload();
+    await expect(home.root).toHaveAttribute("data-view", "still");
+    await expect(sheet.root).toBeHidden();
+    await expect(home.openingPanel).toHaveCSS("opacity", "1");
+    await home.projectLink(title).click();
+    await expect(sheet.title).toHaveText(title);
+  });
+
   test("in a new tab, the link opens the project's own page", async ({ page, context }) => {
     const [tab] = await Promise.all([context.waitForEvent("page"), home.projectLink(title).click({ modifiers: ["ControlOrMeta"] })]);
     await expect(tab).toHaveURL(new RegExp(`/projects/${projects.saucedemo.slug}$`));

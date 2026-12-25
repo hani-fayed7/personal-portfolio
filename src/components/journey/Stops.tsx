@@ -13,7 +13,7 @@ export function StillPicture({ stop }: { stop: Stop }) {
       {stop.kind === "about" ? (
         stop.image ? (
           // eslint-disable-next-line @next/next/no-img-element -- the uploaded portrait, already the right size for this frame
-          <img src={stop.image} alt="" loading="lazy" />
+          <img src={stop.image} alt={stop.imageAlt ?? ""} loading="lazy" />
         ) : null
       ) : (
         (["light", "dark"] as const).map((theme) => (
@@ -123,6 +123,8 @@ export function Panel({ stop, journey, picked, caught, moving, onPick, onOpen }:
       <h2 id={id} tabIndex={-1}>
         {stop.title}
       </h2>
+      {/* The 3D world is hidden from screen readers, so what the portrait shows is said here. */}
+      {moving && stop.imageAlt ? <span role="img" aria-label={stop.imageAlt} className="sr-only" /> : null}
       {stop.meta ? <p className="journey-meta">{stop.meta}</p> : null}
       {stop.skills ? <SkillUse stop={stop} picked={picked} /> : null}
       <div className="journey-body">

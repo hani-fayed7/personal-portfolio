@@ -42,7 +42,7 @@ export function Journey({ journey }: { journey: JourneyData }) {
   const [caught, setCaught] = useState(false);
   const moving = !reduced && !failed;
   const { stops } = journey;
-  const { open, show, close } = useSheet(stops.length);
+  const { open, show, close } = useSheet(stops);
 
   // The still version is laid out differently, so changing to it would leave visitors at another
   // stop. The stop in view is noted before the change, and shown again right after it.
@@ -64,7 +64,8 @@ export function Journey({ journey }: { journey: JourneyData }) {
   const pick = useCallback((id: string) => setPicked((now) => (now === id ? null : id)), []);
 
   useEffect(() => {
-    if (!moving) return;
+    // The first time, `moving` still has the server's answer. Nobody should download 3D code to see pictures.
+    if (!moving || window.matchMedia(REDUCED).matches) return;
     const element = root.current!;
     const stop = new AbortController();
     let timer = 0;
@@ -83,8 +84,8 @@ export function Journey({ journey }: { journey: JourneyData }) {
         if (stop.signal.aborted) return;
         const world = await startJourney(element, canvas, journey, font.default, narrow, stop.signal, {
           stop: (index) => setArea(stops[index].area),
-          ready() {
-            element.dataset.ready = "";
+          ready(letters) {
+            element.dataset.ready = letters ? "letters" : "";
             place.current = null;
             setCaught(false);
           },
@@ -108,6 +109,7 @@ export function Journey({ journey }: { journey: JourneyData }) {
       running.current?.destroy();
       running.current = null;
       delete element.dataset.ready;
+      setArea(null);
       canvas.remove();
     };
   }, [journey, stops, moving, narrow, fail]);
@@ -146,7 +148,7 @@ export function Journey({ journey }: { journey: JourneyData }) {
   const backToStop = () => root.current?.querySelector<HTMLElement>(`[data-stop="${opened.current}"] [data-opens]`)?.focus({ preventScroll: true });
 
   return (
-    <div ref={root} className="journey" data-view={moving ? "fly" : "still"} data-open={open !== null ? "" : undefined} data-lens-clear="">
+    <div ref={root} className="journey" data-view={moving ? "fly" : "still"} data-open={open !== null ? "" : undefined} data-lens-clear="" style={{ "--fit": journey.fit } as React.CSSProperties}>
       <div className="journey-stage">
         <div ref={host} className="journey-host" aria-hidden="true" data-lens-clear="" />
         {stops.map((stop, index) => (

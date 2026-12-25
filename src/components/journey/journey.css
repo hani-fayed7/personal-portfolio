@@ -206,7 +206,8 @@
   opacity: 1;
 }
 
-/* The name as text, where the 3D letters will stand, until they do. */
+/* The name as text, where the 3D letters will stand, until they do. `--fit` is below 1 for a
+   long name; its smaller letters stand on the same ground. */
 .journey[data-view="fly"] h1 {
   position: absolute;
   left: 0;
@@ -217,7 +218,7 @@
   white-space: nowrap;
   pointer-events: none;
 }
-.journey[data-view="fly"][data-ready] h1 {
+.journey[data-view="fly"][data-ready="letters"] h1 {
   opacity: 0;
   transition: opacity 200ms ease-out;
 }
@@ -262,8 +263,9 @@
   }
   .journey[data-view="fly"] h1 {
     /* Follows the camera: `shoot` in fly.ts moves back in narrower windows and looks lower in wider ones. */
-    --name: min(25.2svh, 15.75vw);
-    top: calc(35.9svh - 0.45 * var(--name) - clamp(0px, 10vw - 16svh, 5svh));
+    --full: min(25.2svh, 15.75vw);
+    --name: calc(var(--full) * var(--fit));
+    top: calc(35.9svh - 0.45 * var(--name) + 0.62 * (var(--full) - var(--name)) - clamp(0px, 10vw - 16svh, 5svh));
     font-size: var(--name);
   }
 }
@@ -323,8 +325,9 @@
   }
   .journey[data-view="fly"] h1 {
     z-index: 6;
-    --name: min(11.7svh, 18.4vw);
-    top: calc(-22.8svh - 0.45 * var(--name));
+    --full: min(11.7svh, 18.4vw);
+    --name: calc(var(--full) * var(--fit));
+    top: calc(-22.8svh - 0.45 * var(--name) + 0.62 * (var(--full) - var(--name)));
     font-size: var(--name);
   }
 }
@@ -354,6 +357,7 @@
   color: var(--accent);
   font-size: clamp(56px, 11vw, 148px);
   line-height: 0.95;
+  overflow-wrap: break-word;
 }
 .journey[data-view="still"] section[data-stop="0"] .journey-body {
   max-width: 60ch;

@@ -21,8 +21,10 @@ export type Shot = {
 };
 
 export const FIELD_OF_VIEW = 40;
-/** The name: how tall its letters are, how deep, and how far the plinth lifts them. */
-export const LETTER = { size: 2.05, depth: 0.55, raised: 2.05 * 0.24 };
+/** The name: how tall its letters are (smaller for a long name), and how deep. */
+export const LETTER = { size: 2.05, depth: 0.55 };
+/** How far the plinth lifts the letters. */
+export const raised = (size: number) => size * 0.24;
 /** Half the width of the area that gets shadows. */
 export const SHADOW = 9;
 /** Half the thickness of the round line. */
@@ -67,9 +69,9 @@ function railsFor(layout: Layout, reach: number) {
   return made;
 }
 
-/** `tail` is where the last "y" of the name ends, measured from the name's own middle. */
-export function lay(count: number, tail: THREE.Vector3): Layout {
-  const start = V(tail.x, LETTER.raised + tail.y - 0.1, LETTER.depth / 2);
+/** `tail` is where the last "y" of the name ends, measured from the name's own middle. `size` is that of its letters. */
+export function lay(count: number, tail: THREE.Vector3, size: number): Layout {
+  const start = V(tail.x, raised(size) + tail.y - 0.1, LETTER.depth / 2);
   const places = Array.from({ length: count }, (_, index) => ({
     position: V(index ? sideOf(index) * 3.4 : 0, 0, -index * DEPTH),
     turn: index ? -sideOf(index) * 0.22 : 0,
@@ -129,9 +131,9 @@ export function assemble(parts: { holder: THREE.Object3D; middle: THREE.Vector3 
 
 /** The line's shape along the way: the flat bar of the "y" that slowly turns round. `marks` says
     how far along it the first stops are, `total` how long it is. */
-export function sectionAt(at: number, marks: number[], total: number): Section {
+export function sectionAt(at: number, marks: number[], total: number, size: number): Section {
   // The tail of the "y" is 0.11 high and as deep as the letters, plus the soft edge all letters have.
-  const letter = { tall: LETTER.size * 0.067, deep: LETTER.depth / 2 + LETTER.size * 0.02 };
+  const letter = { tall: size * 0.067, deep: LETTER.depth / 2 + size * 0.02 };
   const turned = smoothstep(at, marks[0] * 0.12, marks[0] * 0.5);
   const tall = lerp(letter.tall, THICK, smoothstep(at, lerp(marks[0], marks[1], 0.3), marks[1]));
   // It starts just inside the letter and rises out of its surface, so no edge shows.

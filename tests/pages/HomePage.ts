@@ -7,6 +7,7 @@ export class HomePage {
   readonly root: Locator;
   readonly name: Locator;
   readonly opening: Locator;
+  readonly openingPanel: Locator;
   readonly intro: Locator;
   readonly downloadCv: Locator;
   readonly contact: Locator;
@@ -23,6 +24,7 @@ export class HomePage {
     this.root = page.locator(".journey");
     this.name = page.getByRole("heading", { level: 1 });
     this.opening = page.locator("section#top");
+    this.openingPanel = this.opening.locator("[data-panel]");
     this.intro = this.opening.locator("[data-intro]");
     this.downloadCv = this.opening.getByRole("link", { name: "Download my CV" });
     this.contact = page.locator("section#contact");
@@ -71,6 +73,11 @@ export class HomePage {
   /** The invisible buttons over the 3D objects in view. */
   get objects() {
     return this.root.locator("[data-spot]:not([data-away])");
+  }
+
+  /** Takes the graphics card away from the 3D world, as a browser can do at any time. */
+  async loseGraphics() {
+    await this.scene.evaluate((canvas: HTMLCanvasElement) => canvas.getContext("webgl2")!.getExtension("WEBGL_lose_context")!.loseContext());
   }
 
   async sidewaysScroll() {

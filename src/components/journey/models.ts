@@ -4,6 +4,7 @@ import { TextGeometry } from "three/examples/jsm/geometries/TextGeometry.js";
 import { brandMarks, jamLayers } from "@/components/icons/brand-marks";
 import type { Stop, StopKind, StopSkill } from "./content";
 import type { Kit, Palette } from "./kit";
+import { measureName } from "./name";
 
 // One object per stop, drawn in code. Each stands on the ground at y = 0, faces +z and is about
 // four units wide. `parts` are the pieces that come together when the visitor arrives.
@@ -33,18 +34,16 @@ const bundle = (...children: THREE.Object3D[]) => {
   return group;
 };
 
-/** The name in the site's own font. */
+/** The name in the site's own font. A name with letters the font does not have gets none: the page then keeps it as text. */
 export function makeLetters(kit: Kit, text: string, font: FontData, size: number, depth: number) {
   const face = new FontLoader().parse(font);
   const scale = size / face.data.resolution;
   const letters: THREE.Mesh[] = [];
+  const { width, complete } = measureName(text, font);
   let last = -1;
   let x = 0;
-  for (const letter of text) {
-    // A letter the font does not have becomes a gap.
-    const known = letter in face.data.glyphs;
-    const glyph = face.data.glyphs[known ? letter : " "];
-    if (known && letter.trim()) {
+  for (const letter of complete ? text : "") {
+    if (letter.trim()) {
       const geometry = kit.keep(
         new TextGeometry(letter, { font: face, size, depth, curveSegments: 10, bevelEnabled: true, bevelSize: size * 0.012, bevelThickness: size * 0.02, bevelSegments: 3 }),
       );
@@ -54,8 +53,9 @@ export function makeLetters(kit: Kit, text: string, font: FontData, size: number
       if (letter === "y") last = letters.length;
       letters.push(mesh);
     }
-    x += glyph.ha * scale;
+    x += face.data.glyphs[letter].ha * scale;
   }
+  x = width * size;
   for (const mesh of letters) mesh.position.x -= x / 2;
   // Where the tail of the last "y" ends (its flat bar runs from 0.09 to 0.2 under the line). A name
   // without a "y" starts the line under its last letter.

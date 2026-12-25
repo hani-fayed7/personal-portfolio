@@ -48,7 +48,7 @@ Then open:
 | `npm run test:server` | Prepares the test database and starts a production build at <http://localhost:3100> (Playwright starts it for you) |
 | `npm run test:unit` | Runs the unit tests (Vitest) |
 | `npm run lint` | Lints the code |
-| `npm run journey:pictures` | Makes the still pictures of the 3D objects again (the site must be running) |
+| `npm run journey:pictures` | Makes the still pictures of the 3D objects again |
 | `npm run db:generate` | Creates a migration after changing `src/db/schema` |
 | `npm run db:migrate` | Applies migrations |
 | `docker compose down` | Stops the Docker services (data is kept in a Docker volume) |
@@ -132,7 +132,7 @@ The home page is one journey: a blue line starts at the "y" of the name and lead
 - **The 3D world** (three.js) loads after the page. `engine.ts` builds it and draws it from the scroll position; the page scrolls normally. `fly.ts` holds the camera's path, `line.ts` the line, `models.ts` one builder per object.
 - **Choosing an object:** jobs and projects have a "3D object" field in the dashboard. "Choose for me" leaves it to the site; content it doesn't know gets a general object.
 - **Projects and jobs** open in a sheet over the journey. Escape, Close, pressing beside it and the browser's Back button all close it. Each project also has its own page, for links and new tabs.
-- **The still version** shows the same content with pictures: with reduced motion, without 3D, when the 3D can't be downloaded, or when the computer is too slow for it (`pace.ts` first lowers the detail). The pictures are in `public/journey`. After changing an object, make them again with `npm run journey:pictures` while the site runs locally.
+- **The still version** shows the same content with pictures: with reduced motion, without 3D, when the 3D can't be downloaded, or when the computer is too slow for it (`pace.ts` first lowers the detail). The pictures are in `public/journey`. After changing an object, make them again with `npm run journey:pictures`.
 - **Magnifier cursor:** with a mouse the cursor is a small magnifier that enlarges the page and the 3D under it (`src/components/site/magnifier-*.ts`). Over a link or button it wraps around the control's border. The dashboard has it too. Text fields keep the normal cursor.
 - **Elsewhere:** pages wipe in, the theme spreads from its button (View Transitions), and the SauceDemo squares fill in (`SuiteGrid.tsx`).
 - Decorative layers are hidden from screen readers. Everything in 3D that can be pressed is also a normal button or link in the text.

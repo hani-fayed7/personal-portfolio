@@ -9,7 +9,7 @@ Last updated: 2026-12-25.
 ## Where things stand
 
 - Phases 1 to 5 are merged into `main` (pull requests 1 to 6).
-- **Phase 5b, the redesign, is built on the branch `redesign`.** Not pushed, no pull request yet. It follows `docs/superpowers/plans/2026-12-25-phase-5b-fly.md`, which Hani approved. Tasks 1 to 6 are done, and most of 7 and 8.
+- **Phase 5b, the redesign, is built on the branch `redesign`.** An independent review found six problems, all fixed. Hani asked on 2026-12-25 to open the pull request; **merging still needs Hani's own word**. It follows `docs/superpowers/plans/2026-12-25-phase-5b-fly.md`, which Hani approved. Tasks 1 to 6 and 8 are done. Of task 7, removing the prototypes is left.
 - Phase 6 (launch on Hostinger) is **on hold** at Hani's request until the redesign is merged. Nothing is deployed; the site only runs on Hani's computer.
 - The repository is public. Hani asked whether it has to be; the answer given was no, with a recommendation to keep it public (a private repository on a free account loses the protection on `main`). Hani has not decided to change it.
 
@@ -23,7 +23,7 @@ How it works is in `CLAUDE.md` ("Home page: the journey") and `README.md` ("The 
 
 1. **Hani compares** the finished page (<http://localhost:3000>) with the prototype (<http://localhost:3000/prototypes/follow-the-bug>), and tries it on a real phone on the same Wi-Fi, at this computer's own address and port 3000 (`allowedDevOrigins` in `next.config.ts` lets it in; without that the 3D never starts there).
 2. **Then clean up:** delete `src/app/prototypes/opening/` and `src/app/prototypes/follow-the-bug/`, remove `matter-js`, `@types/matter-js` and `motion` from `package.json`, and the Unbounded part of `THIRD_PARTY_NOTICES.md`. Ask Hani about `src/app/prototypes/journey/`: it is not in Git, so deleting it can't be undone.
-3. **Open the pull request.** Merge only when Hani says so and the checks are green.
+3. **Merge** the pull request only when Hani says so and the checks are green. Do step 2 on the same branch first.
 4. **Next idea, as its own prototype and plan:** faults on some 3D objects that are found, measured and fixed on arrival, and one automation run at the SauceDemo stop, clearly a demonstration. Suggested to Hani, not agreed yet. They are added per object in `models.ts`, so Fly itself stays as it is.
 5. Then phase 6.
 
@@ -67,11 +67,11 @@ Write a failing test first, then the fix. Before a commit, all of these must be 
 ```bash
 npm run lint
 npx tsc --noEmit
-npx vitest run          # 82 tests
+npx vitest run          # 86 tests
 npx playwright test     # about 8 minutes
 ```
 
-Then push, open the pull request and wait for CI. Commit messages and pull request descriptions end with the attribution line your own instructions give. For a phase, also run Lighthouse (mobile) on the home, contact and one project page; the target is 90 or more. Last result: home 97, contact and SauceDemo 100 for performance, 100 for the rest. Don't measure right after a build: the home page then scores about 80.
+Then push, open the pull request and wait for CI. Commit messages and pull request descriptions end with the attribution line your own instructions give. For a phase, also run Lighthouse (mobile) on the home, contact and one project page; the target is 90 or more. Last result: home 95 to 97, contact and SauceDemo 100 for performance, 100 for the rest. Don't measure right after a build: the home page then scores about 80.
 
 When a test fails now and then, find out why from its trace before changing anything. Most of the "flaky" tests here turned out to be real bugs or races.
 
@@ -95,7 +95,7 @@ When a test fails now and then, find out why from its trace before changing anyt
 
 ## Open items
 
-- A name much longer than "Hani Fayed" would run off the sides of the 3D opening.
+- Small things the review found and that were left: the phone menu stays open after pressing the logo or "Contact me"; a menu link does nothing when that part has no published content; the contact form's button no longer dims while sending; a stop's text taller than the window would put its heading under the header (today's fits); "It got away" can stay on screen when a phone is rotated at that moment; an error while the 3D is being built does not free its memory; on small windows, tabbing backwards may put a focused link under the 3D (not confirmed).
 - The Careers Portal project's "What I found" text is empty, because the CV doesn't say. Hani can add it in the dashboard.
 - The login form says "Email or password is incorrect" for any server error.
 - `npm audit` reports an old esbuild that only the database tooling uses.

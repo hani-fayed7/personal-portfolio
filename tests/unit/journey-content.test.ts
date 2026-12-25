@@ -34,6 +34,30 @@ describe("the stops of the journey", () => {
     ]);
   });
 
+  it("makes a long name smaller, so it fits where today's name fits", () => {
+    const fit = (name: string) => makeJourney({ ...cv(), site: { ...cv().site, name } }).fit;
+    expect(fit("Hani Fayed")).toBe(1);
+    expect(fit("Sam Reed")).toBe(1);
+    expect(fit("Hani M. Fayed")).toBeCloseTo(0.787, 2);
+    expect(fit("Alexandria Montgomery-Featherstone")).toBeLessThan(0.4);
+    // Letters from another alphabet count as wide ones.
+    expect(fit("هاني فايد")).toBeGreaterThan(0.6);
+  });
+
+  it("carries the description of the portrait", () => {
+    const data = cv();
+    const about = (site: typeof data.site) => makeJourney({ ...data, site }).stops[1];
+    expect(about({ ...data.site, portraitMediaId: "p1" as never }).imageAlt).toBe(data.site.portraitAlt);
+    expect(about(data.site).imageAlt).toBeUndefined();
+  });
+
+  it("names what a sheet shows, so it can be found again after a change", () => {
+    const { stops } = makeJourney(cv());
+    const ids = stops.flatMap((stop) => stop.more?.id ?? []);
+    expect(ids).toContain(cv().projects[0].id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
   it("follows the dashboard's order, with featured projects first", () => {
     const data = cv();
     data.jobs.reverse();

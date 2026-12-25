@@ -1,3 +1,4 @@
+import { cvContent } from "@/db/seed/cv-content";
 import site from "../data/site.json";
 import { expect, test } from "../fixtures";
 import { HomePage } from "../pages/HomePage";
@@ -27,6 +28,23 @@ test.describe("The still version of the journey", () => {
       await home.goto();
       await expectStillPage(home);
       await expect(home.bug).toHaveCount(0);
+    });
+
+    test("the portrait has the description from the dashboard", async ({ page }) => {
+      const home = new HomePage(page);
+      await home.goto();
+      await expect(home.root).toHaveAttribute("data-view", "still");
+      await expect(home.section("about").getByRole("img")).toHaveAccessibleName(cvContent.site.portraitAlt);
+    });
+
+    test("does not download the 3D code", async ({ page }) => {
+      const scripts: Promise<string>[] = [];
+      page.on("response", (response) => response.request().resourceType() === "script" && scripts.push(response.text().catch(() => "")));
+      const home = new HomePage(page);
+      await home.goto();
+      await expect(home.root).toHaveAttribute("data-view", "still");
+      await page.waitForLoadState("networkidle");
+      expect((await Promise.all(scripts)).filter((text) => text.includes("WebGLRenderer")).length).toBe(0);
     });
 
     for (const id of ["skills", "projects"]) {

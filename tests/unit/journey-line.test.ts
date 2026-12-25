@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
+import { lay, LETTER } from "@/components/journey/fly";
 import { makeKit } from "@/components/journey/kit";
 import { makeLetters } from "@/components/journey/models";
 import font from "@/components/journey/space-grotesk-shapes.json";
@@ -38,7 +39,15 @@ describe("where the blue line starts", () => {
     expect(tail.x).toBeLessThan(y.right);
   });
 
-  it("leaves out a letter the font does not have, instead of failing", () => {
-    expect(sign("Hani 哈").letters).toHaveLength(4);
+  it("makes no letters when the font does not have all of them, so the name stays as text", () => {
+    const { letters, tail } = sign("Hani 哈");
+    expect(letters).toHaveLength(0);
+    expect(Number.isFinite(tail.x)).toBe(true);
+  });
+
+  it("keeps the line in step with smaller letters", () => {
+    const at = (size: number) => lay(3, makeLetters(makeKit(), "Hani Fayed", font, size, LETTER.depth).tail, size).path[0].at.y;
+    // The line leaves the "y" at the same place in the letter.
+    expect((at(LETTER.size / 2) + 0.1) / (LETTER.size / 2)).toBeCloseTo((at(LETTER.size) + 0.1) / LETTER.size, 5);
   });
 });

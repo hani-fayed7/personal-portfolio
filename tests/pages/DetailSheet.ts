@@ -20,6 +20,12 @@ export class DetailSheet {
     return this.root.getByRole("link", { name });
   }
 
+  /** Presses the sheet's own empty area, right of its text. */
+  async pressEmptyArea() {
+    const box = (await this.root.boundingBox())!;
+    await this.page.mouse.click(box.x + box.width - 60, 300);
+  }
+
   /** Presses the page beside the sheet. */
   async pressOutside() {
     await this.page.mouse.click(20, 300);

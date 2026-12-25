@@ -3,9 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import type { Detail } from "./content";
 
+/** Beside the sheet, not on an empty part of it. */
+const isBeside = (sheet: HTMLElement, { clientX: x, clientY: y }: React.MouseEvent) => {
+  const box = sheet.getBoundingClientRect();
+  return x < box.left || x > box.right || y < box.top || y > box.bottom;
+};
+
 /** A project or job in full. The world slides to the left and this comes in from the right. */
 export function DetailSheet({ detail, onClose, onClosed }: { detail: Detail | null; onClose: () => void; onClosed: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const pressedBeside = useRef(false);
   // Kept while the sheet slides away, so it does not go blank on its way out.
   const [kept, setKept] = useState(detail);
   if (detail && detail !== kept) setKept(detail);
@@ -29,13 +36,16 @@ export function DetailSheet({ detail, onClose, onClosed }: { detail: Detail | nu
     const timer = window.setTimeout(() => element.close(), 240);
     return () => window.clearTimeout(timer);
   }, [detail]);
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    const element = dialog.current;
+    return () => {
       document.documentElement.style.overflow = "";
       document.documentElement.style.scrollbarGutter = "";
-    },
-    [],
-  );
+      // Next keeps this page, hidden, when people go on to another one. A dialog must not stay open in it.
+      delete element?.dataset.shown;
+      element?.close();
+    };
+  }, []);
 
   return (
     <dialog
@@ -44,6 +54,7 @@ export function DetailSheet({ detail, onClose, onClosed }: { detail: Detail | nu
       aria-labelledby="journey-sheet-title"
       onClose={() => {
         // A browser can close a dialog by itself, for example at a second Escape.
+        if (dialog.current?.open) return;
         if (detail) onClose();
         onClosed();
       }}
@@ -51,8 +62,12 @@ export function DetailSheet({ detail, onClose, onClosed }: { detail: Detail | nu
         event.preventDefault();
         onClose();
       }}
+      onPointerDown={(event) => {
+        pressedBeside.current = event.target === dialog.current && isBeside(event.currentTarget, event);
+      }}
       onClick={(event) => {
-        if (event.target === dialog.current) onClose();
+        // The press must start there too: selecting text can end beside the sheet.
+        if (pressedBeside.current && event.target === dialog.current && isBeside(event.currentTarget, event)) onClose();
       }}
     >
       {kept ? (

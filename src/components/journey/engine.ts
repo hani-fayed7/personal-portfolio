@@ -7,7 +7,7 @@ import { makeLine, SIDES } from "./line";
 import { makeKit, readPalette, type Kit, type Palette } from "./kit";
 import { builders, makeLetters, type Model } from "./models";
 import { makePace } from "./pace";
-import { assemble, FIELD_OF_VIEW, lay, LETTER, sectionAt, SHADOW, shoot, type Shot } from "./fly";
+import { assemble, FIELD_OF_VIEW, lay, LETTER, raised, sectionAt, SHADOW, shoot, type Shot } from "./fly";
 
 // Turns the scroll position into a place on the journey, and draws the world from there.
 // The page scrolls normally; nothing here moves the scrollbar unless someone presses a link.
@@ -17,7 +17,8 @@ const { clamp, lerp, smoothstep } = THREE.MathUtils;
 export type Events = {
   stop: (index: number) => void;
   bug: (state: "ran" | "caught") => void;
-  ready: () => void;
+  /** `letters` is false when the name stays as text, because the 3D letters can't write it. */
+  ready: (letters: boolean) => void;
   /** The browser took the graphics card away, or the world can't be drawn any more. */
   lost: () => void;
 };
@@ -125,8 +126,9 @@ export async function startJourney(root: HTMLElement, canvas: HTMLCanvasElement,
   const fog = new THREE.Fog(palette.paper, 10, 100);
   scene.fog = fog;
   let light = lights(scene, palette, SHADOW);
-  const { letters, width, tail } = makeLetters(kit, stops[0].title, font, LETTER.size, LETTER.depth);
-  const layout = lay(stops.length, tail);
+  const letterSize = LETTER.size * journey.fit;
+  const { letters, width, tail } = makeLetters(kit, stops[0].title, font, letterSize, LETTER.depth);
+  const layout = lay(stops.length, tail, letterSize);
   await pause();
 
   const floor = gridFloor(kit, palette);
@@ -149,10 +151,10 @@ export async function startJourney(root: HTMLElement, canvas: HTMLCanvasElement,
   }
   // The name.
   const sign = new THREE.Group();
-  sign.add(...letters);
+  if (letters.length) sign.add(...letters);
   // Raised by the tail of the "y", on a low plinth, so no letter sinks into the ground.
-  sign.position.copy(layout.places[0].position).add(new THREE.Vector3(0, LETTER.raised, 0));
-  sign.add(kit.box(width * 0.98, LETTER.raised, LETTER.depth * 0.7, kit.body, 0, -LETTER.raised / 2, LETTER.depth * 0.42, 0.05));
+  sign.position.copy(layout.places[0].position).add(new THREE.Vector3(0, raised(letterSize), 0));
+  if (letters.length) sign.add(kit.box(width * 0.98, raised(letterSize), LETTER.depth * 0.7, kit.body, 0, -raised(letterSize) / 2, LETTER.depth * 0.42, 0.05));
   scene.add(sign);
 
   // The line. `marks` says how far along it each stop is.
@@ -165,7 +167,7 @@ export async function startJourney(root: HTMLElement, canvas: HTMLCanvasElement,
     if (point.stop !== undefined) marks[point.stop] = lengths[Math.round((index / (layout.path.length - 1)) * 2000)] / total;
   });
   const segments = Math.min(1800, Math.round(total * 5));
-  const section = (at: number) => sectionAt(at, marks, total);
+  const section = (at: number) => sectionAt(at, marks, total, letterSize);
   await pause();
   const route = new THREE.Mesh(kit.keep(makeLine(curve, segments, section, 0.6)), kit.route);
   await pause();
@@ -209,7 +211,6 @@ export async function startJourney(root: HTMLElement, canvas: HTMLCanvasElement,
     const object = models[stop].target?.get(element.dataset.spotId ?? "") ?? models[stop].inner;
     return { element, stop, object, box: new THREE.Box3() };
   });
-  for (const panel of panels) panel.removeAttribute("style");
 
   const size = { width: 1, height: 1, window: 1 };
   let anchors: number[] = [];
@@ -322,7 +323,7 @@ export async function startJourney(root: HTMLElement, canvas: HTMLCanvasElement,
     letters.forEach((letter, index) => {
       const delay = (index / letters.length) * 0.45;
       const risen = 1 - (1 - clamp((state.intro - delay) / 0.55, 0, 1)) ** 4;
-      letter.position.y = -(1 - risen) * LETTER.size * 1.25;
+      letter.position.y = -(1 - risen) * letterSize * 1.25;
       letter.visible = risen > 0;
     });
 
@@ -485,7 +486,7 @@ export async function startJourney(root: HTMLElement, canvas: HTMLCanvasElement,
   canvas.addEventListener("webglcontextlost", onLost);
   if (document.documentElement.dataset.theme !== builtIn) repaint();
   onVisible();
-  events.ready();
+  events.ready(letters.length > 0);
 
   return {
     goTo,
@@ -502,6 +503,8 @@ export async function startJourney(root: HTMLElement, canvas: HTMLCanvasElement,
       sizes.disconnect();
       document.removeEventListener("visibilitychange", onVisible);
       canvas.removeEventListener("webglcontextlost", onLost);
+      // The page stays, as the still version or hidden behind another page: nothing in it may stay faded.
+      panels[0].removeAttribute("style");
       bug.dispose();
       light.sun.dispose();
       clear();

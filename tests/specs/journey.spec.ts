@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { cvContent } from "@/db/seed/cv-content";
 import site from "../data/site.json";
 import { expect, test } from "../fixtures";
 import { HomePage } from "../pages/HomePage";
@@ -25,6 +26,8 @@ test.describe("The journey in 3D", { tag: "@3d" }, () => {
     // The heading stays for screen readers while the 3D letters take its place.
     await expect(page.getByRole("heading", { level: 1, name: site.name })).toHaveCount(1);
     await expect(home.name).toHaveCSS("opacity", "0");
+    // The portrait is drawn in 3D; its description is in the text.
+    await expect(home.section("about").getByRole("img")).toHaveAccessibleName(cvContent.site.portraitAlt);
     expect(errors).toEqual([]);
   });
 
@@ -96,11 +99,38 @@ test.describe("The journey in 3D", { tag: "@3d" }, () => {
   test("losing the graphics card turns it into the still page", async () => {
     await home.goto();
     await home.ready();
-    await home.scene.evaluate((canvas: HTMLCanvasElement) => canvas.getContext("webgl2")!.getExtension("WEBGL_lose_context")!.loseContext());
+    await home.loseGraphics();
     await expect(home.root).toHaveAttribute("data-view", "still");
     await expect(home.scene).toHaveCount(0);
     await expect(home.name).toBeVisible();
     await expect(home.name).toHaveCSS("opacity", "1");
+  });
+
+  test("losing the graphics card further on keeps the stop, and the opening can still be read", async () => {
+    await home.goto("#projects");
+    await home.ready();
+    await expect(home.header.current).toHaveText("Projects", { timeout: 15_000 });
+    await expect(home.openingPanel).toHaveCSS("opacity", "0");
+    await home.loseGraphics();
+    await expect(home.root).toHaveAttribute("data-view", "still");
+    await expect(home.heading("projects")).toBeInViewport();
+    await expect(home.openingPanel).toHaveCSS("opacity", "1");
+    await expect(home.openingPanel).toHaveCSS("pointer-events", "auto");
+    await expect(home.header.current).toHaveCount(0);
+  });
+
+  test("the opening is there again after a visit to the contact page", async ({ page }) => {
+    await home.goto("#contact");
+    await home.ready();
+    await expect(home.openingPanel).toHaveCSS("opacity", "0");
+    await home.contactForm.click();
+    await expect(page).toHaveURL(/\/contact$/);
+    // Next keeps the home page, hidden. What it shows first on the way back must not be blank.
+    await expect(page.locator("section#top [data-panel]")).toHaveCSS("opacity", "1");
+    await home.header.homeLink.click();
+    await expect(home.name).toBeInViewport();
+    await home.ready();
+    await expect(home.openingPanel).toHaveCSS("opacity", "1");
   });
 });
 
