@@ -50,3 +50,7 @@ next-env.d.ts
 /playwright/.cache
 /.superpowers
 /.test-uploads
+
+# local settings and notes of design and coding tools
+/.claude
+/.impeccable
