@@ -13,17 +13,6 @@ Last updated: 2026-12-25.
 - Phase 6 (launch on Hostinger) is **on hold** at Hani's request until the redesign below is done. Nothing is deployed; the site only runs on Hani's computer.
 - The repository is public. Hani asked whether it has to be; the answer given was no, with a recommendation to keep it public (a private repository on a free account loses the protection on `main`). Hani has not decided to change it.
 
-## Asked on 2026-12-25: a free online test copy
-
-Hani wants a free test copy online that deploys itself through GitHub Actions on every push or merge to `main`. The real launch stays on Hostinger. Hani first asked for GitHub, then whether Netlify or Vercel can run the **full** site.
-
-- **GitHub Pages:** public pages only (no dashboard, login or contact form). It is switched on for the repository, nothing is published.
-- **Vercel (recommended to Hani):** runs the full site. Netlify is less suited: `src/proxy.ts` reads the database with mysql2, and Netlify runs that part on its edge network. This was judged from the docs, not tried.
-- Neither has a free MySQL database or keeps uploaded files on disk. Suggested: TiDB Cloud Starter (free, MySQL-compatible, needs TLS, foreign keys are marked experimental) and storing uploads in the database, which `plan.md` already names as the fallback for Hostinger. Aiven's free MySQL was shut down on 2026-12-21.
-- Vercel limits that matter: personal, non-commercial use; request bodies up to 4.5 MB, so larger uploads fail there.
-- The copy should ask search engines not to list it. The real photos and CV are not in the repository.
-- **Waiting for Hani's go-ahead** on Vercel with TiDB. Hani creates the accounts and enters the secrets.
-
 ## Next step: redesign the site
 
 Hani wants to change the site's UI/UX, design and look before launch. Nothing has been designed yet. These two questions were asked and **not answered yet**:
@@ -60,6 +49,7 @@ What is known about Hani's taste, from earlier feedback:
 | CV | Real files are in `C:\dev\portfolio-assets`, never committed. `Hani-Fayed-CV.pdf` is the current one, `Hani-Fayed-CV-previous.pdf` the old one. The PDF in `tests/data/seed-assets` must stay the small fake: a real CV was once found there and kept out of the commits. |
 | Costs | Free tools and plans only. Ask before anything that costs money. |
 | CI | One job, not split. It takes 6 to 11 minutes, and `main` requires that exact check name. |
+| No online test copy | Decided 2026-12-25: the site stays local, then goes to Hostinger once. GitHub Pages, Vercel and Netlify were considered and dropped. GitHub Pages is still switched on in the repository settings, with nothing published. |
 | Hosting | Never change an existing website, DNS record or mailbox without asking. Hani enters live settings in hPanel; never ask for secrets in the chat. |
 
 ## Working with Hani
