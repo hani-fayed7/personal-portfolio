@@ -44,7 +44,3 @@ Font files in `src/assets/fonts` (Space Mono Regular and Bold, from Google Fonts
 ## Space Grotesk
 
 The site's main font (from Google Fonts). Its bold letters are also stored as shapes in `src/components/journey/space-grotesk-shapes.json`, to draw the name in 3D. Copyright 2020 The Space Grotesk Project Authors (<https://github.com/floriankarsten/space-grotesk>), licensed under the SIL Open Font License 1.1, the licence in `src/assets/fonts/OFL.txt`.
-
-## Unbounded
-
-The heaviest weight, basic letters only (from Google Fonts), used in `src/app/prototypes/opening`: a font file, and the same letters as shapes for the 3D version. Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded) (<https://github.com/googlefonts/unbounded>), licensed under the SIL Open Font License 1.1, the licence in `src/assets/fonts/OFL.txt`.

@@ -9,23 +9,22 @@ Last updated: 2026-12-25.
 ## Where things stand
 
 - Phases 1 to 5 are merged into `main` (pull requests 1 to 6).
-- **Phase 5b, the redesign, is built on the branch `redesign`.** An independent review found six problems, all fixed. It is open as pull request 7 (2026-12-25); **merging still needs Hani's own word**. It follows `docs/superpowers/plans/2026-12-25-phase-5b-fly.md`, which Hani approved. Tasks 1 to 6 and 8 are done. Of task 7, removing the prototypes is left.
+- **Phase 5b, the redesign, is built on the branch `redesign`.** An independent review found six problems, all fixed. It is open as pull request 7 (2026-12-25); **merging still needs Hani's own word**. It follows `docs/superpowers/plans/2026-12-25-phase-5b-fly.md`, which Hani approved. Tasks 1 to 6 and 8 are done. Task 7 is done too: Hani agreed on 2026-12-25 to delete all prototypes.
 - Phase 6 (launch on Hostinger) is **on hold** at Hani's request until the redesign is merged. Nothing is deployed; the site only runs on Hani's computer.
 - The repository is public. Hani asked whether it has to be; the answer given was no, with a recommendation to keep it public (a private repository on a free account loses the protection on `main`). Hani has not decided to change it.
 
 ## The redesign in short
 
-Hani found the old site static and like a CV, and wanted a journey through scrolling, animation and 3D, in the original colours and fonts. Three rounds of prototypes were rejected or mixed (`src/app/prototypes/opening/`, and "Taken apart" in `src/app/prototypes/journey/`, which was never committed). From the fourth round Hani chose **Fly** ("really awesome and great") and does not want later changes to spoil it. The Git tag `fly-approved` is the approved version; the real home page was compared with it at every stop, in both themes and three window sizes, and differs by 0 to 1.3% of the pixels.
+Hani found the old site static and like a CV, and wanted a journey through scrolling, animation and 3D, in the original colours and fonts. Three rounds of prototypes were rejected or mixed (a mixed "broken, then fixed" opening, and "Taken apart", which was never committed and is gone). From the fourth round Hani chose **Fly** ("really awesome and great") and does not want later changes to spoil it. The Git tag `fly-approved` is the approved version; the real home page was compared with it at every stop, in both themes and three window sizes, and differs by 0 to 1.3% of the pixels.
 
 How it works is in `CLAUDE.md` ("Home page: the journey") and `README.md` ("The journey"). Decisions made while building are in `.superpowers/sdd/2026-12-25-phase-5b-fly/progress.md` (this computer only) and go into the final message to Hani.
 
 ## Next step
 
-1. **Hani compares** the finished page (<http://localhost:3000>) with the prototype (<http://localhost:3000/prototypes/follow-the-bug>), and tries it on a real phone on the same Wi-Fi, at this computer's own address and port 3000 (`allowedDevOrigins` in `next.config.ts` lets it in; without that the 3D never starts there).
-2. **Then clean up:** delete `src/app/prototypes/opening/` and `src/app/prototypes/follow-the-bug/`, remove `matter-js`, `@types/matter-js` and `motion` from `package.json`, and the Unbounded part of `THIRD_PARTY_NOTICES.md`. Ask Hani about `src/app/prototypes/journey/`: it is not in Git, so deleting it can't be undone.
-3. **Merge** the pull request only when Hani says so and the checks are green. Do step 2 on the same branch first.
-4. **Next idea, as its own prototype and plan:** faults on some 3D objects that are found, measured and fixed on arrival, and one automation run at the SauceDemo stop, clearly a demonstration. Suggested to Hani, not agreed yet. They are added per object in `models.ts`, so Fly itself stays as it is.
-5. Then phase 6.
+1. **Hani tries it on a real phone** on the same Wi-Fi, at this computer's own address and port 3000 (`allowedDevOrigins` in `next.config.ts` lets it in; without that the 3D never starts there).
+2. **Merge** pull request 7 only when Hani says so and the checks are green.
+3. **Next idea, as its own prototype and plan:** faults on some 3D objects that are found, measured and fixed on arrival, and one automation run at the SauceDemo stop, clearly a demonstration. Suggested to Hani, not agreed yet. They are added per object in `models.ts`, so Fly itself stays as it is.
+4. Then phase 6.
 
 What is known about Hani's taste, from earlier feedback:
 
