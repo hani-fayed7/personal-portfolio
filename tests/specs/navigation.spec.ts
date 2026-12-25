@@ -49,6 +49,7 @@ test.describe("Navigation", () => {
     await home.goto();
     await page.keyboard.press("Tab");
     await expect(home.header.skipLink).toBeFocused();
+    await expect(home.header.skipLink).toHaveCSS("opacity", "1");
     await expect(home.header.skipLink).toBeInViewport();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/#main$/);

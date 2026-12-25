@@ -1,20 +1,16 @@
 import Link from "next/link";
-import { button } from "@/components/ui/styles";
 
 export function NotFound() {
   return (
-    <div className="mx-auto w-full max-w-6xl px-5 py-24 md:px-10 md:py-32">
-      <p className="font-mono text-sm text-muted">404</p>
-      <h1 className="mt-4 text-5xl font-bold tracking-tight md:text-7xl">This page doesn&apos;t exist</h1>
-      <p className="mt-6 max-w-xl text-lg text-ink-2">
-        The address may be mistyped, or the page may have moved.
+    <div className="site-page">
+      <p className="site-meta">404</p>
+      <h1>This page doesn&apos;t exist</h1>
+      <p className="site-lead">The address may be mistyped, or the page may have moved.</p>
+      <p className="site-actions">
+        <Link href="/" className="site-button">
+          Go to the home page
+        </Link>
       </p>
-      <Link
-        href="/"
-        className={`${button.primary} ${button.large} mt-10`}
-      >
-        Go to the home page
-      </Link>
     </div>
   );
 }

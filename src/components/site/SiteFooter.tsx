@@ -5,8 +5,8 @@ import { ProfileLinks } from "./ProfileLinks";
 export async function SiteFooter() {
   const site = await getSite();
   return (
-    <footer className="mt-auto border-t border-grid">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-12 md:flex-row md:items-end md:justify-between md:px-10">
+    <footer className="site-footer">
+      <div className="site-footer-inside">
         <div>
           <p className="text-2xl font-bold">{site?.name ?? "Hani Fayed"}</p>
           <p className="mt-1 text-muted">{site?.role ?? "QA Engineer"}</p>

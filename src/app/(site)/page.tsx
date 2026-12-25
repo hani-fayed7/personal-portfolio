@@ -18,9 +18,9 @@ export default async function HomePage() {
   if (!site) {
     return (
       <Main>
-        <div className="mx-auto w-full max-w-6xl px-5 py-24 md:px-10">
-          <h1 className="text-5xl font-bold">Hani Fayed</h1>
-          <p className="mt-4 text-ink-2">This site is being set up. Please check back soon.</p>
+        <div className="site-page">
+          <h1>Hani Fayed</h1>
+          <p className="site-lead">This site is being set up. Please check back soon.</p>
         </div>
       </Main>
     );

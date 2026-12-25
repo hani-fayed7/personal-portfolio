@@ -82,13 +82,16 @@
 .site-skip {
   position: absolute;
   left: var(--edge);
-  top: -80px;
+  top: 12px;
   z-index: 1;
   padding: 10px 14px;
   background: var(--paper);
+  opacity: 0;
+  pointer-events: none;
 }
 .site-skip:focus {
-  top: 12px;
+  opacity: 1;
+  pointer-events: auto;
 }
 @media (hover: hover) and (pointer: fine) {
   .site-header nav > a:hover {
@@ -117,6 +120,15 @@
   border-color: color-mix(in srgb, var(--ink) 28%, transparent);
   background: var(--paper);
   color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .site-button:hover {
+    background: color-mix(in srgb, var(--accent) 88%, var(--ink));
+  }
+  .site-button[data-quiet]:hover {
+    border-color: color-mix(in srgb, var(--ink) 60%, transparent);
+    background: color-mix(in srgb, var(--grid) 50%, var(--paper));
+  }
 }
 .site-button:active {
   transform: scale(0.97);
@@ -172,6 +184,9 @@
   font-size: 14px;
   line-height: 1.6;
 }
+.site-meta + h1 {
+  padding-top: 10px;
+}
 .site-actions {
   display: flex;
   flex-wrap: wrap;
@@ -222,6 +237,36 @@
   overflow: hidden;
   border-radius: 12px;
 }
+.site-contact {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: start;
+  gap: 40px 72px;
+}
+/* The same card as the text beside the 3D objects. */
+.site-card {
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--grid);
+  border-radius: 20px;
+  background: var(--paper);
+  box-shadow: 0 18px 40px -26px rgb(10 42 85 / 0.35);
+}
+
+/* Footer */
+.site-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--grid);
+}
+.site-footer-inside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px 48px;
+  max-width: calc(1120px + 2 * var(--edge));
+  margin: 0 auto;
+  padding: 40px var(--edge) 44px;
+}
 @media (hover: hover) and (pointer: fine) {
   .site-back:hover {
     color: var(--accent);
@@ -235,6 +280,9 @@
   .site-page {
     padding-top: 24px;
     font-size: 16px;
+  }
+  .site-contact {
+    grid-template-columns: 1fr;
   }
   .site-part {
     grid-template-columns: 1fr;
