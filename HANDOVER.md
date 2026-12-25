@@ -15,16 +15,21 @@ Last updated: 2026-12-25.
 
 ## Next step: redesign the site
 
-Hani wants to change the site's UI/UX, design and look before launch. Nothing has been designed yet. These two questions were asked and **not answered yet**:
+Hani's answer to what is wrong today (2026-12-25): the site looks static, basic and like a CV. They want it more interactive, with animations, 3D and impressive transitions, and QA shown in a creative way. Their ideas:
 
-1. What bothers you or feels wrong when you look at the site today?
-2. What would you like someone to feel or remember after visiting it?
+- Elements start broken or fallen, and get fixed, aligned or built as you scroll.
+- Show the small fixes only a tester would notice: button width, spacing, padding, centring.
+- Keep the bugs to catch, but make them more interactive.
+- Show automated tests as animation: failing while things are broken, passing once fixed.
+- Perhaps a button to run the tests and another to fix the bugs.
 
-Hani was also invited to send sites they like, sketches, or a finished design.
+Direction suggested to Hani, **not approved yet**: one story, "this site shipped with bugs". Each bug is breaking something real on the page; catching it (or pressing the button) repairs that element and turns its check green. The checks measure the page live in the visitor's browser, so nothing shown is made up. One button that changes from "Run tests" to "Fix everything". The HTML stays correct and only transforms make it look broken; there is always a way to skip; reduced motion shows the finished site.
+
+Suggested next action: Hani runs `/emil:prototype` (only the user can start that skill) for the opening screen, with three versions: Collapse (everything has fallen), Inspector (slightly wrong, with measurements), Infested (bugs cause the damage). Tools: Motion and three.js, which are already installed; matter-js only if the falling version is chosen.
 
 How to go on:
 
-1. Get those answers. Don't propose a look before then.
+1. Hani picks a version of the opening from the prototypes, or changes the direction.
 2. Show two or three directions with visuals, recommend one, and let Hani choose. Don't write product code before they approve a design.
 3. Work on the `redesign` branch. The redesign is Phase 5b in `plan.md`; once Hani approves a direction, write its plan in `docs/superpowers/plans/`.
 4. Content lives in the database and is separate from the look, so nothing has to be entered again. Keep the dashboard working.
