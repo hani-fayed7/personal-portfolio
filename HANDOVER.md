@@ -27,7 +27,17 @@ Direction suggested to Hani, **not approved yet**: one story, "this site shipped
 
 **First round of prototypes** (Collapse, Inspector, Infested; commit `67b38ec`). Hani's answer: likes all three and wants them mixed. Fallen pieces are fun to play with, but nobody can tell where each one belongs; the inspector's rulers are very nice; bugs that keep breaking things are a good idea, but they were far too big. Hani also wants a **completely new look**: new interface, brand and colours, nothing kept from today's.
 
-**Hani's answer to the second round** (2026-12-25): does not like the colours or the brand look of any of the three, so new ones are needed. Scrolling must also fix things, not only the button: Hani wants one full journey down the whole site, with a good experience. An Impeccable critique of the prototypes (`/impeccable:impeccable critique`) was started the same day; its findings feed the next round. That plugin wants a `PRODUCT.md` (who the site is for, what it must achieve) before a new look: write it with Hani, and keep private details out.
+**Hani's answer to the second round** (2026-12-25): rejected the colours and the brand look of all three. Then, in answers to direct questions:
+
+- Feel: light and calm, precise and modern, "creative but not too much".
+- On arrival the page is broken **but readable**: name, role and buttons can always be read. **Scrolling repairs it**, section by section, as one journey down the whole site; the button stays as a shortcut. Fixed things stay fixed, and scrolling is never locked.
+- Keep: small bugs to catch, pixel rulers, picking pieces up, the page tipping into 3D. Running the tests should look better than it does now.
+- Keep today's magnifier cursor (`PageBugHunt.tsx`), with its change into a button's border.
+- For everyone, not one group of visitors. The visitor should end by contacting Hani.
+
+`PRODUCT.md` holds these facts. The Impeccable critique scored the prototypes 23 of 40, with 31 findings, saved in `.impeccable/critique/` on this computer only. The ones to carry over: an early Skip is ignored while the 3D loads; a reload breaks the page again; phones have no menu, no checks, a page that is too wide, and pieces that block swiping; keyboard focus is lost after Run tests, Fix and Skip.
+
+**In progress:** choosing the look from sketches before anything is built (Impeccable `concept-seed`, seed reference `seed:5ca7a14324085eb6`, plugin data sharing switched off by Hani). Candidates: *Eye test* (optician's chart and glass lenses, magenta), *Taken apart* (exploded view, white 3D parts on cool grey, orange only for what is not right yet) and *The usual*. The sketches are in `.impeccable/mocks/decision/` on this computer only. Next: build the scroll journey as a prototype in the chosen look.
 
 **Second round** (2026-12-25), looks rejected; Hani has not commented on the behaviour yet, apart from the scrolling. One mixed behaviour in three new looks, at <http://localhost:3000/prototypes/opening> (keys 1, 2, 3, arrows, R to replay), in `src/app/prototypes/opening/`:
 
