@@ -13,15 +13,16 @@ Last updated: 2026-12-25.
 - Phase 6 (launch on Hostinger) is **on hold** at Hani's request until the redesign below is done. Nothing is deployed; the site only runs on Hani's computer.
 - The repository is public. Hani asked whether it has to be; the answer given was no, with a recommendation to keep it public (a private repository on a free account loses the protection on `main`). Hani has not decided to change it.
 
-## Asked on 2026-12-25: a free test copy on GitHub
+## Asked on 2026-12-25: a free online test copy
 
-Hani wants the site on GitHub for free, deployed by GitHub Actions on every push or merge to `main`, for testing only.
+Hani wants a free test copy online that deploys itself through GitHub Actions on every push or merge to `main`. The real launch stays on Hostinger. Hani first asked for GitHub, then whether Netlify or Vercel can run the **full** site.
 
-- GitHub Pages is switched on with "GitHub Actions" as its source. Nothing is published yet. The address will be <https://hani-fayed7.github.io/personal-portfolio/>.
-- Pages serves plain files only, so the dashboard, login and contact form can't run there. Hani was told this and asked to choose: a public-pages-only copy on Pages (recommended), or the full site on a free host elsewhere. **Not answered yet.**
-- Published content in the development database is the same as the starting content in `src/db/seed/cv-content.ts`, so a workflow can build the copy from the seed. The real photos and CV are not in the repository.
-- Things to solve for Pages: the site lives under `/personal-portfolio`, `/media`, `/cv` and `/favicon.ico` are server routes, images go through Next's optimiser, and server actions and `src/proxy.ts` rule out a plain static export.
-- Free GitHub accounts can only use Pages while the repository is public.
+- **GitHub Pages:** public pages only (no dashboard, login or contact form). It is switched on for the repository, nothing is published.
+- **Vercel (recommended to Hani):** runs the full site. Netlify is less suited: `src/proxy.ts` reads the database with mysql2, and Netlify runs that part on its edge network. This was judged from the docs, not tried.
+- Neither has a free MySQL database or keeps uploaded files on disk. Suggested: TiDB Cloud Starter (free, MySQL-compatible, needs TLS, foreign keys are marked experimental) and storing uploads in the database, which `plan.md` already names as the fallback for Hostinger. Aiven's free MySQL was shut down on 2026-12-21.
+- Vercel limits that matter: personal, non-commercial use; request bodies up to 4.5 MB, so larger uploads fail there.
+- The copy should ask search engines not to list it. The real photos and CV are not in the repository.
+- **Waiting for Hani's go-ahead** on Vercel with TiDB. Hani creates the accounts and enters the secrets.
 
 ## Next step: redesign the site
 
