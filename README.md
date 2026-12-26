@@ -4,7 +4,7 @@ The source of [hanifayed.me](https://hanifayed.me): a portfolio for a QA enginee
 
 Built with Next.js 16, TypeScript, Tailwind CSS, MariaDB (Drizzle ORM), Better Auth and Playwright.
 
-> **Status:** phase 5 (tests section and polish). The Hostinger launch comes in phase 6.
+> **Status:** phase 5b (the redesign as a 3D journey). The Hostinger launch comes in phase 6.
 
 ## What you need
 
@@ -48,6 +48,7 @@ Then open:
 | `npm run test:server` | Prepares the test database and starts a production build at <http://localhost:3100> (Playwright starts it for you) |
 | `npm run test:unit` | Runs the unit tests (Vitest) |
 | `npm run lint` | Lints the code |
+| `npm run journey:pictures` | Makes the still pictures of the 3D objects again |
 | `npm run db:generate` | Creates a migration after changing `src/db/schema` |
 | `npm run db:migrate` | Applies migrations |
 | `docker compose down` | Stops the Docker services (data is kept in a Docker volume) |
@@ -76,14 +77,15 @@ The CV file and photos are **never committed**. They live in `SEED_ASSETS_DIR` (
 
 ```bash
 npm run test:e2e                       # the whole suite
-npx playwright test --project=chromium # one browser
+npx playwright test --project=chromium # one browser (without 3D)
+npx playwright test --project=chromium-3d --no-deps  # the tests that need the 3D world
 npx playwright test --ui               # watch tests step by step
 npx playwright show-report             # open the last HTML report
 ```
 
 How the suite is organised:
 
-- `tests/specs`: the test files, one per feature.
+- `tests/specs`: the test files, one per feature. Tests tagged `@3d` need the 3D world and run one at a time in their own project, after the other browsers, because a test browser without a graphics card uses the whole processor for it.
 - `tests/pages`: page objects (locators and actions, no assertions).
 - `tests/data`: test data as JSON.
 - `tests/fixtures.ts`: shared fixtures. Each test gets its own client IP so login limits don't leak between tests.
@@ -122,14 +124,18 @@ Status words: *Draft only* (never published), *Published* (the site shows exactl
 - Logins are limited to 5 attempts a minute per IP address.
 - Every admin page and action checks the session on the server.
 
-## Animations
+## The journey
 
-- **Home opening:** corner brackets check the role, name, intro and buttons once per visitor (`src/components/home/OpeningSequence.tsx`, Motion). Beside the intro, a wireframe browser window turns toward the mouse (`BlueprintScene.tsx`, three.js, loaded only on wide screens with a mouse, when the browser is idle); phones get a still drawing (`BlueprintStill.tsx`).
-- **Bug hunt:** bugs crawl in the empty space of every public page, behind the 3D window too (`src/components/site/PageBugHunt.tsx`, a canvas). A counter in the corner counts the catches, and found bugs stay found for the visit.
-- **Magnifier cursor:** with a mouse the cursor is a small magnifier that enlarges the page under it (`magnifier-lens.ts`: a copy of the page in an aria-hidden, inert layer, lined up on the element under the mouse). Over a link or button it wraps around the control's border. The dashboard has the same cursor without the bugs. Text fields keep the normal cursor.
-- **Scrolling:** the header's coverage bar fills as you read (`CoverageBar.tsx`); the About text fills in word by word (`WordReveal.tsx`, CSS scroll-driven animation); the timeline draws itself (`Timeline.tsx`).
-- **Elsewhere:** skills highlight where they were used (`SkillHighlighter.tsx`); pages wipe in, project titles morph into their page and the theme spreads from its button (View Transitions); the featured project and certification cards tilt toward the mouse (`TiltCards.tsx`); the SauceDemo squares fill in (`SuiteGrid.tsx`).
-- **Reduced motion** gives a still version of everything. Decorative layers are hidden from screen readers.
+The home page is one journey: a blue line starts at the "y" of the name and leads past an object for every job, the skills, the certificates and every project, to Contact. A small bug runs ahead and can be caught at the end.
+
+- **Text** is normal HTML from the server (`src/components/journey/Stops.tsx`), readable before any script runs. `content.ts` turns the published content into the list of stops.
+- **The 3D world** (three.js) loads after the page. `engine.ts` builds it and draws it from the scroll position; the page scrolls normally. `fly.ts` holds the camera's path, `line.ts` the line, `models.ts` one builder per object.
+- **Choosing an object:** jobs and projects have a "3D object" field in the dashboard. "Choose for me" leaves it to the site; content it doesn't know gets a general object.
+- **Projects and jobs** open in a sheet over the journey. Escape, Close, pressing beside it and the browser's Back button all close it. Each project also has its own page, for links and new tabs.
+- **The still version** shows the same content with pictures: with reduced motion, without 3D, when the 3D can't be downloaded, or when the computer is too slow for it (`pace.ts` first lowers the detail). The pictures are in `public/journey`. After changing an object, make them again with `npm run journey:pictures`.
+- **Magnifier cursor:** with a mouse the cursor is a small magnifier that enlarges the page and the 3D under it (`src/components/site/magnifier-*.ts`). Over a link or button it wraps around the control's border. The dashboard has it too. Text fields keep the normal cursor.
+- **Elsewhere:** pages wipe in, the theme spreads from its button (View Transitions), and the SauceDemo squares fill in (`SuiteGrid.tsx`).
+- Decorative layers are hidden from screen readers. Everything in 3D that can be pressed is also a normal button or link in the text.
 
 ## Public pages and caching
 

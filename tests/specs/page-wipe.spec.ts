@@ -1,12 +1,10 @@
 import { expect, test } from "../fixtures";
 import { HomePage } from "../pages/HomePage";
-import { Opening } from "../pages/Opening";
 import { recordViewTransitionAnimations } from "../support/view-transitions";
 
 test.describe("Wipe between pages", () => {
-  test.beforeEach(async ({ page, browserName }) => {
+  test.beforeEach(async ({ browserName }) => {
     test.skip(browserName !== "chromium", "View Transitions are measured in Chromium");
-    await new Opening(page).markSeen();
   });
 
   test("going to another page wipes the new page in", async ({ page }) => {
@@ -15,7 +13,7 @@ test.describe("Wipe between pages", () => {
     await home.goto();
     await page.waitForLoadState("networkidle");
 
-    await home.header.navLink("Contact").click();
+    await home.contactForm.click();
 
     await expect(page).toHaveURL(/\/contact$/);
     await expect.poll(async () => (await animations()).filter((a) => a.name === "wipe-in" && a.duration > 0).length).toBeGreaterThan(0);
@@ -30,7 +28,7 @@ test.describe("Wipe between pages", () => {
       await home.goto();
       await page.waitForLoadState("networkidle");
 
-      await home.header.navLink("Contact").click();
+      await home.contactForm.click();
 
       await expect(page).toHaveURL(/\/contact$/);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

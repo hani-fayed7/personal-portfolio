@@ -1,18 +1,8 @@
-import { About } from "@/components/home/About";
-import { Experience } from "@/components/home/Experience";
-import { Opening } from "@/components/home/Opening";
-import { Skills } from "@/components/home/Skills";
-import { ProjectsSection } from "@/components/home/ProjectsSection";
-import {
-  getCertifications,
-  getEducation,
-  getExperiences,
-  getLanguages,
-  getProjects,
-  getSite,
-  getSkills,
-} from "@/content/public";
-import { PageWipe } from "@/components/site/PageWipe";
+import { Journey } from "@/components/journey/Journey";
+import { makeJourney } from "@/components/journey/content";
+import "@/components/journey/journey.css";
+import { Main } from "@/components/site/Main";
+import { getCertifications, getEducation, getExperiences, getLanguages, getProjects, getSite, getSkills } from "@/content/public";
 
 export default async function HomePage() {
   const [site, jobs, projects, skills, certifications, education, languages] = await Promise.all([
@@ -27,20 +17,18 @@ export default async function HomePage() {
 
   if (!site) {
     return (
-      <div className="mx-auto max-w-6xl px-5 py-24 md:px-10">
-        <h1 className="text-5xl font-bold">Hani Fayed</h1>
-        <p className="mt-4 text-ink-2">This site is being set up. Please check back soon.</p>
-      </div>
+      <Main>
+        <div className="site-page">
+          <h1>Hani Fayed</h1>
+          <p className="site-lead">This site is being set up. Please check back soon.</p>
+        </div>
+      </Main>
     );
   }
 
   return (
-    <PageWipe>
-      <Opening site={site} />
-      <About site={site} education={education} languages={languages} />
-      <Experience jobs={jobs} />
-      <Skills skills={skills} certifications={certifications} />
-      <ProjectsSection projects={projects} />
-    </PageWipe>
+    <Main>
+      <Journey journey={makeJourney({ site, jobs, projects, skills, certifications, education, languages })} />
+    </Main>
   );
 }

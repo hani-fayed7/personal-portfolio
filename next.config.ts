@@ -34,6 +34,8 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   output: "standalone",
+  // Development only: lets a phone on the same Wi-Fi open the site at this computer's address.
+  allowedDevOrigins: ["192.168.*.*"],
   // Share cards (src/lib/share-card.tsx) read these fonts on the server.
   outputFileTracingIncludes: { "/**": ["./src/assets/fonts/*.ttf"] },
   cacheComponents: true,

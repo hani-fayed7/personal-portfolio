@@ -49,6 +49,11 @@ export class ItemEditPage extends AdminShell {
     for (const [label, value] of Object.entries(values)) await this.field(label).fill(value);
   }
 
+  async choose(label: string, option: string) {
+    await this.page.locator("form[data-ready]").first().waitFor();
+    await this.field(label).selectOption(option);
+  }
+
   /** Saves and publishes the form. */
   async publishItem() {
     // Waits for the server's answer: an earlier "Published." may still be on screen.
@@ -62,6 +67,9 @@ export class ItemEditPage extends AdminShell {
 
   async deleteItem() {
     await this.delete.click();
+    const item = new URL(this.page.url()).pathname;
     await this.confirmDialog.getByRole("button", { name: "Yes, delete" }).click();
+    // Back at the list: until then this page's own messages are still there.
+    await this.page.waitForURL((url) => url.pathname !== item);
   }
 }

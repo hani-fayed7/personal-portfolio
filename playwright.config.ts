@@ -28,9 +28,25 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
-    { name: "webkit", use: { ...devices["Desktop Safari"] } },
+    {
+      // Without 3D: test browsers have no graphics card, so each 3D page would take every
+      // processor core and slow the other tests down. The home page then shows its still version.
+      name: "chromium",
+      grepInvert: /@3d/,
+      use: { ...devices["Desktop Chrome"], launchOptions: { args: ["--disable-3d-apis"] } },
+    },
+    {
+      // The tests that need the 3D world: one at a time, and after the other browsers,
+      // which would otherwise run out of time while the 3D takes every processor core.
+      name: "chromium-3d",
+      grep: /@3d/,
+      fullyParallel: false,
+      workers: 1,
+      use: { ...devices["Desktop Chrome"] },
+      dependencies: ["chromium", "firefox", "webkit"],
+    },
+    { name: "firefox", grepInvert: /@3d/, use: { ...devices["Desktop Firefox"] } },
+    { name: "webkit", grepInvert: /@3d/, use: { ...devices["Desktop Safari"] } },
     {
       // After the browser projects: changes content, one test at a time, so the
       // public-page tests above never see half-made test content.
@@ -39,7 +55,7 @@ export default defineConfig({
       fullyParallel: false,
       workers: 1,
       use: { ...devices["Desktop Chrome"] },
-      dependencies: ["chromium", "firefox", "webkit"],
+      dependencies: ["chromium", "chromium-3d", "firefox", "webkit"],
     },
     {
       // The site with its database unreachable: cached pages, clear messages elsewhere.

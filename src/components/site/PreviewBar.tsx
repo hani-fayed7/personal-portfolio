@@ -6,8 +6,8 @@ export async function PreviewBar() {
   const { isEnabled } = await draftMode();
   if (!isEnabled) return null;
   return (
-    <section aria-label="Preview" className="sticky top-0 z-40 bg-accent text-paper">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-2 text-sm md:px-10">
+    <section aria-label="Preview" className="bg-accent text-paper">
+      <div className="flex items-center justify-between gap-3 px-(--edge) py-1 text-sm">
         <p>Previewing drafts. Visitors don&apos;t see unpublished changes.</p>
         <ExitPreviewLink />
       </div>

@@ -33,7 +33,7 @@ test.describe("Skill logos", () => {
 
     await home.goto();
     await expect(home.skill(name).getByRole("img")).toHaveCount(0); // decorative: hidden from screen readers
-    await expect(home.skill(name).locator("img")).toHaveAttribute("src", /\/media\/|_next\/image/);
+    await expect(home.skill(name).locator("img")).toHaveAttribute("src", /^\/media\//);
     await expect(home.skill(name).locator("svg")).toHaveCount(0);
 
     await edit.deleteItem();

@@ -1,20 +1,8 @@
 import projects from "../data/projects.json";
 import { expect, test } from "../fixtures";
-import { HomePage } from "../pages/HomePage";
 import { ProjectPage } from "../pages/ProjectPage";
 
 test.describe("Project pages", () => {
-  test("a project opens from the home page", async ({ page }) => {
-    const home = new HomePage(page);
-    const project = new ProjectPage(page);
-    await home.goto();
-
-    await home.projectLink(projects.saucedemo.title).click();
-
-    await expect(page).toHaveURL(new RegExp(`/projects/${projects.saucedemo.slug}$`));
-    await expect(project.title).toHaveText(projects.saucedemo.title);
-  });
-
   test("SauceDemo shows the problem, approach, findings and highlights", async ({ page }) => {
     const project = new ProjectPage(page);
     await project.goto(projects.saucedemo.slug);

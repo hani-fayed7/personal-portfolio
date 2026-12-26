@@ -1,6 +1,6 @@
 # Portfolio plan
 
-The working plan for [hanifayed.me](https://hanifayed.me): what is done, what comes next, and the standards every change follows. Last updated 23 Dec 2026.
+The working plan for [hanifayed.me](https://hanifayed.me): what is done, what comes next, and the standards every change follows. Last updated 25 Dec 2026.
 
 Related documents:
 - Design decisions: `docs/superpowers/specs/2026-12-23-portfolio-design.md`
@@ -16,9 +16,11 @@ Related documents:
 | 1. Foundation | Project setup, database, login, CV content as starting data, first tests, CI | Done, merged (PR #1) |
 | 2. Public site | All pages, both themes, phone layout, contact form | Done, merged (PR #2) |
 | 3. Admin dashboard | Editing all content, drafts, preview, publishing, files, messages | Done, merged (PR #3) |
-| 4. Animations | Home opening, magnifier and bugs, timeline, skills, transitions | Built, PR #4 open for your review |
-| 5. Polish | Security headers, link previews, error states, accessibility, performance, SEO | In review |
-| 6. Launch on Hostinger | Test deployment, live database and uploads, domain, nightly check | To do, only after you approve the local version |
+| 4. Animations | Home opening, magnifier and bugs, timeline, skills, transitions | Done, merged (PR #4) |
+| 4b. Creative pass | Bug hunt on the whole page, magnifier cursor, 3D window, page transitions, logo and icon in the dashboard | Done, merged (PR #5) |
+| 5. Polish | Security headers, link previews, error states, accessibility, performance, SEO | Done, merged (PR #6) |
+| 5b. Redesign | New UI/UX, design and look | Hani chose "Fly", a 3D scroll journey (Git tag `fly-approved`). [Plan](docs/superpowers/plans/2026-12-25-phase-5b-fly.md) built on the branch `redesign`; open as pull request 7; waiting for a try on your phone and your OK to merge |
+| 6. Launch on Hostinger | Test deployment, live database and uploads, domain, nightly check | On hold until the redesign is done, and only after you approve the local version |
 
 ---
 
@@ -132,6 +134,16 @@ Each piece respects "reduce motion" on your device (a still version) and loads o
 - **Lighthouse (local, mobile):** home 100 / 100 / 100 / 100, contact 96 / 100 / 100 / 100, SauceDemo 99 / 100 / 100 / 100.
 - **CI speed:** not split. Runs take 6 to 10 minutes now, and splitting would change the required check.
 - **Still open:** the occasional WebKit hover failure (needs a failing trace).
+
+### Phase 5b: Redesign
+
+- The home page is now the 3D journey you chose ("Fly"), made from the content in your dashboard. Jobs and projects have a "3D object" field there.
+- Projects and jobs open in a sheet over the journey. The contact, project and not-found pages got the same look.
+- Reduced motion, no 3D or a very slow computer gives a still page with the same content.
+- **Lighthouse (local, mobile):** home 97 / 100 / 100 / 100, contact and SauceDemo 100 on all four. 60 frames a second, also with the processor slowed four times.
+- The prototypes are deleted. The approved one stays in Git as the tag `fly-approved`.
+- **Left:** a try on your phone, and your OK to merge pull request 7.
+- **Afterwards, as a separate plan:** faults that are found and fixed on the 3D objects, and an automation run at SauceDemo.
 
 ### Phase 6: Launch on Hostinger (only after you approve the local version)
 

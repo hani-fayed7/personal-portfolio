@@ -1,23 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { button } from "@/components/ui/styles";
+import { Main } from "@/components/site/Main";
 
 export default function SiteError({ reset }: { error: Error; reset: () => void }) {
   return (
-    <div className="mx-auto w-full max-w-6xl px-5 py-24 md:px-10">
-      <h1 className="text-4xl font-bold tracking-tight md:text-6xl">This page couldn&apos;t load</h1>
-      <p className="mt-6 max-w-xl text-lg text-ink-2">
-        Something went wrong on the server. Try again, or come back in a few minutes.
-      </p>
-      <div className="mt-10 flex flex-wrap gap-3">
-        <button type="button" onClick={reset} className={`${button.primary} ${button.large}`}>
-          Try again
-        </button>
-        <Link href="/" className={`${button.secondary} ${button.large}`}>
-          Go to the home page
-        </Link>
+    <Main>
+      <div className="site-page">
+        <h1>This page couldn&apos;t load</h1>
+        <p className="site-lead">
+          Something went wrong on the server. Try again, or come back in a few minutes.
+        </p>
+        <div className="site-actions">
+          <button type="button" onClick={reset} className="site-button">
+            Try again
+          </button>
+          <Link href="/" className="site-button" data-quiet="">
+            Go to the home page
+          </Link>
+        </div>
       </div>
-    </div>
+    </Main>
   );
 }

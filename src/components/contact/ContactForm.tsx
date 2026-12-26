@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { useFormStatus } from "react-dom";
-import { button, field, message as messageStyle } from "@/components/ui/styles";
+import { field, message as messageStyle } from "@/components/ui/styles";
 import { contactErrors, type ContactErrors, type ContactField, type ContactState } from "@/content/contact";
 
 type Action = (state: ContactState, formData: FormData) => Promise<ContactState>;
@@ -12,7 +12,7 @@ const MAX_MESSAGE = 5000;
 function SendButton() {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className={`${button.primary} ${button.large} w-full sm:w-auto`}>
+    <button type="submit" disabled={pending} className="site-button w-full gap-2 sm:w-auto">
       {pending ? (
         <>
           <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-paper border-t-transparent" />
@@ -48,7 +48,7 @@ export function ContactForm({ action, email }: { action: Action; email: string }
 
   if (state.status === "sent") {
     return (
-      <div role="status" className="flex items-start gap-4 rounded-2xl border border-accent/30 bg-accent/5 p-6 md:p-8">
+      <div role="status" className="site-card flex items-start gap-4">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true" className="draw-check mt-0.5 shrink-0 text-accent">
           <path d="M5 12.5l4.5 4.5L19 7.5" />
         </svg>
@@ -89,7 +89,7 @@ export function ContactForm({ action, email }: { action: Action; email: string }
       action={formAction}
       onSubmit={onSubmit}
       noValidate
-      className="space-y-6 rounded-2xl border border-ink/10 bg-grid/30 p-5 sm:p-8"
+      className="site-card space-y-6"
     >
       {state.status === "limited" ? (
         <p role="alert" className={messageStyle.error}>

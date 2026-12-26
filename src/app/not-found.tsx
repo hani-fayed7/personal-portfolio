@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Main } from "@/components/site/Main";
 import { NotFound } from "@/components/site/NotFound";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteBrand } from "@/components/site/SiteBrand";
@@ -9,10 +10,12 @@ export const metadata: Metadata = { title: "Page not found" };
 export default function GlobalNotFound() {
   return (
     <>
-      <SiteHeader brand={<SiteBrand />} />
-      <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+      <div className="site-top">
+        <SiteHeader brand={<SiteBrand />} />
+      </div>
+      <Main>
         <NotFound />
-      </main>
+      </Main>
       <SiteFooter />
     </>
   );

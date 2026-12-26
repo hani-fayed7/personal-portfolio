@@ -68,6 +68,30 @@ test.describe("Publishing and preview", () => {
     await visitor.close();
   });
 
+  for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
+    test(`the preview bar stays above the header, ${viewport.width} pixels wide`, async ({ adminPage }) => {
+      const home = new HomePage(adminPage);
+      const bar = new PreviewBar(adminPage);
+      await adminPage.setViewportSize(viewport);
+      await adminPage.goto("/admin/preview?path=/");
+      await expect(bar.root).toBeVisible();
+      // Hidden until someone tabs to it, also over the bar.
+      await expect(home.header.skipLink).toHaveCSS("opacity", "0");
+      for (const stop of ["top", "projects"]) {
+        await home.section(stop).evaluate((element) => element.scrollIntoView({ behavior: "instant" }));
+        const [above, below] = [(await bar.root.boundingBox())!, (await home.header.root.boundingBox())!];
+        expect(above.y).toBe(0);
+        expect(above.height).toBeLessThan(80);
+        expect(below.y).toBeCloseTo(above.height, 0);
+        await expect(home.section(stop).getByRole("heading").first()).toBeInViewport();
+      }
+      await home.header.homeLink.click({ trial: true });
+      expect(await home.sidewaysScroll()).toBeLessThanOrEqual(0);
+      await bar.exit.click();
+      await expect(bar.root).toHaveCount(0);
+    });
+  }
+
   test("a draft change to published content shows only in preview", async ({ adminPage, browser }) => {
     const list = new ContentListPage(adminPage, "languages");
     const edit = new ItemEditPage(adminPage);

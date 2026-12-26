@@ -17,7 +17,8 @@
     "admin:create": "node --env-file-if-exists=.env.local --import tsx scripts/create-admin.ts",
     "start:standalone": "node scripts/start-standalone.mjs",
     "db:reset-test": "node --env-file-if-exists=.env.test --import tsx scripts/reset-test-db.ts",
-    "test:server": "node scripts/test-server.mjs"
+    "test:server": "node scripts/test-server.mjs",
+    "journey:pictures": "tsx scripts/journey-pictures.mts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.7.31",
@@ -26,7 +27,6 @@
     "@dnd-kit/utilities": "3.2.2",
     "better-auth": "1.7.31",
     "drizzle-orm": "0.45.4",
-    "motion": "15.0.3",
     "mysql2": "3.27.0",
     "next": "16.5.3",
     "nodemailer": "11.1.0",

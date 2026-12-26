@@ -100,6 +100,29 @@ test.describe("Editing content", () => {
     await expect(list.row(name)).toHaveCount(0);
   });
 
+  test("Escape closes the delete question, also after the magnifier has been over the page", async ({ adminPage }) => {
+    const name = `Testcert ${marker()}`;
+    const list = new ContentListPage(adminPage, "certifications");
+    const edit = new ItemEditPage(adminPage);
+    await list.goto();
+    await list.addButton().click();
+    await edit.fill({ Name: name });
+    await edit.saveDraft.click();
+    await expect(edit.status()).toHaveText("Draft only");
+
+    // Over empty space the pointer is a magnifier holding a copy of the page.
+    await adminPage.mouse.move(700, 500);
+    await adminPage.mouse.move(720, 520, { steps: 5 });
+    await expect(adminPage.locator("[data-magnifier-lens]")).toHaveCSS("display", "block");
+    await edit.delete.click();
+    await expect(edit.confirmDialog).toBeVisible();
+    await adminPage.keyboard.press("Escape");
+    await expect(edit.confirmDialog).toBeHidden();
+
+    await edit.deleteItem();
+    await expect(list.notice).toHaveText("Deleted.");
+  });
+
   test("items are reordered by dragging, with the mouse or the keyboard, and the order is kept", async ({ adminPage }) => {
     const names = [`Testcert A ${marker()}`, `Testcert B ${marker()}`, `Testcert C ${marker()}`];
     const [first, second, third] = names;
@@ -183,5 +206,32 @@ test.describe("Editing content", () => {
     await expect(adminPage.getByRole("checkbox", { name: "SauceDemo Test Automation" })).toBeChecked();
     await expect(adminPage.getByRole("checkbox", { name: "QA Automation Engineer, PixaTeq" })).not.toBeChecked();
     await edit.deleteItem();
+  });
+
+  test("the 3D object chosen for a job stands on the home page", async ({ adminPage, browser }) => {
+    const company = `Testco ${marker()}`;
+    const list = new ContentListPage(adminPage, "experience");
+    const edit = new ItemEditPage(adminPage);
+    await list.goto();
+    await list.addButton().click();
+    await edit.fill({ Role: "Tester", Company: company, Started: "2020-01", "What you did": "Tested things." });
+    await expect(edit.field("3D object")).toHaveValue("");
+    await edit.choose("3D object", "Rescue robot");
+    await edit.publishItem();
+
+    await adminPage.reload();
+    await expect(edit.field("3D object")).toHaveValue("robot");
+    const visitor = await browser.newPage();
+    const home = new HomePage(visitor);
+    await home.goto();
+    await expect(home.stopFor(company)).toHaveAttribute("data-kind", "robot");
+    await edit.choose("3D object", "Meeting room");
+    await edit.publishItem();
+    await home.goto();
+    await expect(home.stopFor(company)).toHaveAttribute("data-kind", "meeting");
+    await visitor.close();
+
+    await edit.deleteItem();
+    await expect(list.notice).toHaveText("Deleted.");
   });
 });
