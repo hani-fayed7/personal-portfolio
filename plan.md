@@ -151,7 +151,7 @@ Each piece respects "reduce motion" on your device (a still version) and loads o
 
 - The whole public interface changes, with animation, 3D and the feel of a journey. The colours stay. The dashboard takes on the new look and keeps everything it does; improvements are welcome. The reason: after the opening, every stop of the current journey has the same structure.
 - A UI/UX designer does this work on the branch `phase-5c`. The goal, what is fixed and what is up to the designer are in `docs/redesign-brief.md`.
-- You pick the direction before anything is built, and you merge the pull request.
+- The designer picks the direction. You review the result and merge the pull request.
 
 ### Phase 6: Launch on Hostinger (only after you approve the local version)
 

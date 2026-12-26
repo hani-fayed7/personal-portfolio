@@ -18,8 +18,8 @@ Last updated: 2026-12-26.
 ## Next step
 
 1. The designer gets the site running (steps in `docs/redesign-brief.md`). Fonts, magnifier cursor, bug, 3D name and reference sites are the designer's choice (Hani, 2026-12-26).
-2. The designer shows Hani two or three directions that differ in structure. Nothing is built into the real pages before Hani picks one.
-3. Build it on `phase-5c`, then open one pull request to `main`. Hani merges.
+2. The designer compares two or three directions that differ in structure and picks one (Hani left this choice to the designer, 2026-12-26). Record the choice here.
+3. Build it on `phase-5c`, then open one pull request to `main`. Hani reviews and merges.
 4. Then phase 6.
 
 ## How the current design came about

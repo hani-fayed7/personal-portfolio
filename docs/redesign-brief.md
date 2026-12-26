@@ -49,6 +49,7 @@ Everything else on the public site: layout, page structure, navigation, type, th
 
 Answered by Hani on 2026-12-26:
 
+- **The design direction:** the designer picks it. Hani sees the result in the pull request and decides whether it is merged.
 - **Fonts, magnifier cursor, small bug, and the 3D name with the blue line:** keep, change or drop them, as the new design needs. Hani liked them in earlier rounds, but none of them is required.
 - **References:** the designer chooses them. Hani and the designer have already talked about this. The sites below are background, not a list to follow.
 
@@ -72,7 +73,7 @@ The dashboard at `/admin` changes its look only to match the new theme. Everythi
 
 ## How to work
 
-1. **Agree on the direction first.** Show Hani two or three directions that differ in structure, not only in style. Pictures or a clickable prototype work better than text. In earlier rounds, whole prototypes were thrown away because the direction was not agreed first.
+1. **Choose the direction before building.** The designer decides; Hani doesn't need to approve it first. Compare two or three directions that differ in structure, not only in style.
 2. **Prototype apart from the real pages,** for example under `src/app/prototypes/`. Remove it once a direction is chosen.
 3. **Build on the branch `phase-5c`,** in small commits. `main` stays as the working version.
 4. **Open one pull request from `phase-5c` to `main`** when it is ready. The automatic checks must be green. **Only Hani merges**, even if GitHub lets you.
