@@ -6,7 +6,7 @@ Hani Fayed is a QA engineer. This is their personal portfolio, and Hani decides 
 
 ## The goal
 
-A completely new interface and user experience for the public site. Hani's own words:
+A completely new interface and user experience for the public site, with a dashboard that matches it. Hani's own words:
 
 > "I want to change the UI entirely, but I want to keep the colours. I want it to include animations, 3D and the concept of a journey feel for the user, without making it boring."
 
@@ -43,15 +43,18 @@ More polish on that pattern will not solve it. The structure has to vary, and so
 
 ## What is open
 
-Everything else: layout, page structure, navigation, type, the 3D world, how the journey works, transitions, and the look of the contact and project pages. The current 3D code can be reused, changed or deleted.
+Everything else on the public site: layout, page structure, navigation, type, the 3D world, how the journey works, transitions, and the look of the contact and project pages. The current 3D code can be reused, changed or deleted.
 
-## Ask Hani first
+## What Hani has left to the designer
 
-These have no answer yet, and each one changes the design:
+Answered by Hani on 2026-12-26:
 
-1. **Do these stay?** Hani asked for them in earlier rounds and has not said whether they still count: the fonts Space Grotesk and Space Mono, the small magnifier cursor that turns into a button's border, the small bug, and the 3D name with the blue line.
-2. **Which sites does Hani like now?** Hani has said more links are coming. Ask what they like about each one.
-3. **Is the dashboard included?** This brief assumes only the public site changes, and `/admin` keeps working as it does today.
+- **Fonts, magnifier cursor, small bug, and the 3D name with the blue line:** keep, change or drop them, as the new design needs. Hani liked them in earlier rounds, but none of them is required.
+- **References:** the designer chooses them. Hani and the designer have already talked about this. The sites below are background, not a list to follow.
+
+## The dashboard
+
+The dashboard at `/admin` changes its look only to match the new theme. Everything it can do today stays. Improvements to how it works are welcome, as long as nothing is lost: drafts, preview, publishing, files, messages and the login.
 
 ## What we know about Hani's taste
 

@@ -11,13 +11,13 @@ Last updated: 2026-12-26.
 ## Where things stand
 
 - Phases 1 to 5b are merged into `main` (pull requests 1 to 7), and the checks on `main` are green. Phase 5b is the home page as a 3D journey, merged on 2026-12-26.
-- **Phase 5c is a new redesign of the whole public site and its user experience**, on the branch `phase-5c`. Hani is handing it to a UI/UX designer. So far the branch only has updated documents: no direction is chosen and no code is changed.
+- **Phase 5c is a new redesign of the whole public site and its user experience**, on the branch `phase-5c`. The dashboard only changes its look to match; what it does stays, and improvements are welcome. Hani is handing it to a UI/UX designer. So far the branch only has updated documents: no direction is chosen and no code is changed.
 - Phase 6 (launch on Hostinger) is **on hold** at Hani's request until the redesign is finished. Nothing is deployed; the site only runs locally.
 - The repository is public. Hani asked whether it has to be; the answer given was no, with a recommendation to keep it public (a private repository on a free account loses the protection on `main`). Hani has not decided to change it.
 
 ## Next step
 
-1. The designer gets the site running and settles the three questions under "Ask Hani first" in `docs/redesign-brief.md`.
+1. The designer gets the site running (steps in `docs/redesign-brief.md`). Fonts, magnifier cursor, bug, 3D name and reference sites are the designer's choice (Hani, 2026-12-26).
 2. The designer shows Hani two or three directions that differ in structure. Nothing is built into the real pages before Hani picks one.
 3. Build it on `phase-5c`, then open one pull request to `main`. Hani merges.
 4. Then phase 6.

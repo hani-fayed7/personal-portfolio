@@ -39,7 +39,7 @@ What Hani says sets them apart, all true and usable:
 - Voice: plain English, sentence case. No "results-driven" or "passionate".
 - Colours are those of the original website and stay: blue `#0068C9`, dark theme `#5AB0FF` (Hani, 2026-12-26).
 - The interface changes entirely in phase 5c, with animation, 3D and the feel of a journey, "without making it boring" (Hani, 2026-12-26). The current look, "Fly", is no longer protected.
-- Asked for earlier, and to be confirmed with Hani for the new look: the fonts Space Grotesk and Space Mono; the small magnifier cursor that enlarges the page and becomes the border of a button; the small bug; the 3D name with the blue line starting at the "y" of Fayed.
+- Liked in earlier rounds, and now the designer's choice to keep, change or drop (Hani, 2026-12-26): the fonts Space Grotesk and Space Mono; the small magnifier cursor that enlarges the page and becomes the border of a button; the small bug; the 3D name with the blue line starting at the "y" of Fayed.
 - Light and calm; precise and modern; creative, but not too much (2026-12-25). No button to turn motion off.
 - Rejected: yellow and black, sage green with a serif, indigo with rainbow colours, pale grey with orange ("Taken apart"), and stops that all share one structure.
 
