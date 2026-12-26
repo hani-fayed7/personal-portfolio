@@ -4,13 +4,13 @@ For the agent that takes over this project from the previous one. Read it first,
 
 **Keep this file current.** Hani asked for it to always be up to date. Update "Where things stand" and "Next step" whenever a pull request merges, a decision is made, or work stops partway. Replace old text instead of adding a log; Git keeps the history. This repository is public: no secrets, no phone number, no location, no personal email address in here.
 
-Last updated: 2026-12-25.
+Last updated: 2026-12-26.
 
 ## Where things stand
 
-- Phases 1 to 5 are merged into `main` (pull requests 1 to 6).
-- **Phase 5b, the redesign, is built on the branch `redesign`.** An independent review found six problems, all fixed. It is open as pull request 7 (2026-12-25); **merging still needs Hani's own word**. It follows `docs/superpowers/plans/2026-12-25-phase-5b-fly.md`, which Hani approved. Tasks 1 to 6 and 8 are done. Task 7 is done too: Hani agreed on 2026-12-25 to delete all prototypes.
-- Phase 6 (launch on Hostinger) is **on hold** at Hani's request until the redesign is merged. Nothing is deployed; the site only runs on Hani's computer.
+- Phases 1 to 5b are merged into `main` (pull requests 1 to 7). Phase 5b is the redesign as a 3D journey, merged on 2026-12-26.
+- **Phase 5c has started** on the branch `phase-5c`: Hani finds the journey "kinda boring, it's all same structure" and wants new ideas for it. Nothing is chosen or built yet.
+- Phase 6 (launch on Hostinger) is **on hold** at Hani's request until the design work is finished. Nothing is deployed; the site only runs on Hani's computer.
 - The repository is public. Hani asked whether it has to be; the answer given was no, with a recommendation to keep it public (a private repository on a free account loses the protection on `main`). Hani has not decided to change it.
 
 ## The redesign in short
@@ -21,10 +21,9 @@ How it works is in `CLAUDE.md` ("Home page: the journey") and `README.md` ("The 
 
 ## Next step
 
-1. **Hani tries it on a real phone** on the same Wi-Fi, at this computer's own address and port 3000 (`allowedDevOrigins` in `next.config.ts` lets it in; without that the 3D never starts there).
-2. **Merge** pull request 7 only when Hani says so and the checks are green.
-3. **Next idea, as its own prototype and plan:** faults on some 3D objects that are found, measured and fixed on arrival, and one automation run at the SauceDemo stop, clearly a demonstration. Suggested to Hani, not agreed yet. They are added per object in `models.ts`, so Fly itself stays as it is.
-4. Then phase 6.
+1. **Phase 5c:** Hani chooses how to get new ideas (suggested: the `/emil:prototype` skill, three versions that differ in structure). Prototypes stay out of the real page until Hani picks one. Earlier suggestion, not agreed: faults on some 3D objects that are found and fixed on arrival, and one automation run at the SauceDemo stop, clearly a demonstration.
+2. The site has not been tried on a real phone yet. On the same Wi-Fi: this computer's own address, port 3000 (`allowedDevOrigins` in `next.config.ts` lets it in).
+3. Then phase 6.
 
 What is known about Hani's taste, from earlier feedback:
 

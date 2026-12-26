@@ -19,7 +19,8 @@ Related documents:
 | 4. Animations | Home opening, magnifier and bugs, timeline, skills, transitions | Done, merged (PR #4) |
 | 4b. Creative pass | Bug hunt on the whole page, magnifier cursor, 3D window, page transitions, logo and icon in the dashboard | Done, merged (PR #5) |
 | 5. Polish | Security headers, link previews, error states, accessibility, performance, SEO | Done, merged (PR #6) |
-| 5b. Redesign | New UI/UX, design and look | Hani chose "Fly", a 3D scroll journey (Git tag `fly-approved`). [Plan](docs/superpowers/plans/2026-12-25-phase-5b-fly.md) built on the branch `redesign`; open as pull request 7; waiting for a try on your phone and your OK to merge |
+| 5b. Redesign | New UI/UX, design and look | Hani chose "Fly", a 3D scroll journey (Git tag `fly-approved`). [Plan](docs/superpowers/plans/2026-12-25-phase-5b-fly.md) merged as pull request 7 on 26 Dec 2026 |
+| 5c. More variety | Stops that differ in structure, not twelve times the same card beside an object | Started on the branch `phase-5c`; waiting for your choice of direction |
 | 6. Launch on Hostinger | Test deployment, live database and uploads, domain, nightly check | On hold until the redesign is done, and only after you approve the local version |
 
 ---
@@ -142,7 +143,7 @@ Each piece respects "reduce motion" on your device (a still version) and loads o
 - Reduced motion, no 3D or a very slow computer gives a still page with the same content.
 - **Lighthouse (local, mobile):** home 97 / 100 / 100 / 100, contact and SauceDemo 100 on all four. 60 frames a second, also with the processor slowed four times.
 - The prototypes are deleted. The approved one stays in Git as the tag `fly-approved`.
-- **Left:** a try on your phone, and your OK to merge pull request 7.
+- Merged as pull request 7 on 26 Dec 2026. Not yet tried on a real phone.
 - **Afterwards, as a separate plan:** faults that are found and fixed on the 3D objects, and an automation run at SauceDemo.
 
 ### Phase 6: Launch on Hostinger (only after you approve the local version)
