@@ -1,6 +1,8 @@
 # Handover
 
-For the agent that takes over this project from the previous one. Read it first, then `CLAUDE.md` (architecture and rules), then `plan.md` (what each phase delivered and what is left). The user is Hani Fayed, a QA engineer; this is their portfolio site.
+For whoever takes over this project, and their agent. Read this first, then `CLAUDE.md` (architecture and rules). **For the redesign, `docs/redesign-brief.md` comes next**: it holds the goal, what is fixed, what is open and how to get the site running. `plan.md` has the phases and what each delivered.
+
+The site belongs to Hani Fayed, a QA engineer; it is their portfolio. From phase 5c on, a UI/UX designer works on it with their own agent. If you are that agent, the person you talk to is the designer, not Hani: decisions marked as Hani's still need Hani's answer, through the designer.
 
 **Keep this file current.** Hani asked for it to always be up to date. Update "Where things stand" and "Next step" whenever a pull request merges, a decision is made, or work stops partway. Replace old text instead of adding a log; Git keeps the history. This repository is public: no secrets, no phone number, no location, no personal email address in here.
 
@@ -8,31 +10,23 @@ Last updated: 2026-12-26.
 
 ## Where things stand
 
-- Phases 1 to 5b are merged into `main` (pull requests 1 to 7). Phase 5b is the redesign as a 3D journey, merged on 2026-12-26.
-- **Phase 5c has started** on the branch `phase-5c`: Hani finds the journey "kinda boring, it's all same structure" and wants new ideas for it. Nothing is chosen or built yet.
-- Phase 6 (launch on Hostinger) is **on hold** at Hani's request until the design work is finished. Nothing is deployed; the site only runs on Hani's computer.
+- Phases 1 to 5b are merged into `main` (pull requests 1 to 7), and the checks on `main` are green. Phase 5b is the home page as a 3D journey, merged on 2026-12-26.
+- **Phase 5c is a new redesign of the whole public site and its user experience**, on the branch `phase-5c`. Hani is handing it to a UI/UX designer. So far the branch only has updated documents: no direction is chosen and no code is changed.
+- Phase 6 (launch on Hostinger) is **on hold** at Hani's request until the redesign is finished. Nothing is deployed; the site only runs locally.
 - The repository is public. Hani asked whether it has to be; the answer given was no, with a recommendation to keep it public (a private repository on a free account loses the protection on `main`). Hani has not decided to change it.
-
-## The redesign in short
-
-Hani found the old site static and like a CV, and wanted a journey through scrolling, animation and 3D, in the original colours and fonts. Three rounds of prototypes were rejected or mixed (a mixed "broken, then fixed" opening, and "Taken apart", which was never committed and is gone). From the fourth round Hani chose **Fly** ("really awesome and great") and does not want later changes to spoil it. The Git tag `fly-approved` is the approved version; the real home page was compared with it at every stop, in both themes and three window sizes, and differs by 0 to 1.3% of the pixels.
-
-How it works is in `CLAUDE.md` ("Home page: the journey") and `README.md` ("The journey"). Decisions made while building are in `.superpowers/sdd/2026-12-25-phase-5b-fly/progress.md` (this computer only) and go into the final message to Hani.
 
 ## Next step
 
-1. **Phase 5c:** Hani chooses how to get new ideas (suggested: the `/emil:prototype` skill, three versions that differ in structure). Prototypes stay out of the real page until Hani picks one. Earlier suggestion, not agreed: faults on some 3D objects that are found and fixed on arrival, and one automation run at the SauceDemo stop, clearly a demonstration.
-2. The site has not been tried on a real phone yet. On the same Wi-Fi: this computer's own address, port 3000 (`allowedDevOrigins` in `next.config.ts` lets it in).
-3. Then phase 6.
+1. The designer gets the site running and settles the three questions under "Ask Hani first" in `docs/redesign-brief.md`.
+2. The designer shows Hani two or three directions that differ in structure. Nothing is built into the real pages before Hani picks one.
+3. Build it on `phase-5c`, then open one pull request to `main`. Hani merges.
+4. Then phase 6.
 
-What is known about Hani's taste, from earlier feedback:
+## How the current design came about
 
-- Likes movement and interaction: asked for research into animated and 3D sites (awwwards.com, app.envato.com, motionsites.ai, omar-fayed.me) and chose the most animated option.
-- Likes the bug hunt. It started in the opening only; Hani asked for it across the whole page.
-- Wanted the magnifier cursor small, always on, enlarging everything, wrapping around buttons, and on the dashboard too.
-- Wants small bugs, and pieces that show where they belong.
-- Removes explanatory hint text and clutter. Chose "Projects" over "Work".
-- May want an interactive or animated idea about tests later. Not real-time, and it must not look like real results.
+Hani found the first site static and like a CV, and wanted a journey through scrolling, animation and 3D. Three rounds of prototypes were rejected or mixed. From the fourth, Hani chose "Fly", which is the home page today (commit `f092497` is the approved prototype; the tag `fly-approved` exists on Hani's computer only). After living with it, Hani found it "kinda boring, it's all same structure", and on 2026-12-26 decided to change the whole interface and keep the colours. **The earlier rule not to change Fly no longer applies.**
+
+How it works is in `CLAUDE.md` ("Home page: the journey") and `README.md` ("The journey"). Hani's taste, and what was rejected, is in `docs/redesign-brief.md`.
 
 ## Decisions that are easy to undo by mistake
 
@@ -41,14 +35,16 @@ What is known about Hani's taste, from earlier feedback:
 | No test results on the site | Storing and showing real Playwright runs was built in Phase 5, then removed. The code is in the history before commit `c4b16fa`. |
 | Content | Only facts from Hani's CV. No invented numbers, clients or results. No phone number and no location on the site or in the repository. |
 | Email | `info@hanifayed.me` everywhere on the site. |
-| Careers Portal project | The company stays unnamed on the site. The linked repository still names it; Hani will clean that up. |
-| CV | Real files are in `C:\dev\portfolio-assets`, never committed. `Hani-Fayed-CV.pdf` is the current one, `Hani-Fayed-CV-previous.pdf` the old one. The PDF in `tests/data/seed-assets` must stay the small fake: a real CV was once found there and kept out of the commits. |
+| Careers Portal project | The company stays unnamed on the site. |
+| CV | Real files are in `C:\dev\portfolio-assets` on Hani's computer, never committed. `Hani-Fayed-CV.pdf` is the current one, `Hani-Fayed-CV-previous.pdf` the old one. The PDF in `tests/data/seed-assets` must stay the small fake: a real CV was once found there and kept out of the commits. |
 | Costs | Free tools and plans only. Ask before anything that costs money. |
 | CI | One job, not split. It takes 6 to 11 minutes, and `main` requires that exact check name. |
 | No online test copy | Decided 2026-12-25: the site stays local, then goes to Hostinger once. GitHub Pages, Vercel and Netlify were considered and dropped. GitHub Pages is still switched on in the repository settings, with nothing published. |
 | Hosting | Never change an existing website, DNS record or mailbox without asking. Hani enters live settings in hPanel; never ask for secrets in the chat. |
 
 ## Working with Hani
+
+The last four points only apply when you work on Hani's own computer.
 
 - One branch and one pull request per phase. Hani reviews. **Merge only when Hani says so**, and only when the checks are green.
 - Hani often sends new requests or screenshots while work is running. Fold them in, and answer each one in the final message.
@@ -64,7 +60,7 @@ Write a failing test first, then the fix. Before a commit, all of these must be 
 
 ```bash
 npm run lint
-npx tsc --noEmit
+npx next typegen && npx tsc --noEmit
 npx vitest run          # 86 tests
 npx playwright test     # about 8 minutes
 ```
@@ -73,7 +69,7 @@ Then push, open the pull request and wait for CI. Commit messages and pull reque
 
 When a test fails now and then, find out why from its trace before changing anything. Most of the "flaky" tests here turned out to be real bugs or races.
 
-## Traps on this computer
+## Traps on Hani's computer (Windows)
 
 - **Node:** version 24, at `C:\nvm4w\nodejs`. Some shells have an old PATH: `export PATH=/c/nvm4w/nodejs:$PATH`. The GitHub CLI is in `C:\Program Files\GitHub CLI`.
 - **Capital C:** run from `C:\dev\…`. From `c:\dev\…` Vitest always fails with "Cannot read properties of undefined (reading 'config')".
@@ -85,6 +81,8 @@ When a test fails now and then, find out why from its trace before changing anyt
 
 ## Parts that took the most work to get right
 
+The magnifier, the 3D journey and the page wipe belong to the current look, so the redesign may replace them. Publishing and the contact limit stay.
+
 - **Magnifier cursor** (`magnifier-pointer.ts`, `magnifier-lens.ts`): the lens is a copy of the page in a closed shadow root, lined up on the element under the mouse, and kept in step by copying attribute and scroll changes. It is created on the first mouse move, and sits in the browser's top layer so dialogs don't cover it. Dialogs are copied as plain boxes, or the copy would take the Escape key. Over the 3D it is drawn from the canvas in the same frame.
 - **Publishing** (`src/admin/content-changed.ts`): the cache is expired twice, and the dashboard never preloads public pages. Without both, the old page could stay online after a publish.
 - **3D journey** (`src/components/journey/`): it is built piece by piece so the page keeps answering, and anything that goes wrong ends in the still version at the same stop. In a test browser without a graphics card each 3D page uses the whole processor, which is why its tests run alone, after the other browsers (`chromium-3d`). The plain name shown while the 3D loads is lined up with the 3D letters by a formula in `journey.css` that follows the camera in `fly.ts`.
@@ -93,7 +91,7 @@ When a test fails now and then, find out why from its trace before changing anyt
 
 ## Open items
 
-- Small things the review found and that were left: the phone menu stays open after pressing the logo or "Contact me"; a menu link does nothing when that part has no published content; the contact form's button no longer dims while sending; a stop's text taller than the window would put its heading under the header (today's fits); "It got away" can stay on screen when a phone is rotated at that moment; an error while the 3D is being built does not free its memory; on small windows, tabbing backwards may put a focused link under the 3D (not confirmed).
+- Small things the review of the current home page found and that were left (they go away if the redesign replaces those parts): the phone menu stays open after pressing the logo or "Contact me"; a menu link does nothing when that part has no published content; the contact form's button no longer dims while sending; a stop's text taller than the window would put its heading under the header (today's fits); "It got away" can stay on screen when a phone is rotated at that moment; an error while the 3D is being built does not free its memory; on small windows, tabbing backwards may put a focused link under the 3D (not confirmed).
 - The Careers Portal project's "What I found" text is empty, because the CV doesn't say. Hani can add it in the dashboard.
 - The login form says "Email or password is incorrect" for any server error.
 - `npm audit` reports an old esbuild that only the database tooling uses.
@@ -102,7 +100,8 @@ When a test fails now and then, find out why from its trace before changing anyt
 ## Where to find more
 
 - `CLAUDE.md`: architecture, commands, test setup, content rules. `README.md`: setup and how each part works.
-- `docs/superpowers/specs/2026-12-23-portfolio-design.md`: the original design. Its test results part no longer applies.
+- `docs/redesign-brief.md`: the redesign, phase 5c.
+- `docs/superpowers/specs/2026-12-23-portfolio-design.md`: the original design. Its look and its test results part no longer apply.
 - `docs/superpowers/plans/`: one plan per phase.
-- `.superpowers/sdd/<plan>/progress.md`: decisions and evidence per task. On this computer only, not in Git.
-- Design canvas of the current look: <https://claude.ai/artifact/4PNTw12SUPcebamWbKmhVU>
+- `.superpowers/sdd/<plan>/progress.md`: decisions and evidence per task. On Hani's computer only, not in Git.
+- Design canvas of the first look, from before the 3D journey (private to Hani; ask for access): <https://claude.ai/artifact/4PNTw12SUPcebamWbKmhVU>

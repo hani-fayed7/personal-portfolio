@@ -4,7 +4,7 @@ The source of [hanifayed.me](https://hanifayed.me): a portfolio for a QA enginee
 
 Built with Next.js 16, TypeScript, Tailwind CSS, MariaDB (Drizzle ORM), Better Auth and Playwright.
 
-> **Status:** phase 5b (the redesign as a 3D journey). The Hostinger launch comes in phase 6.
+> **Status:** phase 5c, a redesign of the whole public site, on the branch `phase-5c`. Start with [HANDOVER.md](HANDOVER.md) and the [redesign brief](docs/redesign-brief.md). The Hostinger launch comes in phase 6.
 
 ## What you need
 
@@ -30,6 +30,8 @@ In a second terminal, once the site is running:
 npm run db:seed          # loads the CV content, the CV file and photos as starting data
 npm run admin:create     # creates the admin account (asks for a password)
 ```
+
+Without the real CV and photos, `db:seed` loads the text only. For small stand-in files, set `SEED_ASSETS_DIR` in `.env.local` to the full path of `tests/data/seed-assets` first.
 
 Then open:
 
@@ -151,7 +153,7 @@ Every response carries a content security policy limited to the site itself, `fr
 
 ## Contact form
 
-Messages are checked in the browser and on the server, saved to the database, and shown in the dashboard (phase 3). A hidden field catches bots, and each visitor can send 5 messages an hour.
+Messages are checked in the browser and on the server, saved to the database, and shown in the dashboard. A hidden field catches bots, and each visitor can send 5 messages an hour.
 
 ## Uploads
 

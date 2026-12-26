@@ -1,3 +1,5 @@
+Read `HANDOVER.md` first, then `CLAUDE.md` (it applies to every coding agent, not only Claude). For design work, read `docs/redesign-brief.md` too.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

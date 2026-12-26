@@ -12,11 +12,11 @@ Everyone who may meet Hani's work: recruiters and HR who skim quickly, QA leads 
 
 ## Product Purpose
 
-The personal portfolio of Hani Fayed, QA engineer. It shows their skills through a creative 3D journey: the visitor follows a line, and the bug running along it, past Hani's jobs, skills and projects to Contact. **Success is a visitor who contacts Hani**, through the contact form or by email. Downloading the CV and opening a project are welcome steps on the way.
+The personal portfolio of Hani Fayed, QA engineer. It shows their skills through a creative 3D journey past Hani's jobs, skills and projects to Contact. How that journey looks and works is being redesigned in phase 5c (`docs/redesign-brief.md`). **Success is a visitor who contacts Hani**, through the contact form or by email. Downloading the CV and opening a project are welcome steps on the way.
 
 ## Positioning
 
-A tester's site built around following a bug to its end: visitors travel through real jobs, tools and projects instead of reading a CV. Faults that are found and fixed on the way are a later idea, not built.
+A tester's site where visitors travel through real jobs, tools and projects instead of reading a CV. Today they do it by following a bug to its end; the redesign may tell it another way. Faults that are found and fixed on the way are an idea Hani liked, not built.
 
 What Hani says sets them apart, all true and usable:
 
@@ -37,9 +37,11 @@ What Hani says sets them apart, all true and usable:
 
 - Name: Hani Fayed. Role: QA Engineer. Initials HF; logo and site icon can be replaced from the dashboard.
 - Voice: plain English, sentence case. No "results-driven" or "passionate".
-- The magnifier cursor stays: small, enlarging the page under it, and becoming the border of any button it is over.
-- The look is "Fly" (approved 2026-12-25, Git tag `fly-approved`): one white 3D world on a blueprint grid, one blue line that starts at the "y" of Fayed, one object per stop, one small bug to catch at the end. Later additions must not spoil it. No button to turn motion off.
-- Binding wishes for the new look (2026-12-25): light and calm; precise and modern; creative, but not too much. Colours and fonts are those of the original website (Hani, 2026-12-25): blue `#0068C9`, Space Grotesk and Space Mono. Rejected: yellow and black, sage green with a serif, indigo with rainbow colours, and pale grey with orange ("Taken apart").
+- Colours are those of the original website and stay: blue `#0068C9`, dark theme `#5AB0FF` (Hani, 2026-12-26).
+- The interface changes entirely in phase 5c, with animation, 3D and the feel of a journey, "without making it boring" (Hani, 2026-12-26). The current look, "Fly", is no longer protected.
+- Asked for earlier, and to be confirmed with Hani for the new look: the fonts Space Grotesk and Space Mono; the small magnifier cursor that enlarges the page and becomes the border of a button; the small bug; the 3D name with the blue line starting at the "y" of Fayed.
+- Light and calm; precise and modern; creative, but not too much (2026-12-25). No button to turn motion off.
+- Rejected: yellow and black, sage green with a serif, indigo with rainbow colours, pale grey with orange ("Taken apart"), and stops that all share one structure.
 
 ## Evidence on Hand
 

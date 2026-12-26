@@ -1,10 +1,11 @@
 # Portfolio plan
 
-The working plan for [hanifayed.me](https://hanifayed.me): what is done, what comes next, and the standards every change follows. Last updated 25 Dec 2026.
+The working plan for [hanifayed.me](https://hanifayed.me): what is done, what comes next, and the standards every change follows. Last updated 26 Dec 2026.
 
 Related documents:
 - Design decisions: `docs/superpowers/specs/2026-12-23-portfolio-design.md`
 - Step-by-step plan for each phase: `docs/superpowers/plans/`
+- The redesign (phase 5c): `docs/redesign-brief.md`
 - Setup and commands: `README.md`
 
 ---
@@ -19,8 +20,8 @@ Related documents:
 | 4. Animations | Home opening, magnifier and bugs, timeline, skills, transitions | Done, merged (PR #4) |
 | 4b. Creative pass | Bug hunt on the whole page, magnifier cursor, 3D window, page transitions, logo and icon in the dashboard | Done, merged (PR #5) |
 | 5. Polish | Security headers, link previews, error states, accessibility, performance, SEO | Done, merged (PR #6) |
-| 5b. Redesign | New UI/UX, design and look | Hani chose "Fly", a 3D scroll journey (Git tag `fly-approved`). [Plan](docs/superpowers/plans/2026-12-25-phase-5b-fly.md) merged as pull request 7 on 26 Dec 2026 |
-| 5c. More variety | Stops that differ in structure, not twelve times the same card beside an object | Started on the branch `phase-5c`; waiting for your choice of direction |
+| 5b. Redesign | New UI/UX, design and look | Hani chose "Fly", a 3D scroll journey (commit `f092497`). [Plan](docs/superpowers/plans/2026-12-25-phase-5b-fly.md) merged as pull request 7 on 26 Dec 2026 |
+| 5c. New redesign | A new interface and experience for the whole public site; the colours stay | Handed to a UI/UX designer, on the branch `phase-5c`. [Brief](docs/redesign-brief.md). No direction chosen yet |
 | 6. Launch on Hostinger | Test deployment, live database and uploads, domain, nightly check | On hold until the redesign is done, and only after you approve the local version |
 
 ---
@@ -142,9 +143,15 @@ Each piece respects "reduce motion" on your device (a still version) and loads o
 - Projects and jobs open in a sheet over the journey. The contact, project and not-found pages got the same look.
 - Reduced motion, no 3D or a very slow computer gives a still page with the same content.
 - **Lighthouse (local, mobile):** home 97 / 100 / 100 / 100, contact and SauceDemo 100 on all four. 60 frames a second, also with the processor slowed four times.
-- The prototypes are deleted. The approved one stays in Git as the tag `fly-approved`.
+- The prototypes are deleted. The approved one stays in the Git history as commit `f092497`.
 - Merged as pull request 7 on 26 Dec 2026. Not yet tried on a real phone.
 - **Afterwards, as a separate plan:** faults that are found and fixed on the 3D objects, and an automation run at SauceDemo.
+
+### Phase 5c: New redesign
+
+- The whole public interface changes, with animation, 3D and the feel of a journey. The colours stay. The reason: after the opening, every stop of the current journey has the same structure.
+- A UI/UX designer does this work on the branch `phase-5c`. The goal, the fixed points and the open questions are in `docs/redesign-brief.md`.
+- You pick the direction before anything is built, and you merge the pull request.
 
 ### Phase 6: Launch on Hostinger (only after you approve the local version)
 
@@ -164,7 +171,6 @@ Each piece respects "reduce motion" on your device (a still version) and loads o
 ## 5. Open questions and backlog
 
 - **Careers Portal "What I found"** is empty, because the CV doesn't say what was found. Add it in the dashboard, or send me the text.
-- **Careers Portal repository** still names the company in its files and history. You'll clean it yourself.
 - **Hostinger database version:** confirm with `SELECT VERSION();` once the database exists.
 - **Deferred:**
   - the login form shows "Email or password is incorrect" for any server error
@@ -173,6 +179,8 @@ Each piece respects "reduce motion" on your device (a still version) and loads o
 ---
 
 ## 6. Brand and identity standards
+
+> **During phase 5c:** Colours, Voice and copy, and Content rules still apply. Identity, Typography, Layout, and Logos and icons describe the current look and may change with the redesign. Update this section once the new direction is chosen.
 
 ### Identity
 
