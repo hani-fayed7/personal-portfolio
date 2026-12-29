@@ -75,8 +75,8 @@ The dashboard at `/admin` changes its look only to match the new theme. Everythi
 
 1. **Choose the direction before building.** The designer decides; Hani doesn't need to approve it first. Compare two or three directions that differ in structure, not only in style.
 2. **Prototype apart from the real pages,** for example under `src/app/prototypes/`. Remove it once a direction is chosen.
-3. **Build on the branch `phase-5c`,** in small commits. `main` stays as the working version.
-4. **Open one pull request from `phase-5c` to `main`** when it is ready. The automatic checks must be green. **Only Hani merges**, even if GitHub lets you.
+3. **Build on the branch `phase-ui/ux`,** in small commits. `main` stays as the working version.
+4. **Open one pull request from `phase-ui/ux` to `main`** when it is ready. The automatic checks must be green. **Only Hani merges**, even if GitHub lets you.
 5. **Keep `HANDOVER.md` current:** what is decided, what is built, what is next.
 
 Nothing is online yet. The launch comes after the redesign, so don't deploy the site, not even a test copy, without asking Hani.
@@ -88,7 +88,7 @@ You need Node.js 24, Docker Desktop (running) and Git.
 ```bash
 git clone https://github.com/hani-fayed7/personal-portfolio.git
 cd personal-portfolio
-git switch phase-5c
+git switch phase-ui/ux
 npm install
 npm run setup          # creates local settings with random passwords
 ```

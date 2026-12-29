@@ -4,7 +4,7 @@ The source of [hanifayed.me](https://hanifayed.me): a portfolio for a QA enginee
 
 Built with Next.js 16, TypeScript, Tailwind CSS, MariaDB (Drizzle ORM), Better Auth and Playwright.
 
-> **Status:** phase 5c, a redesign of the whole public site, on the branch `phase-5c`. Start with [HANDOVER.md](HANDOVER.md) and the [redesign brief](docs/redesign-brief.md). The Hostinger launch comes in phase 6.
+> **Status:** phase 5c, a redesign of the whole public site, on the branch `phase-ui/ux`. Start with [HANDOVER.md](HANDOVER.md) and the [redesign brief](docs/redesign-brief.md). The Hostinger launch comes in phase 6.
 
 ## What you need
 
