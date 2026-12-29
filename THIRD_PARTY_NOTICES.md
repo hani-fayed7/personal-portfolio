@@ -44,3 +44,11 @@ Font files in `src/assets/fonts` (Space Mono Regular and Bold, from Google Fonts
 ## Space Grotesk
 
 The site's main font (from Google Fonts). Its bold letters are also stored as shapes in `src/components/journey/space-grotesk-shapes.json`, to draw the name in 3D. Copyright 2020 The Space Grotesk Project Authors (<https://github.com/floriankarsten/space-grotesk>), licensed under the SIL Open Font License 1.1, the licence in `src/assets/fonts/OFL.txt`.
+
+## Fonts of the prototypes
+
+Used only by the prototypes at `/prototypes/two-views` and `/prototypes/fix-it` (phase 5c). Remove an entry if its font is dropped. All three are licensed under the SIL Open Font License 1.1, the licence in `src/assets/fonts/OFL.txt`.
+
+- **Archivo** (from Google Fonts), in both prototypes: the heavy headings and the text. Copyright 2020 The Archivo Project Authors (<https://github.com/Omnibus-Type/Archivo>).
+- **Archivo Black**: its letters are stored as shapes in `src/components/prototypes/two-views/archivo-black-shapes.json`, to draw the name in 3D. Copyright 2017 The Archivo Black Project Authors (<https://github.com/Omnibus-Type/ArchivoBlack>).
+- **Instrument Serif** (from Google Fonts): the italic lines. Copyright 2022 The Instrument Serif Project Authors (<https://github.com/Instrument/instrument-serif>).

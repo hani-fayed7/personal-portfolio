@@ -1,0 +1,1749 @@
+/* Prototype "two views" (phase 5c). Black and white, with the site's blue as the one accent.
+   Very heavy type against an italic serif, solid blocks, and a dotted grid that bends.
+   Light is the user view, dark is the tester view. Everything here is scoped to .tv. */
+
+html[data-look="mono"] {
+  --paper: #ffffff;
+  --ink: #0a0a0a;
+  --ink-2: #262626;
+  --muted: #5e5e5e;
+  --grid: #b2b2b2;
+  --accent: #0068c9;
+  /* A light grey for blocks, and the blue to use on top of an ink block. */
+  --block: #e8e8e8;
+  --accent-inv: #5ab0ff;
+}
+html[data-look="mono"][data-theme="dark"] {
+  --paper: #0a0a0a;
+  --ink: #f4f4f4;
+  --ink-2: #d2d2d2;
+  --muted: #9a9a9a;
+  --grid: #404044;
+  --accent: #5ab0ff;
+  --block: #1c1c1e;
+  --accent-inv: #0068c9;
+}
+
+.tv {
+  --pad: clamp(1rem, 3.6vw, 3rem);
+  --ease: cubic-bezier(0.2, 0.7, 0, 1);
+  --serif: var(--font-instrument-serif), "Times New Roman", serif;
+  --mono: var(--font-space-mono), ui-monospace, monospace;
+  position: relative;
+  flex: 1;
+  color: var(--ink);
+  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.4;
+}
+.tv-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.tv-m {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+.tv-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+.tv-main {
+  position: relative;
+  z-index: 1;
+}
+
+/* On top: the name, a small readout, and the switch between the two views. Each is its own block. */
+.tv-top {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem var(--pad) 0;
+  pointer-events: none;
+  /* It steps back while the dark opens at the end of the user view. */
+  opacity: calc(1 - var(--hole, 0) * 5);
+}
+.tv-top > * {
+  pointer-events: auto;
+}
+.tv-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  padding: 0.5rem 0.7rem;
+  background: var(--paper);
+  font-size: 0.9rem;
+  line-height: 1.1;
+}
+.tv-brand strong {
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+.tv-brand em {
+  display: none;
+  font-family: var(--serif);
+  font-size: 1.1rem;
+}
+.tv-meter {
+  display: none;
+  margin-right: auto;
+  padding: 0.6rem 0.7rem;
+  background: var(--paper);
+  color: var(--muted);
+  white-space: pre;
+}
+.tv-meter::after {
+  counter-reset: mx var(--mx, 0) my var(--my, 0) ms var(--ms, 0);
+  content: "x " counter(mx) "   y " counter(my) "   scroll " counter(ms) "%";
+}
+.tv-switch {
+  display: flex;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+}
+.tv-switch button {
+  white-space: nowrap;
+  min-height: 2.25rem;
+  padding: 0 0.8rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.25s, color 0.25s;
+}
+.tv-switch button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* User view, the opening: the name set very large on two blocks, the mascot standing on one. */
+.tv-hero {
+  --name: 29vw;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-content: start;
+  min-height: 100svh;
+  padding: 4.75rem var(--pad) 1.5rem;
+}
+.tv-name {
+  display: contents;
+}
+.tv-b {
+  display: block;
+  width: max-content;
+  font-size: var(--name);
+  font-weight: 900;
+  font-variation-settings: "wdth" 78;
+  letter-spacing: -0.02em;
+  line-height: 0.8;
+  white-space: nowrap;
+}
+.tv-b-a {
+  grid-area: 1 / 1 / 2 / 3;
+  justify-self: start;
+  padding: 0.1em 0.16em 0.07em 0.1em;
+  background: var(--block);
+}
+.tv-b-d {
+  z-index: 2;
+  grid-area: 2 / 1 / 3 / 3;
+  justify-self: end;
+  margin-top: -0.1em;
+  padding: 0.1em 0.14em 0.24em 0.12em;
+  background: var(--ink);
+  color: var(--paper);
+}
+.tv-l {
+  position: relative;
+  display: inline-block;
+}
+.tv-l > span {
+  display: inline-block;
+}
+.tv[data-live] .tv-b {
+  animation: tv-wipe 0.9s var(--ease) both;
+}
+.tv[data-live] .tv-b-d {
+  animation-delay: 0.14s;
+}
+.tv[data-live] .tv-l > span {
+  animation: tv-rise 0.95s var(--ease) both;
+  animation-delay: calc(var(--i) * 55ms + 260ms);
+}
+/* The wrong letter: it lands like the others, then slips. */
+.tv-off {
+  z-index: 3;
+  rotate: 11deg;
+  translate: 0.03em 0.1em;
+}
+.tv[data-live] .tv-off {
+  animation: tv-slip 2.4s var(--ease) both;
+}
+.tv-bug {
+  position: absolute;
+  inset: -0.03em;
+  color: var(--accent-inv);
+  cursor: pointer;
+}
+.tv-bug svg {
+  position: absolute;
+  top: 0;
+  right: -0.13em;
+  width: 0.27em;
+  rotate: 30deg;
+  animation: tv-fidget 3.4s ease-in-out infinite;
+}
+@keyframes tv-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(-0.5em);
+  }
+}
+@keyframes tv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.55em) rotate(5deg);
+  }
+}
+@keyframes tv-slip {
+  0%,
+  72% {
+    rotate: 0deg;
+    translate: 0 0;
+  }
+  86% {
+    rotate: 15deg;
+    translate: 0.04em 0.14em;
+  }
+}
+@keyframes tv-fidget {
+  0%,
+  62%,
+  100% {
+    transform: none;
+  }
+  68% {
+    transform: translate(-8%, 6%) rotate(-14deg);
+  }
+  76% {
+    transform: translate(4%, -4%) rotate(10deg);
+  }
+  84% {
+    transform: translate(-3%, 2%) rotate(-5deg);
+  }
+}
+@keyframes tv-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.tv-b-m {
+  position: relative;
+  grid-area: 3 / 2 / 4 / 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  min-height: 14rem;
+  padding-top: 1rem;
+}
+.tv-b-m canvas {
+  width: 100%;
+  max-width: 11rem;
+  height: 10.5rem;
+}
+.tv[data-stage="off"] .tv-b-m canvas,
+.tv[data-stage="off"] .tv-window {
+  display: none;
+}
+.tv-say {
+  position: relative;
+  margin-bottom: 0.4rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  font-style: italic;
+  line-height: 1.12;
+}
+.tv-say::after {
+  content: "";
+  position: absolute;
+  right: 1.6rem;
+  bottom: -0.5rem;
+  border: 0.5rem solid transparent;
+  border-top-color: var(--ink);
+  border-bottom: 0;
+}
+.tv-b-t {
+  grid-area: 3 / 1 / 4 / 2;
+  align-self: end;
+  padding: 1.25rem 0.75rem 2.2rem 0;
+}
+.tv-role {
+  font-family: var(--serif);
+  font-size: clamp(2.2rem, 3.8vw, 3.6rem);
+  font-style: italic;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+}
+.tv-intro {
+  max-width: 23rem;
+  margin-top: 0.7rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.tv-choice {
+  position: relative;
+  grid-area: 4 / 1 / 5 / 3;
+  display: grid;
+}
+.tv-choice-title {
+  position: absolute;
+  bottom: calc(100% + 0.45rem);
+  left: 0;
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-style: italic;
+  line-height: 1.05;
+}
+
+/* The two choices, and other large buttons: a block that fills with ink from below. */
+.tv-pick {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 0.15rem 1rem;
+  overflow: hidden;
+  padding: 1rem 1.2rem;
+  background: var(--block);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.35s;
+}
+.tv-cell {
+  transition: background-color 0.25s, color 0.25s;
+}
+.tv-pick::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.5s var(--ease);
+}
+.tv-pick:hover,
+.tv-pick:focus-visible {
+  color: var(--paper);
+}
+.tv-pick:hover::before,
+.tv-pick:focus-visible::before {
+  transform: scaleY(1);
+}
+.tv-pick-main {
+  grid-column: 1;
+  font-size: clamp(1.35rem, 2.4vw, 2.1rem);
+  font-weight: 900;
+  font-variation-settings: "wdth" 84;
+  letter-spacing: -0.015em;
+  line-height: 1;
+}
+.tv-pick-sub {
+  grid-column: 1;
+  font-size: 0.85rem;
+  font-weight: 500;
+  opacity: 0.85;
+}
+.tv-arrow {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  width: 2rem;
+  height: 2rem;
+  transition: transform 0.5s var(--ease);
+}
+.tv-pick:hover .tv-arrow {
+  transform: translateX(0.35rem);
+}
+a.tv-pick:hover .tv-arrow {
+  transform: translateY(0.35rem);
+}
+.tv-pick-blue {
+  background: var(--accent);
+  color: var(--paper);
+}
+.tv-pick-small {
+  display: inline-grid;
+  padding: 0.8rem 1rem;
+}
+.tv-pick-small .tv-pick-main {
+  font-size: 1.15rem;
+}
+.tv-pick-small .tv-arrow {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+/* Sections: a very large word, then blocks. */
+.tv-sec {
+  position: relative;
+  padding: clamp(5rem, 11vw, 10rem) var(--pad) 0;
+}
+.tv-sec-head {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(0.5rem, 1.5vw, 1.5rem);
+  margin-bottom: clamp(1.5rem, 3vw, 2.75rem);
+}
+.tv-giant {
+  display: block;
+  overflow: hidden;
+  margin-bottom: -0.1em;
+  padding: 0.05em 0.02em 0.16em 0;
+  font-size: clamp(4rem, 16.5vw, 15.5rem);
+  font-weight: 900;
+  font-variation-settings: "wdth" 78;
+  letter-spacing: -0.025em;
+  line-height: 0.8;
+  white-space: nowrap;
+}
+.tv-giant > span {
+  display: inline-block;
+}
+.tv[data-live] .tv-giant[data-reveal] > span {
+  transition: transform 0.95s var(--ease) calc(var(--i) * 40ms);
+}
+.tv[data-live] .tv-giant[data-reveal]:not(.is-in) > span {
+  transform: translateY(112%) rotate(7deg);
+}
+.tv-sec-note {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding-top: clamp(0.5rem, 1.7vw, 1.7rem);
+  color: var(--muted);
+}
+.tv-sec-note em {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(1.5rem, 3vw, 2.6rem);
+  line-height: 1;
+}
+
+.tv-about {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+.tv-about-text {
+  grid-column: 1 / 13;
+  padding: clamp(1.25rem, 4vw, 4rem);
+  background: var(--block);
+}
+.tv-lead {
+  font-size: clamp(1.25rem, 2.5vw, 2.3rem);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.22;
+}
+.tv-lead + .tv-lead {
+  margin-top: 1em;
+}
+.tv-about-facts {
+  z-index: 1;
+  grid-column: 3 / 13;
+  display: grid;
+  gap: 0.45rem;
+  margin-top: -1rem;
+  padding: 1.2rem 1.3rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+
+/* Rows that fill with ink from below when pointed at. */
+.tv-jobs li {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.2rem 1rem;
+  padding: 1.2rem 0.6rem;
+  border-top: 2px solid var(--ink);
+}
+.tv-jobs li:last-child {
+  border-bottom: 2px solid var(--ink);
+}
+.tv-jobs li > :nth-child(n + 3) {
+  grid-column: 2;
+}
+.tv-jobs li::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.45s var(--ease);
+}
+.tv-jobs li:hover {
+  padding-left: 1.4rem;
+  color: var(--paper);
+}
+.tv-jobs li:hover::before {
+  transform: scaleY(1);
+}
+.tv-job-role {
+  font-family: var(--serif);
+  font-size: clamp(1.8rem, 3.6vw, 3.3rem);
+  font-style: italic;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+.tv-job-co {
+  font-size: clamp(1rem, 1.5vw, 1.3rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+.tv-certs .tv-job-co {
+  font-size: clamp(1.15rem, 2vw, 1.7rem);
+}
+
+/* A wall of cells: the skills. */
+.tv-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(7rem, 14vw, 11.5rem), 1fr));
+}
+.tv-wall + .tv-wall {
+  margin-top: clamp(1.25rem, 3vw, 2.5rem);
+}
+.tv-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.2rem;
+  aspect-ratio: 1.3;
+  padding: 0.75rem;
+  background: var(--block);
+  font-size: clamp(0.95rem, 1.45vw, 1.35rem);
+  font-weight: 800;
+  letter-spacing: -0.012em;
+  line-height: 1.05;
+}
+.tv-cell[data-tone="1"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.tv-cell[data-tone="2"] {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.tv-cell:hover {
+  background: var(--accent);
+  box-shadow: none;
+  color: var(--paper);
+}
+.tv-cell-head,
+.tv-cell-head:hover {
+  background: var(--accent);
+  box-shadow: none;
+  color: var(--paper);
+}
+.tv-cell-head h3 {
+  font-family: var(--serif);
+  font-size: clamp(1.6rem, 2.6vw, 2.4rem);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+/* Projects: large blocks, each a little off level, moving at their own pace. */
+.tv-works {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  row-gap: 1rem;
+}
+.tv-works li {
+  position: relative;
+  grid-column: 1 / 13;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.8rem 1rem;
+  padding: clamp(1.2rem, 3vw, 2.6rem);
+  background: var(--ink);
+  color: var(--paper);
+  rotate: -1deg;
+  transition: rotate 0.6s var(--ease), scale 0.6s var(--ease);
+}
+.tv-works li:nth-child(3n + 2) {
+  background: var(--block);
+  color: var(--ink);
+  rotate: 1.2deg;
+}
+.tv-works li:nth-child(3n) {
+  background: var(--accent);
+  color: var(--paper);
+  rotate: -0.6deg;
+}
+.tv-works li:hover {
+  z-index: 2;
+  rotate: 0deg;
+  scale: 1.015;
+}
+.tv-works li > .tv-m,
+.tv-works li > p {
+  grid-column: 1;
+}
+.tv-works li > p {
+  max-width: 34rem;
+  font-size: 1rem;
+  font-weight: 500;
+}
+.tv-work-title {
+  grid-column: 1;
+  font-family: var(--serif);
+  font-size: clamp(2.2rem, 5.6vw, 5rem);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 0.95;
+}
+.tv-work-title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.tv-works .tv-arrow {
+  grid-row: 1 / span 3;
+  align-self: end;
+  width: clamp(2rem, 4vw, 3.5rem);
+  height: clamp(2rem, 4vw, 3.5rem);
+}
+.tv-works li:hover .tv-arrow {
+  transform: translateX(0.5rem);
+}
+
+.tv-contact {
+  display: grid;
+  gap: 1.5rem;
+  padding: clamp(1.5rem, 5vw, 5rem) clamp(1.2rem, 4vw, 4rem);
+  background: var(--accent);
+  color: var(--paper);
+}
+.tv-mail {
+  font-size: clamp(1.7rem, 7.4vw, 7rem);
+  font-weight: 900;
+  font-variation-settings: "wdth" 78;
+  letter-spacing: -0.025em;
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.1em;
+}
+.tv-links {
+  display: flex;
+  gap: 1.5rem;
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  font-style: italic;
+}
+.tv-links a,
+.tv-props a {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
+/* Things that come in as they are reached. Without scripts everything simply shows. */
+.tv[data-live] [data-reveal]:not(.tv-giant) {
+  transition:
+    opacity 0.8s ease calc(var(--i, 0) * 60ms),
+    transform 0.9s var(--ease) calc(var(--i, 0) * 60ms),
+    padding 0.45s var(--ease),
+    color 0.3s,
+    background-color 0.25s;
+}
+.tv[data-live] [data-reveal]:not(.tv-giant):not(.is-in) {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+/* The twist at the end of the user view. */
+.tv-end {
+  height: 280vh;
+  margin-top: clamp(5rem, 11vw, 10rem);
+}
+.tv-end-pin {
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  height: 100svh;
+  overflow: hidden;
+  padding: 0 var(--pad);
+}
+.tv-end-text {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  text-align: center;
+}
+.tv-end-word {
+  font-size: clamp(2.6rem, 10.5vw, 10rem);
+}
+.tv-end-twist {
+  color: var(--accent);
+  font-family: var(--serif);
+  font-size: clamp(1.8rem, 4.4vw, 4rem);
+  font-style: italic;
+  line-height: 1;
+  opacity: calc((var(--walk, 0) - 0.6) * 4);
+}
+.tv-end-skip:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.tv-end-bug {
+  position: absolute;
+  top: 70%;
+  left: 0;
+  width: clamp(3.2rem, 7vw, 5.5rem);
+  color: var(--accent);
+  translate: calc(-110% + var(--walk, 0) * (50vw + 60%)) -50%;
+  rotate: 90deg;
+  animation: tv-scuttle 0.22s ease-in-out infinite alternate;
+}
+@keyframes tv-scuttle {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+.tv-end-hole {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--pad);
+  background: #0a0a0a;
+  color: #f4f4f4;
+  text-align: center;
+  clip-path: circle(calc(var(--hole, 0) * 90vmax) at 50% 70%);
+}
+.tv-end-dark {
+  font-family: var(--serif);
+  font-size: clamp(2.6rem, 9vw, 8.5rem);
+  font-style: italic;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+
+/* Tester view: the scroll that carries the 3D opening, pinned to the screen. */
+.tv-track {
+  height: calc(620vh + var(--extra, 0px));
+}
+.tv-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.tv-canvas {
+  position: absolute;
+  inset: 0;
+}
+.tv-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: tv-fade 1.2s ease both;
+}
+.tv[data-live]:not([data-still]) [data-show] {
+  will-change: opacity, transform;
+}
+.tv-cap {
+  position: absolute;
+  right: var(--pad);
+  bottom: 4.6rem;
+  left: var(--pad);
+  max-width: 50rem;
+  pointer-events: none;
+}
+.tv-statement {
+  font-size: clamp(2.7rem, 7.6vw, 7rem);
+  line-height: 0.86;
+}
+.tv-statement span {
+  display: block;
+  font-weight: 900;
+  font-variation-settings: "wdth" 78;
+  letter-spacing: -0.025em;
+}
+.tv-statement em {
+  display: block;
+  font-family: var(--serif);
+  font-style: italic;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+.tv-cap-hint {
+  margin-top: 1rem;
+  color: var(--muted);
+}
+.tv-cap-hint::after {
+  content: "  ↓";
+  color: var(--accent);
+}
+.tv-cap-line {
+  max-width: 34rem;
+  font-family: var(--serif);
+  font-size: clamp(1.7rem, 3.4vw, 3rem);
+  font-style: italic;
+  letter-spacing: -0.01em;
+  line-height: 1.02;
+}
+.tv-ticket {
+  position: absolute;
+  top: 4.4rem;
+  right: var(--pad);
+  display: grid;
+  gap: 0.6rem;
+  width: min(22rem, calc(100% - 2 * var(--pad)));
+  padding: 1.1rem 1.2rem 1.2rem;
+  background: var(--ink);
+  color: var(--paper);
+}
+.tv-ticket-top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.7rem;
+  font-weight: 900;
+  font-variation-settings: "wdth" 82;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.tv-ticket-top svg {
+  width: 1.7rem;
+  color: var(--accent-inv);
+}
+.tv-ticket-what {
+  font-family: var(--serif);
+  font-size: 1.55rem;
+  font-style: italic;
+  line-height: 1.08;
+}
+.tv-ticket dl {
+  display: grid;
+  gap: 0.35rem;
+  padding-top: 0.7rem;
+  border-top: 2px solid currentColor;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+}
+.tv-ticket dl div {
+  display: grid;
+  grid-template-columns: 4.4rem 1fr;
+  gap: 0.5rem;
+}
+.tv-ticket dt {
+  opacity: 0.65;
+}
+
+/* What the magnifier opens into: the page with its inside showing. */
+.tv-xray {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--accent) 15%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--accent) 15%, transparent) 1px, transparent 1px);
+  background-size: 23px 23px;
+  clip-path: circle(var(--lr, 0px) at var(--lx, 50%) var(--ly, 50%));
+}
+.tv-xray[data-state="shut"] {
+  visibility: hidden;
+}
+.tv-xray[data-state="open"] {
+  clip-path: none;
+}
+.tv-xray-inner {
+  display: grid;
+  gap: 2.4rem;
+  padding: 5rem calc(var(--pad) + 8px) 6rem;
+}
+.tv-step {
+  color: var(--accent);
+}
+.tv-inspect,
+.tv-inspect-page,
+.tv-inspect-side {
+  display: grid;
+  gap: 2.9rem;
+}
+.tv-inspect-page {
+  padding: 0.5rem;
+}
+.tv-xray .tv-giant {
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  font-size: clamp(3.4rem, 11vw, 9.5rem);
+}
+.tv-xray .tv-lead {
+  font-size: clamp(1.1rem, 1.9vw, 1.65rem);
+}
+.tv-xray .tv-lead + .tv-lead {
+  margin-top: 0;
+}
+.tv-box {
+  position: relative;
+  outline: 1px dashed color-mix(in srgb, var(--accent) 80%, transparent);
+  outline-offset: 7px;
+}
+.tv-box::before {
+  content: attr(data-tag) "  " attr(data-size);
+  position: absolute;
+  top: -7px;
+  left: -7px;
+  padding: 3px 6px;
+  background: var(--accent);
+  color: var(--paper);
+  font: 400 0.66rem/1 var(--mono);
+  font-variation-settings: normal;
+  letter-spacing: 0;
+  white-space: pre;
+  translate: 0 -100%;
+}
+.tv-inspect-page::before {
+  right: -7px;
+  left: auto;
+}
+.tv-window {
+  position: relative;
+  min-height: 16rem;
+  background: var(--block);
+}
+.tv-window canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tv-props {
+  background: var(--ink);
+  color: var(--paper);
+}
+.tv-props h3 {
+  padding: 0.8rem 1rem 0.6rem;
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1;
+}
+.tv-props dl div {
+  display: grid;
+  grid-template-columns: 5.6rem 1fr;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-top: 1px solid color-mix(in srgb, var(--paper) 22%, transparent);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.tv-props dt {
+  padding-top: 0.15rem;
+  color: var(--accent-inv);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+}
+.tv-ring {
+  position: absolute;
+  top: calc(var(--ly, 0px) - var(--lr, 0px));
+  left: calc(var(--lx, 0px) - var(--lr, 0px));
+  width: calc(var(--lr, 0px) * 2);
+  height: calc(var(--lr, 0px) * 2);
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  opacity: var(--ring, 0);
+  pointer-events: none;
+}
+
+/* Tester view, steps 3 to 8. Each step of the bug's life shows one section of the site.
+   Written first as a plain page. What moves with the scroll is added only where scripts run
+   and motion is wanted: .tv[data-live]:not([data-still]). */
+.tv-act {
+  position: relative;
+  padding: clamp(5rem, 11vw, 10rem) var(--pad) 0;
+}
+.tv-act-line {
+  max-width: 46rem;
+  font-family: var(--serif);
+  font-size: clamp(1.7rem, 3.4vw, 3rem);
+  font-style: italic;
+  letter-spacing: -0.01em;
+  line-height: 1.02;
+}
+.tv-act-gap,
+.tv-after {
+  margin-top: clamp(3rem, 7vw, 6rem);
+}
+.tv-act-gap {
+  margin-bottom: 1.5rem;
+}
+.tv-after {
+  display: grid;
+  gap: 1.5rem;
+}
+.tv-stack {
+  display: grid;
+  gap: 0.75rem;
+}
+.tv-say-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.tv-figure {
+  flex: none;
+  width: clamp(6.5rem, 11vw, 9.5rem);
+  height: clamp(8rem, 13.5vw, 11.6rem);
+}
+.tv-figure-tall {
+  height: clamp(9.4rem, 15.5vw, 13.4rem);
+}
+.tv[data-stage="off"] canvas[data-portrait] {
+  display: none;
+}
+
+/* A stretch of the page that holds still while the visitor scrolls through it. */
+.tv-pin {
+  margin-inline: calc(var(--pad) * -1);
+}
+.tv-pin-stage {
+  display: grid;
+  gap: 1.5rem;
+  padding: 0 var(--pad);
+}
+.tv[data-live]:not([data-still]) .tv-pin {
+  height: calc(100svh + var(--len, 200vh));
+}
+.tv[data-live]:not([data-still]) .tv-pin-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  padding: 4.4rem var(--pad) 3.7rem;
+}
+.tv[data-live]:not([data-still]) .tv-stack > * {
+  grid-area: 1 / 1;
+}
+/* Shown from one point of the stretch to another. */
+.tv[data-live]:not([data-still]) .tv-at {
+  opacity: calc(clamp(0, (var(--p, 0) - var(--from)) * 30, 1) * clamp(0, (var(--to) - var(--p, 0)) * 30, 1));
+}
+
+/* Step 3, investigate: the jobs in a row that moves sideways, the mascot walking along below. */
+.tv-trace .tv-pin {
+  --len: calc(var(--n, 3) * 62vh);
+}
+.tv-strip {
+  display: grid;
+  gap: 1rem;
+}
+.tv-strip li {
+  display: grid;
+  align-content: space-between;
+  gap: 2rem;
+  padding: 1.1rem 1.2rem 1.3rem;
+  background: var(--block);
+}
+.tv-strip li:nth-child(3n + 1) {
+  background: var(--ink);
+  color: var(--paper);
+}
+.tv-strip li:nth-child(3n) {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.tv-strip-what {
+  display: grid;
+  gap: 0.6rem;
+}
+.tv-walkway {
+  display: none;
+}
+.tv[data-live]:not([data-still]) .tv-trace .tv-pin-stage {
+  --q: clamp(0, (var(--p, 0) - 0.05) / 0.88, 1);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+}
+.tv[data-live]:not([data-still]) .tv-strip {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 2vw, 2rem);
+  width: max-content;
+  transform: translateX(calc(var(--q) * -1 * max(0px, 100% - (100vw - 2 * var(--pad)))));
+  will-change: transform;
+}
+/* Each card sits a little off level and bobs as the row moves. */
+.tv[data-live]:not([data-still]) .tv-strip li {
+  flex: none;
+  width: min(76vw, 30rem);
+  min-height: min(44svh, 21rem);
+  translate: 0 calc(sin(var(--p, 0) * 10 + var(--i) * 1.4) * 0.8rem);
+  rotate: calc(sin(var(--i) * 2.1 + 1) * 1.3deg);
+}
+.tv[data-live]:not([data-still]) .tv-walkway {
+  position: relative;
+  display: block;
+  height: clamp(7rem, 17svh, 9.5rem);
+}
+.tv[data-live]:not([data-still]) .tv-walkway::before,
+.tv[data-live]:not([data-still]) .tv-walkway::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--grid);
+}
+.tv[data-live]:not([data-still]) .tv-walkway::after {
+  background: var(--accent);
+  transform: scaleX(var(--q));
+  transform-origin: left;
+}
+.tv[data-live]:not([data-still]) .tv-walkway canvas {
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  height: 100%;
+  aspect-ratio: 0.8;
+  translate: calc(var(--q) * (100vw - 2 * var(--pad) - 100%)) 0;
+}
+
+/* Step 4, test: one wall gives way under the pointer, the others are run through by a frame. */
+.tv-test-part {
+  display: grid;
+  gap: 1.5rem;
+}
+.tv-test-part + .tv-test-part {
+  margin-top: clamp(3rem, 7vw, 6rem);
+}
+.tv-wall-auto .tv-cell {
+  position: relative;
+}
+.tv-wall-auto .tv-cell:not(.tv-cell-head)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 5px var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+.tv[data-live]:not([data-still]) .tv-wall-auto .tv-cell:not(.tv-cell-head)::after {
+  animation: tv-run 5.2s linear infinite;
+  animation-delay: calc(var(--k, 0) * 130ms);
+}
+@keyframes tv-run {
+  0%,
+  15%,
+  100% {
+    opacity: 0;
+  }
+  2%,
+  9% {
+    opacity: 1;
+  }
+}
+
+/* Step 5, report: the bug written down, then the projects. */
+.tv-report-top {
+  display: grid;
+  gap: 2rem;
+}
+.tv-sheet {
+  display: grid;
+  gap: 0.9rem;
+  padding: clamp(1.2rem, 3vw, 2.4rem);
+  background: var(--ink);
+  color: var(--paper);
+  rotate: -1deg;
+}
+.tv-sheet-title {
+  font-family: var(--serif);
+  font-size: clamp(1.7rem, 3.2vw, 2.8rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1;
+}
+.tv-sheet dl {
+  border-top: 2px solid currentColor;
+}
+.tv-sheet dl > div {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  font-weight: 500;
+}
+.tv-sheet dl > div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.tv-sheet dt {
+  padding-top: 0.2rem;
+  color: var(--accent-inv);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+}
+.tv-sheet ol {
+  padding-left: 1.2rem;
+  list-style: decimal;
+}
+/* The evidence: the word as it looks on the page, the wrong letter marked. */
+.tv-shot,
+.tv-fix-word {
+  padding: 0.1em 0.14em 0.24em 0.12em;
+  font-weight: 900;
+  font-variation-settings: "wdth" 78;
+  letter-spacing: -0.02em;
+  line-height: 0.8;
+  white-space: nowrap;
+}
+.tv-shot span,
+.tv-fix-word span {
+  display: inline-block;
+}
+.tv-shot {
+  display: inline-block;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: clamp(3rem, 7vw, 5.5rem);
+}
+.tv-shot .tv-w-off {
+  color: var(--accent);
+  outline: 2px dashed var(--accent);
+  outline-offset: 0.05em;
+  rotate: 11deg;
+  translate: 0.03em 0.1em;
+}
+
+/* Step 6, retest: the word, large. The fix first overshoots, then holds. */
+.tv-retest .tv-pin {
+  --len: 250vh;
+}
+.tv-fix-top {
+  display: grid;
+  gap: 0.75rem;
+}
+.tv-status {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.tv-status strong {
+  color: var(--accent);
+  font-weight: 400;
+  white-space: nowrap;
+}
+.tv-status .tv-at:not(:last-child),
+.tv-check .tv-x {
+  display: none;
+}
+.tv-fix-word {
+  place-self: center;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: min(26vw, 34svh);
+}
+.tv-criteria {
+  display: grid;
+  gap: 0.5rem;
+  justify-self: start;
+  min-width: min(100%, 22rem);
+  padding: 0.9rem 1rem 1rem;
+  background: var(--block);
+}
+.tv-criteria h3 {
+  color: var(--muted);
+}
+.tv-criteria li {
+  display: grid;
+  grid-template-columns: 1.3rem minmax(0, 1fr);
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.tv-check {
+  display: grid;
+  color: var(--accent);
+  font-weight: 900;
+}
+.tv-check > * {
+  grid-area: 1 / 1;
+  font-style: normal;
+}
+.tv[data-live]:not([data-still]) .tv-retest .tv-pin-stage {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.tv[data-live]:not([data-still]) .tv-status .tv-at,
+.tv[data-live]:not([data-still]) .tv-check .tv-x {
+  display: block;
+}
+.tv[data-live]:not([data-still]) .tv-fix-word .tv-w-off {
+  --a: clamp(0, (var(--p, 0) - 0.12) / 0.16, 1);
+  --b: clamp(0, (var(--p, 0) - 0.52) / 0.14, 1);
+  color: color-mix(in srgb, var(--paper) calc(var(--b) * 100%), var(--accent-inv));
+  rotate: calc(11deg - 21deg * var(--a) + 10deg * var(--b));
+  translate: calc(0.03em - 0.06em * var(--a) + 0.03em * var(--b)) calc(0.1em * (1 - var(--b)));
+}
+
+/* Step 7, regression: every section of the site, checked one after the other. */
+.tv-regress .tv-pin {
+  --len: 230vh;
+}
+.tv-map {
+  position: relative;
+  display: grid;
+  align-self: center;
+}
+.tv-map li {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr) auto 1.1rem;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: clamp(0.4rem, 1.3svh, 0.85rem) 0.7rem;
+  border-top: 2px solid var(--ink);
+}
+.tv-map li:last-child {
+  border-bottom: 2px solid var(--ink);
+}
+.tv-map strong {
+  font-size: clamp(1.15rem, 2.4vw, 2rem);
+  font-weight: 900;
+  font-variation-settings: "wdth" 84;
+  letter-spacing: -0.015em;
+  line-height: 1;
+}
+.tv-tick {
+  color: var(--accent);
+  font-weight: 900;
+}
+.tv[data-live]:not([data-still]) .tv-map {
+  --q: clamp(0, (var(--p, 0) - 0.06) / 0.78, 1);
+}
+/* A row fills with ink as the check passes over it. Its words turn dark exactly where the
+   ink is under them (the tester view is always dark, so white is the colour to start from). */
+.tv[data-live]:not([data-still]) .tv-map li {
+  --d: clamp(0, var(--q) * var(--n) - var(--i), 1);
+}
+.tv[data-live]:not([data-still]) .tv-map li > :not(.tv-tick) {
+  color: #fff;
+  mix-blend-mode: difference;
+}
+.tv[data-live]:not([data-still]) .tv-map li::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink);
+  transform: scaleX(var(--d));
+  transform-origin: left;
+}
+.tv[data-live]:not([data-still]) .tv-map .tv-tick {
+  color: var(--accent-inv);
+  opacity: clamp(0, (var(--d) - 0.85) * 10, 1);
+}
+.tv[data-live]:not([data-still]) .tv-map::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--q) * 100%);
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: var(--accent);
+  opacity: calc(clamp(0, var(--q) * 50, 1) * clamp(0, (1 - var(--q)) * 50, 1));
+}
+
+/* Step 8, closed: the ticket with its whole life and a stamp, then how to get in touch. */
+.tv-closed {
+  padding-bottom: 7.5rem;
+}
+.tv-closed-top {
+  display: grid;
+  gap: 2rem;
+  margin-bottom: clamp(2rem, 5vw, 4rem);
+}
+.tv-done {
+  position: relative;
+  display: grid;
+  gap: 0.8rem;
+  padding: clamp(1.2rem, 3vw, 2.2rem);
+  background: var(--ink);
+  color: var(--paper);
+}
+.tv-history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  padding-top: 0.8rem;
+  border-top: 2px solid currentColor;
+}
+.tv-history li::before {
+  content: "✓ ";
+  color: var(--accent-inv);
+}
+.tv-stamp {
+  position: absolute;
+  top: clamp(0.7rem, 2vw, 1.5rem);
+  right: clamp(0.7rem, 2vw, 1.5rem);
+  padding: 0.12em 0.4em 0.16em;
+  border: 0.09em solid currentColor;
+  color: var(--accent-inv);
+  font-size: clamp(1.8rem, 4.4vw, 3.6rem);
+  font-weight: 900;
+  font-variation-settings: "wdth" 78;
+  line-height: 1;
+  rotate: -9deg;
+}
+.tv[data-live] .tv-done .tv-stamp {
+  transition:
+    scale 0.45s var(--ease) 0.75s,
+    opacity 0.15s linear 0.75s;
+}
+.tv[data-live] .tv-done:not(.is-in) .tv-stamp {
+  opacity: 0;
+  scale: 2.4;
+}
+.tv-closed-end {
+  display: grid;
+  margin-top: 1rem;
+}
+
+/* The end of the user view once the bug is closed. */
+.tv-end-fixed {
+  display: grid;
+  justify-items: center;
+  gap: 0.8rem;
+  padding: clamp(6rem, 14vw, 12rem) var(--pad) 8rem;
+  text-align: center;
+}
+.tv-end-fixed .tv-end-twist {
+  opacity: 1;
+}
+
+/* The steps of the bug's life, along the bottom. */
+.tv-rail {
+  position: fixed;
+  bottom: 0.8rem;
+  left: 50%;
+  z-index: 40;
+  max-width: calc(100vw - 1.5rem);
+  translate: -50% 0;
+}
+.tv-rail ol {
+  display: flex;
+  align-items: stretch;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+}
+.tv-rail li {
+  height: 2rem;
+  color: var(--muted);
+  transition: background-color 0.3s, color 0.3s;
+}
+.tv-rail a {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 100%;
+  padding: 0 0.6rem;
+  white-space: nowrap;
+}
+.tv-rail-name {
+  display: none;
+}
+.tv-rail li.is-done {
+  color: var(--ink);
+}
+.tv-rail li.is-now {
+  background: var(--accent);
+  color: var(--paper);
+}
+.tv-rail li.is-now .tv-rail-name {
+  display: inline;
+}
+
+/* Not part of the design: the switches for comparing variations. */
+.tv-proto {
+  position: fixed;
+  right: 0.75rem;
+  bottom: 3.6rem;
+  z-index: 41;
+  padding: 0.4rem 0.6rem;
+  border: 1px dashed var(--muted);
+  background: var(--paper);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  opacity: calc(1 - var(--hole, 0) * 5);
+}
+.tv[data-view="user"] .tv-proto {
+  bottom: 0.8rem;
+}
+.tv-proto summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+.tv-proto div {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+}
+.tv-proto div span {
+  width: 3.4rem;
+  color: var(--muted);
+}
+.tv-proto button {
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--muted);
+  cursor: pointer;
+}
+.tv-proto button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+@media (min-width: 700px) {
+  .tv-jobs li {
+    grid-template-columns: 2.5rem minmax(0, 1.5fr) minmax(0, 1fr) auto;
+    gap: 1.5rem;
+    padding: 1.4rem 1rem;
+  }
+  .tv-jobs li > :nth-child(n + 3) {
+    grid-column: auto;
+  }
+  .tv-certs li {
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  }
+  .tv-about-text {
+    grid-column: 1 / 11;
+  }
+  .tv-about-facts {
+    grid-column: 7 / 13;
+    margin-top: -2.2rem;
+  }
+  .tv-works li:nth-child(3n + 1) {
+    grid-column: 1 / 9;
+  }
+  .tv-works li:nth-child(3n + 2) {
+    grid-column: 5 / 13;
+    margin-top: -1.6rem;
+  }
+  .tv-works li:nth-child(3n) {
+    grid-column: 2 / 11;
+    margin-top: -1.6rem;
+  }
+}
+@media (min-width: 900px) {
+  .tv-meter,
+  .tv-brand em {
+    display: block;
+  }
+  .tv-hero {
+    --name: min(16.4vw, 29svh);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-content: center;
+    padding-top: 4.5rem;
+  }
+  .tv-b-a {
+    grid-area: 1 / 1 / 2 / 9;
+    align-self: end;
+  }
+  .tv-b-d {
+    grid-area: 2 / 3 / 3 / 13;
+  }
+  .tv-b-m {
+    grid-area: 1 / 7 / 2 / 13;
+    display: block;
+    min-height: calc(var(--name) * 1.3);
+    padding: 0;
+  }
+  .tv-b-m canvas {
+    position: absolute;
+    right: 3%;
+    bottom: calc(var(--name) * 0.1);
+    width: auto;
+    max-width: none;
+    height: calc(100% - var(--name) * 0.1);
+    aspect-ratio: 0.82;
+  }
+  .tv-say {
+    position: absolute;
+    right: calc(3% + var(--name) * 0.98);
+    bottom: 44%;
+    max-width: 13.5rem;
+    margin: 0;
+    padding: 0.7rem 0.9rem;
+    font-size: 1.3rem;
+  }
+  .tv-say::after {
+    top: 1.1rem;
+    right: -0.5rem;
+    bottom: auto;
+    border: 0.5rem solid transparent;
+    border-right: 0;
+    border-left-color: var(--ink);
+  }
+  .tv-b-t {
+    grid-area: 2 / 1 / 3 / 5;
+    padding: 0 1.5rem 0.4rem 0;
+  }
+  .tv-choice {
+    grid-area: 3 / 1 / 4 / 13;
+    grid-template-columns: auto 1fr 1fr;
+    align-items: stretch;
+    margin-top: 1.2rem;
+  }
+  .tv-choice-title {
+    position: static;
+    align-self: end;
+    width: 9.5rem;
+    padding: 0 1rem 0.2rem 0;
+    font-size: 1.35rem;
+  }
+  .tv-inspect {
+    grid-template-columns: minmax(0, 1.7fr) minmax(17rem, 1fr);
+    align-items: start;
+    gap: 3.5rem;
+  }
+  .tv-ticket {
+    top: 5rem;
+  }
+  .tv-rail-name {
+    display: inline;
+  }
+  .tv-rail a {
+    padding: 0 0.75rem;
+  }
+  .tv-report-top,
+  .tv-closed-top {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 3rem;
+  }
+  .tv-fix-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+  .tv[data-live]:not([data-still]) .tv-regress .tv-pin-stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    align-items: center;
+    gap: 3rem;
+  }
+  .tv-regress .tv-say-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* The still version: for people who asked for less motion, and where the 3D can't run.
+   Nothing is pinned, and every step simply follows the one before. */
+.tv[data-still] .tv-track,
+.tv[data-still] .tv-end {
+  height: auto;
+}
+.tv[data-still] .tv-stage {
+  position: static;
+  display: grid;
+  gap: 1.5rem;
+  height: auto;
+  padding-top: 6rem;
+  overflow: visible;
+}
+.tv[data-still] .tv-canvas,
+.tv[data-still] .tv-ring,
+.tv[data-still] .tv-end-bug,
+.tv[data-still] .tv-end-hole {
+  display: none;
+}
+.tv[data-still] .tv-cap,
+.tv[data-still] .tv-ticket {
+  position: static;
+  margin: 0 var(--pad);
+}
+.tv[data-still] .tv-xray {
+  position: static;
+  clip-path: none;
+  visibility: visible;
+}
+.tv[data-still] .tv-xray-inner {
+  padding-top: 2.5rem;
+}
+.tv[data-still] .tv-end-pin {
+  position: static;
+  height: auto;
+  padding: 5rem var(--pad);
+}
+.tv[data-still] .tv-end-twist {
+  opacity: 1;
+}
+.tv[data-still] .tv-end-skip {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tv *,
+  .tv *::before,
+  .tv *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
