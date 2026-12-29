@@ -35,7 +35,7 @@ export function SiteHeader({ brand }: { brand?: React.ReactNode }) {
       <a href="#main" className="site-skip">
         Skip to content
       </a>
-      <Link href="/" className="site-logo" onClick={(event) => followGuide(event, "top")}>
+      <Link href="/fly" className="site-logo" onClick={(event) => followGuide(event, "top")}>
         {brand ?? <span aria-hidden="true">HF</span>}
         <span className="sr-only">Hani Fayed, home</span>
       </Link>
@@ -43,7 +43,7 @@ export function SiteHeader({ brand }: { brand?: React.ReactNode }) {
         {links.map((link) => (
           <Link
             key={link.area}
-            href={`/#${link.area}`}
+            href={`/fly#${link.area}`}
             aria-current={area === link.area ? "true" : undefined}
             onClick={(event) => {
               setOpen(false);
@@ -55,7 +55,7 @@ export function SiteHeader({ brand }: { brand?: React.ReactNode }) {
         ))}
       </nav>
       <ThemeToggle />
-      <Link href="/contact" className="site-button" onClick={(event) => followGuide(event, "contact")}>
+      <Link href="/fly/contact" className="site-button" onClick={(event) => followGuide(event, "contact")}>
         Contact me
       </Link>
       <button ref={menuButton} type="button" className="site-menu-button" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen((now) => !now)}>

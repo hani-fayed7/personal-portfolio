@@ -47,7 +47,8 @@ Tests: `npm run test:unit` (Vitest) and `npm run test:e2e` (Playwright: it build
 ```
 src/
   app/
-    (site)/            public pages: home, projects/[slug], contact; header/footer layout; 404, error
+    (site)/            the new design (home only, for now)
+    fly/               the previous design: home, projects/[slug], contact; header/footer layout; 404, error
     admin/
       (auth)/          login, forgot-password, reset-password (public)
       (dashboard)/     everything behind the login: overview, [type] lists and editors,
@@ -172,7 +173,7 @@ request → proxy.ts → page (Server Component) → loaders in src/content/publ
   - Password reset emails go through `src/lib/mail.ts` (Nodemailer; Mailpit locally).
   - **To do in Phase 6:** set trusted proxy settings on Hostinger.
 - **Contact form:**
-  - `src/app/(site)/contact/actions.ts` validates with `ContactInput` (`src/content/contact.ts`), shared with the browser.
+  - `src/app/fly/(pages)/contact/actions.ts` validates with `ContactInput` (`src/content/contact.ts`), shared with the browser.
   - A filled hidden `website` field means a bot: it shows success and saves nothing.
   - Each visitor can send 5 messages an hour (`src/lib/contact-rate-limit.ts`; the IP is stored hashed).
   - The form works without JavaScript.

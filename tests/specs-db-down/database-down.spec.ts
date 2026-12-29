@@ -6,7 +6,7 @@ import { expect, test } from "../fixtures";
 // playwright.config.ts). Published pages are served from the cache; anything that needs the
 // database says so plainly instead of failing.
 test.describe("When the database can't be reached", () => {
-  for (const path of ["/", "/contact", `/projects/${projects.saucedemo.slug}`]) {
+  for (const path of ["/", "/fly", "/fly/contact", `/fly/projects/${projects.saucedemo.slug}`]) {
     test(`${path} still loads from the cache`, async ({ page }) => {
       const response = await page.goto(path);
       expect(response?.status()).toBe(200);

@@ -50,13 +50,13 @@ test.describe("Opening a project or job", () => {
 
       await expect(sheet.root).toBeHidden();
       await expect(link).toBeFocused();
-      await expect(page).toHaveURL(/:\d+\/$/);
+      await expect(page).toHaveURL(/:\d+\/fly$/);
       expect(Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThan(2);
     });
   }
 
   test("after closing, Back leaves the page instead of doing nothing", async ({ page }) => {
-    await page.goto("/contact");
+    await page.goto("/fly/contact");
     await home.goto();
     await expect(home.root).toHaveAttribute("data-view", "still");
     await home.projectLink(title).click();
@@ -100,7 +100,7 @@ test.describe("Opening a project or job", () => {
   });
 
   test("going back two pages at once leaves a page that can be used", async ({ page }) => {
-    await page.goto("/contact");
+    await page.goto("/fly/contact");
     await home.header.homeLink.click();
     await expect(home.root).toHaveAttribute("data-view", "still");
     await home.projectLink(title).click();
@@ -142,7 +142,7 @@ test.describe("Opening a project or job", () => {
     await expect(tab).toHaveURL(new RegExp(`/projects/${projects.saucedemo.slug}$`));
     await expect(tab.getByRole("heading", { level: 1 })).toHaveText(title);
     await expect(sheet.root).toBeHidden();
-    expect(page.url()).toMatch(/\/$/);
+    expect(page.url()).toMatch(/\/fly$/);
   });
 });
 
@@ -152,7 +152,7 @@ test.describe("Without JavaScript", () => {
   test("the link leads to the project's own page", async ({ page }) => {
     const home = new HomePage(page);
     await home.goto();
-    await expect(home.projectLink(title)).toHaveAttribute("href", `/projects/${projects.saucedemo.slug}`);
+    await expect(home.projectLink(title)).toHaveAttribute("href", `/fly/projects/${projects.saucedemo.slug}`);
   });
 });
 

@@ -177,7 +177,7 @@ export function makeJourney(data: {
       more: {
         id: project.id,
         label: "Open the project",
-        href: `/projects/${project.slug}`,
+        href: `/fly/projects/${project.slug}`,
         detail: {
           title: project.title,
           meta: project.tools.join(", "),

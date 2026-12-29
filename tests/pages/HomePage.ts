@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { SiteHeader } from "./SiteHeader";
 
-/** The home page: a journey of stops along the blue line, each one a section of normal text. */
+/** The previous design's home page, at /fly: a journey of stops along the blue line, each one a section of normal text. */
 export class HomePage {
   readonly header: SiteHeader;
   readonly root: Locator;
@@ -36,7 +36,7 @@ export class HomePage {
   }
 
   async goto(hash = "") {
-    await this.page.goto(`/${hash}`);
+    await this.page.goto(`/fly${hash}`);
   }
 
   /** Waits until the 3D world stands. */

@@ -17,16 +17,16 @@ test.describe("Logo and site icon", () => {
     await edit.fill({ "Logo text (optional)": "QA" });
     await edit.saveDraft.click();
     await expect(edit.status()).toHaveText("Unpublished changes");
-    await visitor.goto("/");
+    await visitor.goto("/fly");
     await expect(header.homeLink).toHaveText(/^HF/);
 
     await edit.publishItem();
-    await visitor.goto("/");
+    await visitor.goto("/fly");
     await expect(header.homeLink).toHaveText(/^QA/);
 
     await edit.fill({ "Logo text (optional)": "HF" });
     await edit.publishItem();
-    await visitor.goto("/");
+    await visitor.goto("/fly");
     await expect(header.homeLink).toHaveText(/^HF/);
     await visitor.close();
   });
@@ -44,7 +44,7 @@ test.describe("Logo and site icon", () => {
 
     await adminPage.reload();
     await edit.publishItem();
-    await visitor.goto("/");
+    await visitor.goto("/fly");
     const logo = header.homeLink.locator("img");
     await expect(logo).toBeVisible();
     await expect(logo).toHaveAttribute("src", /^\/media\/[0-9a-f-]{36}$/);
@@ -54,7 +54,7 @@ test.describe("Logo and site icon", () => {
 
     await branding.press(branding.removeLogo);
     await edit.publishItem();
-    await visitor.goto("/");
+    await visitor.goto("/fly");
     await expect(header.homeLink.locator("img")).toHaveCount(0);
     await expect(header.homeLink).toHaveText(/^HF/);
     await visitor.close();
@@ -64,7 +64,7 @@ test.describe("Logo and site icon", () => {
     const edit = new ItemEditPage(adminPage);
     const branding = new BrandingSection(adminPage);
     const visitor = await browser.newPage();
-    await visitor.goto("/");
+    await visitor.goto("/fly");
     const iconLink = visitor.locator('head link[rel="icon"]');
     await expect(iconLink).toHaveAttribute("href", /^\/favicon\.ico/);
     const before = await visitor.request.get("/favicon.ico");

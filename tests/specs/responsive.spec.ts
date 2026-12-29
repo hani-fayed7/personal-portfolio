@@ -1,7 +1,7 @@
 import { expect, test } from "../fixtures";
 import { HomePage } from "../pages/HomePage";
 
-const pages = ["/", "/projects/saucedemo-test-automation", "/projects/we-rescue-robot", "/contact"];
+const pages = ["/", "/fly", "/fly/projects/saucedemo-test-automation", "/fly/projects/we-rescue-robot", "/fly/contact"];
 const sizes = [
   { width: 360, height: 740 },
   { width: 390, height: 844 },

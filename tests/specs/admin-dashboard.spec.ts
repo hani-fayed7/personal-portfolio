@@ -151,7 +151,7 @@ test.describe("Dashboard cursor", () => {
   test("the ring around a link shows on the blue preview bar too", async ({ adminPage, browserName }) => {
     // Next's preview cookie is marked Secure, which WebKit doesn't keep on the plain-http test server.
     test.skip(browserName === "webkit", "Preview is checked in Chromium and Firefox");
-    await adminPage.goto("/admin/preview?path=%2F&from=%2Fadmin");
+    await adminPage.goto("/admin/preview?path=%2Ffly&from=%2Fadmin");
     const bar = new PreviewBar(adminPage);
     await expect(bar.exit).toBeVisible();
     await expect(adminPage.locator("canvas[data-magnifier-ring]")).toBeAttached();

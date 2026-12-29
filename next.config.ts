@@ -33,6 +33,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // Until the new design has its own contact and project pages, their addresses (used by the
+  // dashboard's previews and by shared links) open the previous design's.
+  async redirects() {
+    return [
+      { source: "/contact", destination: "/fly/contact", permanent: false },
+      { source: "/projects/:slug", destination: "/fly/projects/:slug", permanent: false },
+    ];
+  },
   output: "standalone",
   // Development only: lets a phone on the same Wi-Fi open the site at this computer's address.
   allowedDevOrigins: ["192.168.*.*"],

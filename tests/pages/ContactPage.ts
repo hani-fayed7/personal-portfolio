@@ -22,7 +22,7 @@ export class ContactPage {
   }
 
   async goto() {
-    await this.page.goto("/contact");
+    await this.page.goto("/fly/contact");
   }
 
   /** The error shown under a field, linked to it with aria-describedby. */

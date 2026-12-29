@@ -8,7 +8,7 @@ import { ItemEditPage } from "../pages/admin/ItemEditPage";
 
 test.describe("Publishing and preview", () => {
   test("preview can't be turned on without signing in", async ({ page }) => {
-    await page.goto("/admin/preview?path=/");
+    await page.goto("/admin/preview?path=/fly");
 
     await expect(page).toHaveURL(/\/admin\/login$/);
     await expect(new PreviewBar(page).root).toHaveCount(0);
@@ -32,13 +32,13 @@ test.describe("Publishing and preview", () => {
     await expect(edit.status()).toHaveText("Draft only");
 
     // Visitors see nothing of the draft.
-    expect((await visitor.goto(`/projects/${slug}`))?.status()).toBe(404);
+    expect((await visitor.goto(`/fly/projects/${slug}`))?.status()).toBe(404);
     await new HomePage(visitor).goto();
     await expect(visitor.getByRole("main")).not.toContainText(title);
 
     // The admin can preview it.
     await edit.preview.click();
-    await expect(adminPage).toHaveURL(new RegExp(`/projects/${slug}$`));
+    await expect(adminPage).toHaveURL(new RegExp(`/fly/projects/${slug}$`));
     await expect(new ProjectPage(adminPage).title).toHaveText(title);
     const bar = new PreviewBar(adminPage);
     await expect(bar.root).toContainText("Previewing drafts");
@@ -46,7 +46,7 @@ test.describe("Publishing and preview", () => {
     // Back where the preview started: the project's page in the dashboard.
     await expect(adminPage).toHaveURL(/\/admin\/projects\/[0-9a-f-]{36}$/);
     await expect(edit.heading).toHaveText(title);
-    expect((await adminPage.goto(`/projects/${slug}`))?.status()).toBe(404);
+    expect((await adminPage.goto(`/fly/projects/${slug}`))?.status()).toBe(404);
     await expect(bar.root).toHaveCount(0);
 
     // Published: on the home page and at its address.
@@ -56,13 +56,13 @@ test.describe("Publishing and preview", () => {
     await expect(edit.status()).toHaveText("Published");
     await new HomePage(visitor).goto();
     await expect(new HomePage(visitor).projectLink(title)).toBeVisible();
-    expect((await visitor.goto(`/projects/${slug}`))?.status()).toBe(200);
+    expect((await visitor.goto(`/fly/projects/${slug}`))?.status()).toBe(200);
     await expect(new ProjectPage(visitor).title).toHaveText(title);
 
     // Unpublished: gone again.
     await edit.unpublish.click();
     await expect(edit.status()).toHaveText("Draft only");
-    expect((await visitor.goto(`/projects/${slug}`))?.status()).toBe(404);
+    expect((await visitor.goto(`/fly/projects/${slug}`))?.status()).toBe(404);
 
     await edit.deleteItem();
     await visitor.close();
@@ -73,7 +73,7 @@ test.describe("Publishing and preview", () => {
       const home = new HomePage(adminPage);
       const bar = new PreviewBar(adminPage);
       await adminPage.setViewportSize(viewport);
-      await adminPage.goto("/admin/preview?path=/");
+      await adminPage.goto("/admin/preview?path=/fly");
       await expect(bar.root).toBeVisible();
       // Hidden until someone tabs to it, also over the bar.
       await expect(home.header.skipLink).toHaveCSS("opacity", "0");

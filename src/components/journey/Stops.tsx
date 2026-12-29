@@ -81,7 +81,7 @@ export function Panel({ stop, journey, picked, caught, moving, onPick, onOpen }:
         <div className="journey-body">
           <p data-intro="">{stop.text}</p>
           <p className="journey-actions">
-            <Link href="/contact" className="site-button" onClick={(event) => followGuide(event, "contact")}>
+            <Link href="/fly/contact" className="site-button" onClick={(event) => followGuide(event, "contact")}>
               Contact me
             </Link>
             {journey.hasCv ? (
@@ -103,7 +103,7 @@ export function Panel({ stop, journey, picked, caught, moving, onPick, onOpen }:
         <div className="journey-body">
           <p>{caught ? "I do this for a living. Tell me what you're building." : stop.text}</p>
           <p className="journey-actions">
-            <Link href="/contact" className="site-button">
+            <Link href="/fly/contact" className="site-button">
               Send a message
             </Link>
             <a href={`mailto:${journey.email}`} className="site-button" data-quiet="">

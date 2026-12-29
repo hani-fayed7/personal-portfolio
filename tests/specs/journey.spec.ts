@@ -40,7 +40,7 @@ test.describe("The journey in 3D", { tag: "@3d" }, () => {
       await expect(home.heading(item.section)).toHaveText(item.heading);
       await expect(home.heading(item.section)).toBeFocused();
       await expect(home.header.current).toHaveText(item.label, { timeout: 15_000 });
-      await expect(page).toHaveURL(new RegExp(`/#${item.section}$`));
+      await expect(page).toHaveURL(new RegExp(`/fly#${item.section}$`));
     });
   }
 

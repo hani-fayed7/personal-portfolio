@@ -20,7 +20,7 @@ test.describe("Another name on the home page", () => {
       await expect(edit.status()).toHaveText("Unpublished changes");
       try {
         // The preview shows the draft; visitors never see this name.
-        await adminPage.goto("/admin/preview?path=/");
+        await adminPage.goto("/admin/preview?path=/fly");
         await home.ready();
         await expect(home.name).toHaveText(name);
         await expect(home.name).toHaveCSS("opacity", in3d ? "0" : "1");

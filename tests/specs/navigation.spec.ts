@@ -8,11 +8,11 @@ import { ProjectPage } from "../pages/ProjectPage";
 test.describe("Navigation", () => {
   test("every page has the same menu, logo and contact button", async ({ page }) => {
     const { header } = new HomePage(page);
-    for (const path of ["/", "/contact", `/projects/${site.projects[0].slug}`]) {
+    for (const path of ["/fly", "/fly/contact", `/fly/projects/${site.projects[0].slug}`]) {
       await page.goto(path);
       await expect(header.homeLink).toHaveText(new RegExp(`^${site.logoText}`));
       await expect(header.nav.getByRole("link")).toHaveText(site.nav.map((item) => item.label));
-      await expect(header.contact).toHaveAttribute("href", "/contact");
+      await expect(header.contact).toHaveAttribute("href", "/fly/contact");
       await expect(header.themeButton).toBeVisible();
     }
   });
@@ -22,7 +22,7 @@ test.describe("Navigation", () => {
       const home = new HomePage(page);
       await new ContactPage(page).goto();
       await home.header.navLink(item.label).click();
-      await expect(page).toHaveURL(new RegExp(`/#${item.section}$`));
+      await expect(page).toHaveURL(new RegExp(`/fly#${item.section}$`));
       await expect(home.heading(item.section)).toHaveText(item.heading);
       await expect(home.heading(item.section)).toBeInViewport();
     });
@@ -39,7 +39,7 @@ test.describe("Navigation", () => {
     const home = new HomePage(page);
     await new ContactPage(page).goto();
     await home.header.homeLink.click();
-    await expect(page).toHaveURL(/:\d+\/$/);
+    await expect(page).toHaveURL(/:\d+\/fly$/);
     await expect(home.opening).toBeInViewport();
   });
 

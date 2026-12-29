@@ -12,7 +12,7 @@ export async function generateStaticParams() {
   return projects.length ? projects.map((project) => ({ slug: project.slug })) : [{ slug: "none" }];
 }
 
-export async function generateMetadata({ params }: PageProps<"/projects/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/fly/projects/[slug]">): Promise<Metadata> {
   const project = await getProjectBySlug((await params).slug);
   if (!project) return { title: "Page not found" };
   return { title: project.title, description: project.summary, openGraph: { title: project.title, description: project.summary } };
@@ -31,7 +31,7 @@ function Block({ id, title, children }: { id: string; title: string; children: R
 // request-time data. The page waits for it (no fallback), so it appears in one step.
 export const instant = false;
 
-export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
+export default async function ProjectPage({ params }: PageProps<"/fly/projects/[slug]">) {
   const project = await getProjectBySlug((await params).slug);
   if (!project) notFound();
 
@@ -41,7 +41,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   return (
     <PageWipe>
       <article className="site-page">
-        <Link href="/#projects" className="site-back">
+        <Link href="/fly#projects" className="site-back">
           All projects
         </Link>
         <h1>{project.title}</h1>

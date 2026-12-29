@@ -63,7 +63,7 @@ test.describe("The still version of the journey", () => {
       await home.header.navLink("Projects").click();
       await expect(home.heading("projects")).toBeInViewport();
       await expect(home.heading("projects")).toBeFocused();
-      await expect(page).toHaveURL(/\/#projects$/);
+      await expect(page).toHaveURL(/\/fly#projects$/);
     });
   });
 

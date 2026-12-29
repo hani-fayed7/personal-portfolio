@@ -39,8 +39,8 @@ test.describe("Search engines and link previews", () => {
       expect([png.readUInt32BE(16), png.readUInt32BE(20)], `${path} image size`).toEqual([1200, 630]);
       images.add(url.pathname);
     }
-    // Each project has its own picture; the other pages share the site's.
-    expect(images.size).toBe(1 + 3);
+    // Each project has its own picture; the new home page and the previous design each have one.
+    expect(images.size).toBe(2 + 3);
   });
 
   test("the sitemap lists the public pages", async ({ request, baseURL }) => {

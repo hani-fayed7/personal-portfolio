@@ -5,7 +5,7 @@ import { HomePage } from "../pages/HomePage";
 // What the home page says. How it moves is checked in journey.spec.ts and still.spec.ts.
 test.describe("Home page", () => {
   test("all text is in the page the server sends, before any script runs", async ({ request }) => {
-    const html = await (await request.get("/")).text();
+    const html = await (await request.get("/fly")).text();
     const page = html.slice(0, html.indexOf("self.__next_f")).replaceAll("&#x27;", "'").replaceAll("&amp;", "&").replaceAll("<!-- -->", "");
     for (const text of [
       site.name,
@@ -42,21 +42,21 @@ test.describe("Home page", () => {
     await expect(home.name).toHaveText(site.name);
     await expect(home.opening.getByText(site.roleLine, { exact: true })).toBeVisible();
     await expect(home.opening.getByText(site.intro)).toBeVisible();
-    await expect(home.opening.getByRole("link", { name: "Contact me" })).toHaveAttribute("href", "/contact");
+    await expect(home.opening.getByRole("link", { name: "Contact me" })).toHaveAttribute("href", "/fly/contact");
     await expect(home.opening.getByRole("link", { name: "Download my CV" })).toHaveAttribute("href", "/cv");
   });
 
   test("each project links to its own page", async ({ page }) => {
     const home = new HomePage(page);
     await home.goto();
-    for (const project of site.projects) await expect(home.projectLink(project.title)).toHaveAttribute("href", `/projects/${project.slug}`);
+    for (const project of site.projects) await expect(home.projectLink(project.title)).toHaveAttribute("href", `/fly/projects/${project.slug}`);
   });
 
   test("the last stop links to the form, email, LinkedIn, GitHub and the CV", async ({ page }) => {
     const home = new HomePage(page);
     await home.goto();
     const link = (name: string) => home.contact.getByRole("link", { name });
-    await expect(link("Send a message")).toHaveAttribute("href", "/contact");
+    await expect(link("Send a message")).toHaveAttribute("href", "/fly/contact");
     await expect(link(site.email)).toHaveAttribute("href", `mailto:${site.email}`);
     await expect(link("LinkedIn")).toHaveAttribute("href", site.linkedin);
     await expect(link("GitHub")).toHaveAttribute("href", site.github);

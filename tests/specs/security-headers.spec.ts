@@ -4,7 +4,7 @@ import { HomePage } from "../pages/HomePage";
 
 // Browsers enforce these headers; a page that breaks under its own policy would show it as a
 // "securitypolicyviolation" event, which these checks collect.
-const pages = ["/", "/contact", `/projects/${projects.saucedemo.slug}`, "/admin/login"];
+const pages = ["/", "/fly", "/fly/contact", `/fly/projects/${projects.saucedemo.slug}`, "/admin/login"];
 
 test.describe("Security headers", () => {
   for (const path of [...pages, "/api/health", "/favicon.ico"]) {

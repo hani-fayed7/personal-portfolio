@@ -124,8 +124,8 @@ Read `HANDOVER.md`, then `CLAUDE.md`, then this file again. `CLAUDE.md` holds th
 
 | Part | Files |
 |---|---|
-| Home page | `src/app/(site)/page.tsx`, `src/components/journey/` |
-| Contact and project pages | `src/app/(site)/(pages)/`, `src/components/contact/`, `src/components/project/` |
+| Home page | `src/app/fly/page.tsx`, `src/components/journey/` |
+| Contact and project pages | `src/app/fly/(pages)/`, `src/components/contact/`, `src/components/project/` |
 | Header, footer, cursor, page transitions | `src/components/site/` |
 | Colours, fonts, buttons and fields | `src/app/globals.css`, `src/app/layout.tsx`, `src/components/ui/styles.ts` |
 | Pictures for the still version | `public/journey`, made by `npm run journey:pictures` |

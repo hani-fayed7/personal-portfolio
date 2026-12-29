@@ -14,7 +14,7 @@ export class ProjectPage {
   }
 
   async goto(slug: string) {
-    await this.page.goto(`/projects/${slug}`);
+    await this.page.goto(`/fly/projects/${slug}`);
   }
 
   section(name: string) {

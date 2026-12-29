@@ -20,7 +20,7 @@ export async function SiteFooter() {
               className="flex flex-wrap gap-x-6 gap-y-1"
             />
           ) : null}
-          <Link href="/contact" className="inline-flex min-h-11 items-center underline-offset-4 hover:text-accent hover:underline">
+          <Link href="/fly/contact" className="inline-flex min-h-11 items-center underline-offset-4 hover:text-accent hover:underline">
             Contact form
           </Link>
         </div>

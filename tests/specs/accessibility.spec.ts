@@ -4,11 +4,12 @@ import { expect, test } from "../fixtures";
 
 const publicPages = [
   { name: "home page", path: "/" },
-  { name: "contact page", path: "/contact" },
-  { name: "SauceDemo project", path: `/projects/${projects.saucedemo.slug}` },
-  { name: "Careers Portal project", path: `/projects/${projects.careers.slug}` },
-  { name: "robot project", path: `/projects/${projects.robot.slug}` },
-  { name: "not-found page", path: `/projects/${projects.unknownSlug}` },
+  { name: "previous home page", path: "/fly" },
+  { name: "contact page", path: "/fly/contact" },
+  { name: "SauceDemo project", path: `/fly/projects/${projects.saucedemo.slug}` },
+  { name: "Careers Portal project", path: `/fly/projects/${projects.careers.slug}` },
+  { name: "robot project", path: `/fly/projects/${projects.robot.slug}` },
+  { name: "not-found page", path: `/fly/projects/${projects.unknownSlug}` },
 ];
 
 const adminPages = [
@@ -44,7 +45,7 @@ test.describe("Accessibility (WCAG 2.2 A and AA)", () => {
   }
 
   test("the contact form's error messages have no detectable violations", async ({ page }) => {
-    await page.goto("/contact");
+    await page.goto("/fly/contact");
     await page.getByRole("button", { name: "Send message" }).click();
 
     const results = await new AxeBuilder({ page }).withTags(tags).analyze();

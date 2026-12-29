@@ -110,7 +110,7 @@ describe("the stops of the journey", () => {
   });
 
   it("links a project to its own page", () => {
-    expect(stopFor(makeJourney(cv()), "W.E R.E.S.C.U.E Robot").more?.href).toBe("/projects/we-rescue-robot");
+    expect(stopFor(makeJourney(cv()), "W.E R.E.S.C.U.E Robot").more?.href).toBe("/fly/projects/we-rescue-robot");
   });
 
   it("carries uploaded skill logos, websites, and certificate pictures and links", () => {

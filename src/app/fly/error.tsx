@@ -15,7 +15,7 @@ export default function SiteError({ reset }: { error: Error; reset: () => void }
           <button type="button" onClick={reset} className="site-button">
             Try again
           </button>
-          <Link href="/" className="site-button" data-quiet="">
+          <Link href="/fly" className="site-button" data-quiet="">
             Go to the home page
           </Link>
         </div>
