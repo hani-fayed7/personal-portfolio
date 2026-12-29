@@ -1,0 +1,151 @@
+/* The mascot's lab page (/prototypes/mascot): every outfit and every move, on the dark page of
+   the broken site or the light page of the working one. Its colours are its own, so that it
+   needs nothing set on <html>. Everything here is scoped to .ml. */
+
+.ml {
+  --paper: #07070a;
+  --ink: #f3f3f1;
+  --muted: #8f8f97;
+  --accent: #5ab0ff;
+  --line: rgb(243 243 241 / 0.16);
+  position: relative;
+  flex: 1;
+  overflow: clip;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  padding-bottom: 6rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.4;
+}
+.ml[data-page="light"] {
+  --paper: #f6f6f3;
+  --ink: #0b0b0c;
+  --muted: #6c6c72;
+  --accent: #0068c9;
+  --line: rgb(11 11 12 / 0.14);
+}
+
+/* The two canvases are as large as the window and lie over the whole page: the script moves
+   them to where the window is. The stand-ins are under the figures. */
+.ml-under,
+.ml-over {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  pointer-events: none;
+}
+.ml-under {
+  z-index: 1;
+}
+.ml-over {
+  z-index: 2;
+}
+
+.ml-top {
+  max-width: 46rem;
+}
+.ml h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 300;
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+.ml h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.ml p {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+}
+.ml-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.5rem;
+}
+.ml-switch {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.2rem;
+}
+.ml-switch button {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.ml-switch button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.ml-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.875rem;
+}
+.ml-pick select {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.4rem 0.8rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+.ml-switch button:focus-visible,
+.ml-pick select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ml-part {
+  margin-top: 4.5rem;
+}
+.ml-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3.5rem 3.25rem;
+  margin: 2.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ml-cell {
+  width: 8.8rem;
+}
+/* Where a figure is drawn: as large as the helper's own canvas on the page. The line is the ground. */
+.ml-stage {
+  width: 8.8rem;
+  height: 12.75rem;
+  border-bottom: 1px solid var(--line);
+}
+.ml-cell[data-large] {
+  width: 17.5rem;
+}
+.ml-cell[data-large] .ml-stage {
+  width: 17.5rem;
+  height: 26rem;
+}
+.ml p.ml-name {
+  margin-top: 0.6rem;
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+.ml p.ml-code {
+  margin-top: 0.1rem;
+  font-family: var(--font-space-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+}
